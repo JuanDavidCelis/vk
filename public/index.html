@@ -1069,15 +1069,18 @@ ${comps.map((c,i)=>`<div class="custom-comp" style="border:1px solid var(--ln);b
 <div class="rec-grid" style="margin-top:8px">${ROLES.map(r=>`<div class="rec-comp"><h5 style="margin:0 0 4px;font:600 11px Cinzel;color:var(--mu)">${RN[r]}</h5>
 <div class="rec-picks">${(c.roles[r]||[]).map(ch=>`<span class="rec-pick" data-ch="${esc(ch)}" title="${esc(ch)}">${pic(ch)}</span>`).join('')||'<span class="hint">—</span>'}</div></div>`).join('')}</div></div>`).join('')}
 <button class="ok" data-a="new-comp" style="margin-top:10px">+ Nueva composición</button></div>`}
-function pickCompRole(comp,roleIdx){if(roleIdx>=ROLES.length){saveCustomComps([...loadCustomComps(),comp]);renderSide();return}
+let compBuilder=null;
+function pickCompRole(comp,roleIdx){
+  if(roleIdx>=ROLES.length){saveCustomComps([...loadCustomComps(),comp]);compBuilder=null;tab='comp';renderSide();return}
+  compBuilder=comp;
   const r=ROLES[roleIdx],availChamps=Object.values(D).filter(x=>x.r.includes(r)&&!Object.values(comp.roles).flat().includes(x.n));
-  const html=`<div class="box" style="position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:100;background:#0d1a2e;border:1px solid var(--gold);border-radius:10px;padding:20px;min-width:300px;max-height:80vh;overflow:auto">
+  const html=`<div class="box comp-modal" style="position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:100;background:#0d1a2e;border:1px solid var(--gold);border-radius:10px;padding:20px;min-width:300px;max-height:80vh;overflow:auto">
 <h3 style="color:var(--gold);margin:0 0 10px">${comp.name} · ${RN[r]}</h3>
 <div class="tier-list">${availChamps.map(ch=>`<div class="tier-item" data-ch="${esc(ch.n)}" title="${esc(ch.n)}">${pic(ch.n)}<span class="name">${esc(ch.n)}</span></div>`).join('')}</div>
-<button class="ok" style="margin-top:10px;width:100%" onclick="this.closest('.box').remove();pickCompRole(${JSON.stringify(comp).replace(/"/g,'&quot;')},${roleIdx+1})">Saltar rol</button></div>`;
+<button class="ok" style="margin-top:10px;width:100%" data-a="skip-comp-role">Saltar rol</button></div>`;
   document.body.insertAdjacentHTML('beforeend',html);
-  document.querySelectorAll('.tier-item[data-ch]').forEach(el=>el.onclick=e=>{const ch=e.currentTarget.dataset.ch;comp.roles[r].push(ch);e.currentTarget.closest('.box').remove();pickCompRole(comp,roleIdx+1)})}
-window.pickCompRole=pickCompRole
+  document.querySelectorAll('.comp-modal .tier-item[data-ch]').forEach(el=>el.onclick=e=>{const ch=e.currentTarget.dataset.ch;compBuilder.roles[r].push(ch);e.currentTarget.closest('.comp-modal').remove();pickCompRole(compBuilder,roleIdx+1)})
+}
 
 function renderSide(){const g=G(),st=step(),me=us(),c=best();let h='';
   h+=draftRecommendations();
@@ -1113,6 +1116,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-ch],[data-
   else if(a==='exp'){const b=new Blob([JSON.stringify(S,null,1)],{type:'application/json'}),l=document.createElement('a');l.href=URL.createObjectURL(b);l.download='serie-draft.json';l.click()}
   else if(a==='imp')$('#imp').click()
   else if(a==='new-comp'){const name=prompt('Nombre de la composición:');if(name){const comp={name:name.trim(),roles:{B:[],J:[],M:[],A:[],S:[]}};pickCompRole(comp,0)}}
+  else if(a==='skip-comp-role'){if(compBuilder){const filledRoles=ROLES.filter(r=>compBuilder.roles[r]?.length>0).length;pickCompRole(compBuilder,filledRoles)}}
   else if(a==='del-comp'){const comps=loadCustomComps();comps.splice(+d.idx,1);saveCustomComps(comps);renderSide()}
 });
 document.addEventListener('change',e=>{if(e.target.id==='pickRole'){selectedPickRole=e.target.value;renderSpot()}
