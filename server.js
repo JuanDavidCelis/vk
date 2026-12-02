@@ -206,41 +206,6 @@ if (process.argv.includes('--sync')) {
   syncAll(p => process.stdout.write(`\rSincronizados ${p.done}/${p.total} · errores ${p.errors} · ${p.champion}`))
     .then(result => { console.log('\n', result); process.exit(0); })
     .catch(error => { console.error(error); process.exit(1); });
-} else if (process.env.VERCEL) {
-  export default async (req) => {
-    const url = new URL(req.url);
-    const pathname = url.pathname;
-    try {
-      if (pathname === '/api/status') {
-        const db = await readStore();
-        return Response.json({ syncedAt: db.syncedAt, patch: db.patch, champions: Object.keys(db.champions || {}).length, directoryCount: db.directoryCount || null, errors: db.errors?.length || 0 });
-      }
-      if (pathname === '/api/build') {
-        const champion = (url.searchParams.get('champion') || '').trim().toLowerCase();
-        let role = (url.searchParams.get('role') || '').trim().toLowerCase();
-        role = ROLE_ALIASES[role] || role;
-        if (!/^[a-z0-9-]{2,50}$/.test(champion) || !Object.hasOwn(ROLE_LABELS, role)) return Response.json({ error: 'Campeón o posición no válida.' }, { status: 400 });
-        const record = await ensureChampion(champion);
-        const build = record.roles?.[role];
-        if (!build) return Response.json({ error: `WildRiftMeta no publicó una build para ${record.name} en ${ROLE_LABELS[role]}.`, champion: record.name, sourceUrl: record.url, availableRoles: Object.keys(record.roles || {}) }, { status: 404 });
-        return Response.json({ champion: record.name, slug: record.slug, patch: record.patch, updated: record.updated, syncedAt: (await readStore()).syncedAt, sourceUrl: record.url, build });
-      }
-      if (pathname === '/api/sync' && req.method === 'POST') {
-        if (globalThis.syncing) return Response.json({ error: 'Ya hay una sincronización en curso.' }, { status: 409 });
-        globalThis.syncing = true;
-        try { const result = await syncAll(); return Response.json(result); }
-        finally { globalThis.syncing = false; }
-      }
-      if (pathname === '/api/sync' && req.method === 'GET') return Response.json({ error: 'Usa POST para iniciar la sincronización.' }, { status: 405 });
-      const file = pathname === '/' ? 'index.html' : pathname.slice(1);
-      const full = path.resolve(VERCEL_ROOT, file);
-      if (!full.startsWith(VERCEL_ROOT + path.sep) && !full.startsWith(ROOT + path.sep)) return Response.json({ error: 'Ruta no permitida.' }, { status: 403 });
-      const body = await fs.readFile(full);
-      return new Response(body, { headers: { 'content-type': mime[path.extname(full)] || 'application/octet-stream' } });
-    } catch (error) {
-      return Response.json({ error: error.message || 'Error interno.' }, { status: 500 });
-    }
-  };
 } else {
   server.listen(PORT, () => console.log(`VoidKings Draft Lab listo en http://localhost:${PORT}`));
 }
