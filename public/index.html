@@ -153,7 +153,7 @@ main{display:grid;grid-template-columns:minmax(180px,230px) 1fr minmax(180px,230
 .lane{display:grid;grid-template-columns:54px 62px 1fr 62px 40px;align-items:center;gap:6px;margin:3px 0}.lane b{text-align:right;font-size:12.5px}
 
 /* ===== v8: rediseño completo ===== */
-:root{--bg:#060b16;--pn:#0d1829;--ln:#1f3452;--gold:#d4b46c;--gl:#f4ead6;--tx:#e8eef7;--mu:#8fa2bd;--b:#3d9bff;--r:#ff5468;--ok:#4fd6a0}
+:root{--bg:#060b16;--pn:#0d1829;--ln:#1f3452;--gold:#d4b46c;--gl:#f4ead6;--tx:#e8eef7;--mu:#8fa2bd;--b:#3d9bff;--r:#ff5468;--ok:#4fd6a0;--purple:#b388ff}
 body{background:radial-gradient(700px 520px at 0% 14%,rgba(61,155,255,.14),transparent 70%),radial-gradient(700px 520px at 100% 14%,rgba(255,84,104,.13),transparent 70%),radial-gradient(900px 380px at 50% -10%,rgba(212,180,108,.10),transparent 70%),#060b16}
 #top{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding:12px 24px;background:rgba(6,11,22,.92);backdrop-filter:blur(8px);border-bottom:1px solid rgba(212,180,108,.45);position:sticky;top:0;z-index:20}
 .brand{display:flex;align-items:center;gap:12px}.logo{display:grid;place-items:center;width:40px;height:40px;border-radius:9px;background:linear-gradient(145deg,var(--gold),#8c6d2e);color:#1a1205;font:700 17px Cinzel}
@@ -209,6 +209,33 @@ main{max-width:1520px;margin:0 auto;padding:18px 24px;grid-template-columns:minm
 @media(max-width:1000px){main{grid-template-columns:1fr 1fr;padding:14px}#center{grid-column:1/3;order:-1}#side{grid-column:1/3}.ps{height:84px}}
 @media(max-width:560px){main{grid-template-columns:1fr}#center,#side{grid-column:1}#top{padding:10px 14px}.clk{min-width:0;width:100%}.hrow>b{width:70px}}
 
+/* Tierlist styles */
+.tierlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+.tier{background:linear-gradient(180deg,rgba(13,24,41,.9),rgba(9,17,30,.9));border:1px solid var(--ln);border-radius:12px;padding:14px;position:relative}
+.tier::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--tier-color)}
+.tier.s::before{background:linear-gradient(90deg,#ff6b6b,#ffd93d)}.tier.a::before{background:linear-gradient(90deg,#ffd93d,#ffb347)}.tier.b::before{background:linear-gradient(90deg,#4ecdc4,#44a08d)}.tier.c::before{background:linear-gradient(90deg,#74b9ff,#0984e3)}.tier.d::before{background:linear-gradient(90deg,#b2bec3,#636e72)}
+.tier h3{font:700 14px Cinzel;color:var(--gold);margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.tier-badge{width:24px;height:24px;border-radius:4px;display:grid;place-items:center;font:700 11px Cinzel;color:#1a1205}
+.tier.s .tier-badge{background:linear-gradient(135deg,#ff6b6b,#ffd93d)}.tier.a .tier-badge{background:linear-gradient(135deg,#ffd93d,#ffb347)}.tier.b .tier-badge{background:linear-gradient(135deg,#4ecdc4,#44a08d)}.tier.c .tier-badge{background:linear-gradient(135deg,#74b9ff,#0984e3)}.tier.d .tier-badge{background:linear-gradient(135deg,#b2bec3,#636e72)}
+.tier-list{display:flex;flex-wrap:wrap;gap:6px}.tier-item{width:44px;height:44px;border-radius:50%;overflow:hidden;border:2px solid var(--ln);position:relative;cursor:pointer;transition:transform .15s,border-color .15s}.tier-item:hover{transform:scale(1.08);border-color:var(--gold);z-index:5}.tier-item img{width:100%;height:100%;object-fit:cover}.tier-item .name{position:absolute;bottom:0;left:0;right:0;padding:2px;font-size:8px;background:linear-gradient(transparent,rgba(6,11,22,.95));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* Build images */
+.meta-images{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:8px;margin-top:8px}
+.meta-image-item{position:relative;width:56px;height:56px;border-radius:8px;overflow:hidden;border:2px solid var(--ln);background:#0d1a2e;transition:transform .15s,border-color .15s}.meta-image-item:hover{transform:scale(1.1);border-color:var(--gold);z-index:10}
+.meta-image-item img{width:100%;height:100%;object-fit:cover}
+.meta-image-item .label{position:absolute;bottom:0;left:0;right:0;padding:2px 4px;font-size:8px;background:linear-gradient(transparent,rgba(6,11,22,.95));white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+
+/* Draft recommendation */
+.draft-rec{background:linear-gradient(90deg,rgba(212,180,108,.1),rgba(13,24,41,.9));border:1px solid var(--gold);border-radius:10px;padding:14px;margin-bottom:16px}
+.draft-rec h3{font:700 15px Cinzel;color:var(--gold);margin-bottom:8px}
+.draft-rec .rec-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+.draft-rec .rec-comp{border:1px solid var(--ln);border-radius:8px;padding:10px;background:#0d1a2e}
+.draft-rec .rec-comp h4{font:600 13px Barlow;color:var(--gl);margin:0 0 6px}
+.draft-rec .rec-comp .rec-reason{font-size:12px;color:var(--mu);margin-bottom:6px}
+.draft-rec .rec-comp .rec-picks{display:flex;flex-wrap:wrap;gap:4px}
+.draft-rec .rec-comp .rec-pick{width:36px;height:36px;border-radius:50%;overflow:hidden;border:1px solid var(--ln)}.draft-rec .rec-comp .rec-pick img{width:100%;height:100%;object-fit:cover}
+
+
 /* ===== WildRiftMeta local build panel ===== */
 #meta-build-open{margin-top:10px;border:1px solid var(--gold);background:rgba(200,170,110,.12);color:var(--gl);padding:9px 14px;border-radius:5px;font-weight:600}
 #meta-launch{margin:12px 0;padding:14px;border:1px solid var(--gold);border-left:4px solid var(--gold);border-radius:5px;background:linear-gradient(120deg,rgba(200,170,110,.10),rgba(13,24,42,.9))}#meta-launch h3{font:700 16px Cinzel;color:var(--gold);margin-bottom:4px}#meta-launch p{margin:0;color:var(--mu);font-size:13px}
@@ -226,6 +253,33 @@ main{max-width:1520px;margin:0 auto;padding:18px 24px;grid-template-columns:minm
 .meta-actions{display:flex;gap:8px;flex-wrap:wrap}.meta-primary{border-color:var(--gold);color:var(--gold)}
 #meta-sync-status{font-size:12px;color:var(--mu)}
 @media(max-width:600px){#meta-modal{padding:8px}.meta-card{padding:14px}.meta-head{align-items:flex-start}}
+
+/* Tierlist styles */
+.tierlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+.tier{background:linear-gradient(180deg,rgba(13,24,41,.9),rgba(9,17,30,.9));border:1px solid var(--ln);border-radius:12px;padding:14px;position:relative}
+.tier::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--tier-color)}
+.tier.s::before{background:linear-gradient(90deg,#ff6b6b,#ffd93d)}.tier.a::before{background:linear-gradient(90deg,#ffd93d,#ffb347)}.tier.b::before{background:linear-gradient(90deg,#4ecdc4,#44a08d)}.tier.c::before{background:linear-gradient(90deg,#74b9ff,#0984e3)}.tier.d::before{background:linear-gradient(90deg,#b2bec3,#636e72)}
+.tier h3{font:700 14px Cinzel;color:var(--gold);margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.tier-badge{width:24px;height:24px;border-radius:4px;display:grid;place-items:center;font:700 11px Cinzel;color:#1a1205}
+.tier.s .tier-badge{background:linear-gradient(135deg,#ff6b6b,#ffd93d)}.tier.a .tier-badge{background:linear_gradiente(135deg,#ffd93d,#ffb347)}.tier.b .tier-badge{background:linear_gradiente(135deg,#4ecdc4,#44a08d)}.tier.c .tier-badge{background:linear_gradiente(135deg,#74b9ff,#0984e3)}.tier.d .tier-badge{background:linear_gradiente(135deg,#b2bec3,#636e72)}
+.tier-list{display:flex;flex-wrap:wrap;gap:6px}.tier-item{width:44px;height:44px;border-radius:50%;overflow:hidden;border:2px solid var(--ln);position:relative;cursor:pointer;transition:transform .15s,border-color .15s}.tier-item:hover{transform:scale(1.08);border-color:var(--gold);z-index:5}.tier-item img{width:100%;height:100%;object-fit:cover}.tier-item .name{position:absolute;bottom:0;left:0;right:0;padding:2px;font-size:8px;background:linear-gradient(transparent,rgba(6,11,22,.95));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* Build images */
+.meta-images{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:8px;margin-top:8px}
+.meta-image-item{position:relative;width:56px;height:56px;border-radius:8px;overflow:hidden;border:2px solid var(--ln);background:#0d1a2e;transition:transform .15s,border-color .15s}.meta-image-item:hover{transform:scale(1.1);border-color:var(--gold);z-index:10}
+.meta-image-item img{width:100%;height:100%;object-fit:cover}
+.meta-image-item .label{position:absolute;bottom:0;left:0;right:0;padding:2px 4px;font-size:8px;background:linear-gradient(transparent,rgba(6,11,22,.95));white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+
+/* Draft recommendation */
+.draft-rec{background:linear-gradient(90deg,rgba(212,180,108,.1),rgba(13,24,41,.9));border:1px solid var(--gold);border-radius:10px;padding:14px;margin-bottom:16px}
+.draft-rec h3{font:700 15px Cinzel;color:var(--gold);margin-bottom:8px}
+.draft-rec .rec-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+.draft-rec .rec-comp{border:1px solid var(--ln);border-radius:8px;padding:10px;background:#0d1a2e}
+.draft-rec .rec-comp h4{font:600 13px Barlow;color:var(--gl);margin:0 0 6px}
+.draft-rec .rec-comp .rec-reason{font-size:12px;color:var(--mu);margin-bottom:6px}
+.draft-rec .rec-comp .rec-picks{display:flex;flex-wrap:wrap;gap:4px}
+.draft-rec .rec-comp .rec-pick{width:36px;height:36px;border-radius:50%;overflow:hidden;border:1px solid var(--ln)}.draft-rec .rec-comp .rec-pick img{width:100%;height:100%;object-fit:cover}
+
 
 </style></head><body>
 <header id="top"></header>
@@ -591,6 +645,17 @@ const PROFILE={
 "Sion":["ad"],"Skarner":["ap"],"Thresh":["ap"],"Yuumi":["ap"],
 "Gwen":["tank","dive"],"Sylas":["ap","dive","engage"]
 };
+/* Tierlist Wild Rift 7.3g - basada en win rates y presencia competitiva */
+const TIERLIST={
+  S:['Rammus','Kog\'Maw','Diana','Amumu','Shen','Lillia','Galio','Vladimir','Nocturne','Ashe','Camille','Karma','Ekko','Viktor','Braum','Shyvana','Skarner','Ornn','Hwei','Jax','Smolder','Jarvan IV','Orianna','Kayn','Janna','Kai\'Sa','Senna','Teemo','Thresh','Rell','Samira','Kennen','Gnar','Cho\'Gath','Dr. Mundo','Renekton','Nautilus','Ambessa','Zyra','Leona','Jayce','Maokai','K\'Sante','Nami','Malphite','Xayah','Kalista','Twisted Fate','Talon','Syndra','Varus','Nunu & Willump','Sett','Brand','Yunara','Caitlyn','Kayle','Sion','Pantheon','Mordekaiser','Taliyah','Twitch','Milio'],
+  A:['Karma','Kassadin','Katarina','Kayle','Kayn','Kennen','Kha\'Zix','Kindred','Kog\'Maw','Lee Sin','Leona','Lillia','Lissandra','Lucian','Lulu','Lux','Malphite','Maokai','Master Yi','Mel','Milio','Miss Fortune','Mordekaiser','Morgana','Nami','Nasus','Nautilus','Nidalee','Nilah','Nocturne','Norra','Nunu & Willump','Olaf','Orianna','Ornn','Pantheon','Poppy','Pyke','Rakan','Rammus','Rell','Renekton','Rengar','Riven','Rumble','Ryze','Samira','Senna','Seraphine','Sett','Shen','Shyvana','Singed','Sion','Sivir','Skarner','Smolder','Sona','Soraka','Swain','Syndra','Taliyah','Talon','Teemo','Thresh','Tristana','Tryndamere','Twisted Fate','Twitch','Urgot','Varus','Vayne','Veigar','Vel\'Koz','Vex','Vi','Viego','Viktor','Vladimir','Volibear','Warwick','Wukong','Xayah','Xin Zhao','Yasuo','Yone','Yunara','Yuumi','Zed','Zeri','Ziggs','Zilean','Zoe','Zyra'],
+  B:['Ahri','Akali','Akshan','Alistar','Ambessa','Amumu','Annie','Ashe','Aurelion Sol','Aurora','Bard','Blitzcrank','Brand','Braum','Caitlyn','Camille','Cho\'Gath','Corki','Darius','Diana','Dr. Mundo','Draven','Ekko','Evelynn','Ezreal','Fiddlesticks','Fiora','Fizz','Galio','Garen','Gnar','Gragas','Graves','Hecarim','Heimerdinger','Hwei','Irelia','Janna','Jarvan IV','Jax','Jayce','Jhin','Jinx','K\'Sante','Kai\'Sa','Kalista'],
+  C:[],
+  D:[]
+};
+/* Mapeo de items/runas a imágenes de DDragon */
+const ITEM_IMAGES={};
+const RUNE_IMAGES={};
 /* Composiciones del equipo (parche 7.3g). Orden = prioridad 1,2,3. */
 const COMPS=[
 {id:1,name:'Front to Back',style:'peel',roles:{B:['Shen',"K'Sante",'Garen'],J:['Amumu','Skarner','Nunu & Willump'],M:['Hwei','Brand','Orianna'],A:["Kog'Maw",'Ezreal'],S:['Braum','Thresh','Nautilus']},bans:['Rammus','Malphite','Nocturne','Janna','Teemo']},
@@ -959,14 +1024,45 @@ function compRead(side){const picks=A(G(),'pick',side),count=t=>picks.filter(p=>
  const warns=[];if(picks.length>=3&&(!ad||!ap))warns.push('Daño concentrado en un solo tipo');if(picks.length>=3&&!count('tank'))warns.push('Poca frontline identificada');if(picks.length>=3&&!count('engage'))warns.push('Poca iniciación identificada');
  return {picks:picks.length,damage,front:count('tank'),engage:count('engage'),peel:count('peel'),scale:count('scale'),warns};}
 function compReadHtml(side){const x=compRead(side);return `<div class="readteam"><h3>${esc(nm(side))} · ${x.picks}/5 picks</h3><div class="readline"><span>Daño</span><span>${x.damage}</span></div><div class="readline"><span>Frontline</span><span>${x.front}</span></div><div class="readline"><span>Engage</span><span>${x.engage}</span></div><div class="readline"><span>Peel</span><span>${x.peel}</span></div><div class="readline"><span>Escalado</span><span>${x.scale}</span></div>${x.warns.length?`<div class="readwarn">${x.warns.join(' · ')}</div>`:''}</div>`}
+/* Función para obtener la imagen de un item desde DDragon */
+function itemImg(name){const slug=name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'');return `https://ddragon.leagueoflegends.com/cdn/${VER}/img/item/${slug}.png`}
+/* Función para obtener la imagen de una runa */
+function runeImg(name){const slug=name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'');return `https://ddragon.leagueoflegends.com/cdn/${VER}/img/rune/${slug}.png`}
+
+/* Renderizar tierlist */
+function renderTierlist(){const t=TIERLIST;return `<div class="box"><h2>Tierlist 7.3g</h2><div class="tierlist">
+${['S','A','B','C','D'].map(tier=>t[tier]?.length?`<div class="tier ${tier.toLowerCase()}"><h3><span class="tier-badge">${tier}</span>Tier ${tier}</h3><div class="tier-list">${t[tier].map(ch=>`<div class="tier-item" data-ch="${esc(ch)}" title="${esc(ch)}">${pic(ch)}<span class="name">${esc(ch)}</span></div>`).join('')}</div></div>`:'').join('')}</div></div>`}
+
+/* Recomendaciones de draft según posición */
+function draftRecommendations(){const me=us(),g=G(),st=step(),isFirstPick=me==='b'&&g.acts.length<=2,isLastPick=me==='r'&&g.acts.length>=15;
+  if(!isFirstPick&&!isLastPick)return '';
+  const c=best();
+  if(isFirstPick){
+    const topComps=COMPS.map(k=>({...k,fit:compFit(k,me)})).sort((a,b)=>b.fit-a.fit).slice(0,3);
+    return `<div class="draft-rec"><h3>🎯 First Pick: Composiciones recomendadas para abrir fuerte</h3><div class="rec-grid">
+${topComps.map(k=>`<div class="rec-comp"><h4>${k.name} (${Math.round(k.fit)}% encaje)</h4><div class="rec-reason">${k.style==='peel'?'Protege a tus carries y escala seguro':'Front to back'} · ${k.style==='scale'?'Escala mejor que el rival':'Dive agresivo'}</div><div class="rec-picks">${ROLES.map(r=>k.roles[r].slice(0,2).map(ch=>`<span class="rec-pick" data-ch="${esc(ch)}" title="${esc(ch)}">${pic(ch)}</span>`).join('')).join('')}</div></div>`).join('')}</div></div>`}
+  if(isLastPick){
+    const enemy=A(G(),'pick',opp(me));
+    const recs=sugPick(c,true).slice(0,6);
+    return `<div class="draft-rec"><h3>🎯 Last Pick: Counters directos al rival</h3><div class="rec-grid">
+${enemy.map(e=>`<div class="rec-comp"><h4>Counter a ${esc(e.ch)} (${RN[e.role]})</h4><div class="rec-reason">El rival ha pickado ${esc(e.ch)}. Estos campeones le ganan en lane/teamfight.</div><div class="rec-picks">${Object.values(D).filter(x=>avail(x.n)&&cvf(x.n,e.ch)>=2).slice(0,4).map(ch=>`<span class="rec-pick" data-ch="${esc(ch.n)}" title="${esc(ch.n)}">${pic(ch.n)}</span>`).join('')||'<span class="hint">Sin counters directos disponibles</span>'}</div></div>`).join('')}</div></div>`}
+  return ''}
+
+/* Renderizar builds con imágenes */
+function renderBuildImages(build){if(!build)return '';
+  const sections=[{title:'Inicio',items:build.starter},{title:'Objetos principales',items:build.items},{title:'Encantamiento',items:build.enchantments},{title:'Hechizos',items:build.spells},{title:'Runas',items:build.runes},{title:'Orden de habilidades',items:build.skillOrder}];
+  return sections.map(s=>s.items?.length?`<article class="meta-section"><h3>${s.title}</h3><div class="meta-images">${s.items.map(item=>`<div class="meta-image-item" title="${esc(item)}"><img src="${itemImg(item)}" alt="${esc(item)}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><span class="label">${esc(item)}</span></div>`).join('')}</div></article>`:'').join('')}
+
 function renderSide(){const g=G(),st=step(),me=us(),c=best();let h='';
- h+=`<div class="box"><h2>${st?`Turno de ${esc(nm(st.s))}: ${st.t==='ban'?'ban':'pick'} ${A(g,st.t,st.s).length+1}`:'Draft completo'}</h2>
- <p class="hint">${me==='b'?'Tienes <b>first pick</b> (blue). Abre con picks flex (Shen, Nautilus, Ezreal) y guarda el rol más counterable para el final.':'Tienes <b>last pick</b> (red). Reserva el rol donde más te puedan counterear y cierra con el counter directo.'}</p>
- ${st?`<p class="hint">Fearless: ${S.fear?'activo, los campeones elegidos en games previos están bloqueados.':'desactivado.'}</p>`:''}</div>`;
+  h+=draftRecommendations();
+  h+=`<div class="box"><h2>${st?`Turno de ${esc(nm(st.s))}: ${st.t==='ban'?'ban':'pick'} ${A(g,st.t,st.s).length+1}`:'Draft completo'}</h2>
+  <p class="hint">${me==='b'?'Tienes <b>first pick</b> (blue). Abre con picks flex (Shen, Nautilus, Ezreal) y guarda el rol más counterable para el final.':'Tienes <b>last pick</b> (red). Reserva el rol donde más te puedan counterear y cierra con el counter directo.'}</p>
+  ${st?`<p class="hint">Fearless: ${S.fear?'activo, los campeones elegidos en games previos están bloqueados.':'desactivado.'}</p>`:''}</div>`;
   h+=duelBox();h+=analysisBoxes();h+=winBoxes();
- h+=`<div class="box"><h2>Encaje con tu draft actual</h2>${COMPS.map(k=>`<div>${k.name}${k===c?' (recomendada)':''}<span class="hint"> ${Math.round(k.fit)}%</span></div><div class="bar2"><div class="${k===c?'top':''}" style="width:${k.fit}%"></div></div>`).join('')}</div>`;
- const nx=STEPS.slice(g.acts.length).find(x=>x.s===me);
- if(nx){const L=nx.t==='ban'?sugBan(c):sugPick(c);h+=`<div class="box"><h2>${nx.t==='ban'?'Bans sugeridos':'Picks sugeridos'}</h2>${L.map(x=>`<div class="sg" data-ch="${x.n}"><span class="sgp">${pic(x.n)}</span><div><b>${x.n}</b><span class="hint">${nx.t==='pick'?RN[x.r]:''}</span><small>${x.w.join(' · ')||'opción de reserva'}</small></div></div>`).join('')||'<span class="hint">Sin sugerencias.</span>'}</div>`}
+  h+=`<div class="box"><h2>Encaje con tu draft actual</h2>${COMPS.map(k=>`<div>${k.name}${k===c?' (recomendada)':''}<span class="hint"> ${Math.round(k.fit)}%</span></div><div class="bar2"><div class="${k===c?'top':''}" style="width:${k.fit}%"></div></div>`).join('')}</div>`;
+  h+=renderTierlist();
+  const nx=STEPS.slice(g.acts.length).find(x=>x.s===me);
+  if(nx){const L=nx.t==='ban'?sugBan(c):sugPick(c);h+=`<div class="box"><h2>${nx.t==='ban'?'Bans sugeridos':'Picks sugeridos'}</h2>${L.map(x=>`<div class="sg" data-ch="${x.n}"><span class="sgp">${pic(x.n)}</span><div><b>${x.n}</b><span class="hint">${nx.t==='pick'?RN[x.r]:''}</span><small>${x.w.join(' · ')||'opción de reserva'}</small></div></div>`).join('')||'<span class="hint">Sin sugerencias.</span>'}</div>`}
   $('#side').innerHTML=tabbed(h)}
 function renderHist(){$('#hist').innerHTML=`<h2>Historial de la serie</h2><div class="hgrid">`+S.games.map((g,i)=>{const row=sd=>{const n=sd==='b'?(g.blue==='A'?S.names.A:S.names.B):(g.blue==='A'?S.names.B:S.names.A),f=t=>g.acts.filter(a=>a.s===sd&&a.t===t).map(a=>`<span class="mini ${t}" title="${esc(a.ch)}">${pic(a.ch)}</span>`).join('')||'<span class="hint">-</span>';
  return `<div class="hrow ${sd}"><b>${esc(n)}</b><span class="mini-grp">${f('pick')}</span><span class="mini-grp bans">${f('ban')}</span></div>`};
@@ -1002,50 +1098,49 @@ loadData();
 <script>
 /* VoidKings · lector local de builds WildRiftMeta */
 (()=>{
- const modal=document.getElementById('meta-modal'), content=document.getElementById('meta-content');
- let currentChampion='', currentSlug='', currentRole='support';
- const roleMap={B:'baron',J:'jungle',M:'mid',A:'dragon',S:'support'};
- const slugify=name=>({"kai'sa":"kai-sa","k'sante":"k-sante","nunu & willump":"nunu-willump","lee sin":"lee-sin","master yi":"master-yi","jarvan iv":"jarvan-iv","twisted fate":"twisted-fate","miss fortune":"miss-fortune","dr. mundo":"dr-mundo","kog'maw":"kog-maw","vel'koz":"vel-koz","rek'sai":"rek-sai","wukong":"wukong"}[name.toLowerCase()]||name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''));
- const escHtml=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- const list=(title,items)=>`<article class="meta-section"><h3>${escHtml(title)}</h3>${items?.length?`<ul>${items.map(x=>`<li>${escHtml(x)}</li>`).join('')}</ul>`:'<span class="meta-empty">No disponible en la fuente.</span>'}</article>`;
- function show(){modal.classList.add('show');modal.setAttribute('aria-hidden','false')}
- function close(){modal.classList.remove('show');modal.setAttribute('aria-hidden','true')}
- async function loadBuild(){
-   if(!currentSlug)return;
-   content.innerHTML='<p class="meta-empty">Consultando WildRiftMeta…</p>';
-   document.getElementById('meta-sync-status').textContent='';
-   try{
-     const response=await fetch(`/api/build?champion=${encodeURIComponent(currentSlug)}&role=${encodeURIComponent(currentRole)}`);
-     const data=await response.json();
-     if(!response.ok){content.innerHTML=`<p class="meta-empty">${escHtml(data.error||'No hay build disponible para esta posición.')}${data.availableRoles?.length?`<br>Roles disponibles: ${escHtml(data.availableRoles.join(', '))}`:''}</p>`;document.getElementById('meta-subtitle').textContent=data.champion||currentChampion;return}
-     document.getElementById('meta-title').textContent=data.champion;
-     document.getElementById('meta-subtitle').textContent=`${data.build.role} · Parche informado: ${data.patch||'No indicado'}`;
-     content.innerHTML=[list('Inicio',data.build.starter),list('Objetos principales',data.build.items),list('Encantamiento',data.build.enchantments),list('Hechizos',data.build.spells),list('Runas',data.build.runes),list('Orden de habilidades',data.build.skillOrder)].join('');
-     document.getElementById('meta-updated').textContent=`Actualización de la fuente: ${data.updated||'sin fecha'} · Consulta local: ${data.syncedAt?new Date(data.syncedAt).toLocaleString(): 'primera consulta'}`;
-     document.getElementById('meta-source').href=data.sourceUrl;
-   }catch(error){content.innerHTML=`<p class="meta-empty">No se pudo conectar con el servidor local. Asegúrate de abrir la aplicación desde http://localhost:4173.<br>${escHtml(error.message)}</p>`}
- }
- document.getElementById('meta-build-open').addEventListener('click',()=>{
-   currentChampion=(typeof sel!=='undefined'?sel:'');
-   if(!currentChampion){show();document.getElementById('meta-title').textContent='Builds y runas';document.getElementById('meta-subtitle').textContent='WildRiftMeta';content.innerHTML='<p class="meta-empty">Primero selecciona un campeón en el catálogo central. Después vuelve a pulsar «Consultar build y runas».</p>';return;}
-   currentSlug=slugify(currentChampion);
-   const st=typeof step==='function'?step():null;
-   const chosen=typeof pickRole==='function'&&st?.t==='pick'?pickRole(currentChampion,st.s):null;
-   const natural=typeof D!=='undefined'?D[currentChampion]?.r?.[0]:null;
-   currentRole=roleMap[chosen||natural]||'support';
-   document.getElementById('meta-role').value=currentRole;
-   document.getElementById('meta-title').textContent=currentChampion;
-   show();loadBuild();
- });
- document.getElementById('meta-close').addEventListener('click',close);
- modal.addEventListener('click',e=>{if(e.target===modal)close()});
- document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
- document.getElementById('meta-role').addEventListener('change',e=>{currentRole=e.target.value;loadBuild()});
- document.getElementById('meta-refresh').addEventListener('click',async()=>{
-   const status=document.getElementById('meta-sync-status');status.textContent='Actualizando todos los campeones…';
-   try{const r=await fetch('/api/sync',{method:'POST'});const d=await r.json();if(!r.ok)throw new Error(d.error||'No se pudo sincronizar');status.textContent=`${d.saved} campeones guardados · ${d.errors.length} errores`;await loadBuild()}
-   catch(e){status.textContent=e.message}
- });
+  const modal=document.getElementById('meta-modal'), content=document.getElementById('meta-content');
+  let currentChampion='', currentSlug='', currentRole='support';
+  const roleMap={B:'baron',J:'jungle',M:'mid',A:'dragon',S:'support'};
+  const slugify=name=>({"kai'sa":"kai-sa","k'sante":"k-sante","nunu & willump":"nunu-willump","lee sin":"lee-sin","master yi":"master-yi","jarvan iv":"jarvan-iv","twisted fate":"twisted-fate","miss fortune":"miss-fortune","dr. mundo":"dr-mundo","kog'maw":"kog-maw","vel'koz":"vel-koz","rek'sai":"rek-sai","wukong":"wukong"}[name.toLowerCase()]||name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''));
+  const escHtml=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  function show(){modal.classList.add('show');modal.setAttribute('aria-hidden','false')}
+  function close(){modal.classList.remove('show');modal.setAttribute('aria-hidden','true')}
+  async function loadBuild(){
+    if(!currentSlug)return;
+    content.innerHTML='<p class="meta-empty">Consultando WildRiftMeta…</p>';
+    document.getElementById('meta-sync-status').textContent='';
+    try{
+      const response=await fetch(`/api/build?champion=${encodeURIComponent(currentSlug)}&role=${encodeURIComponent(currentRole)}`);
+      const data=await response.json();
+      if(!response.ok){content.innerHTML=`<p class="meta-empty">${escHtml(data.error||'No hay build disponible para esta posición.')}${data.availableRoles?.length?`<br>Roles disponibles: ${escHtml(data.availableRoles.join(', '))}`:''}</p>`;document.getElementById('meta-subtitle').textContent=data.champion||currentChampion;return}
+      document.getElementById('meta-title').textContent=data.champion;
+      document.getElementById('meta-subtitle').textContent=`${data.build.role} · Parche informado: ${data.patch||'No indicado'}`;
+      content.innerHTML=renderBuildImages(data.build);
+      document.getElementById('meta-updated').textContent=`Actualización de la fuente: ${data.updated||'sin fecha'} · Consulta local: ${data.syncedAt?new Date(data.syncedAt).toLocaleString(): 'primera consulta'}`;
+      document.getElementById('meta-source').href=data.sourceUrl;
+    }catch(error){content.innerHTML=`<p class="meta-empty">No se pudo conectar con el servidor local. Asegúrate de abrir la aplicación desde http://localhost:4173.<br>${escHtml(error.message)}</p>`}
+  }
+  document.getElementById('meta-build-open').addEventListener('click',()=>{
+    currentChampion=(typeof sel!=='undefined'?sel:'');
+    if(!currentChampion){show();document.getElementById('meta-title').textContent='Builds y runas';document.getElementById('meta-subtitle').textContent='WildRiftMeta';content.innerHTML='<p class="meta-empty">Primero selecciona un campeón en el catálogo central. Después vuelve a pulsar «Consultar build y runas».</p>';return;}
+    currentSlug=slugify(currentChampion);
+    const st=typeof step==='function'?step():null;
+    const chosen=typeof pickRole==='function'&&st?.t==='pick'?pickRole(currentChampion,st.s):null;
+    const natural=typeof D!=='undefined'?D[currentChampion]?.r?.[0]:null;
+    currentRole=roleMap[chosen||natural]||'support';
+    document.getElementById('meta-role').value=currentRole;
+    document.getElementById('meta-title').textContent=currentChampion;
+    show();loadBuild();
+  });
+  document.getElementById('meta-close').addEventListener('click',close);
+  modal.addEventListener('click',e=>{if(e.target===modal)close()});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+  document.getElementById('meta-role').addEventListener('change',e=>{currentRole=e.target.value;loadBuild()});
+  document.getElementById('meta-refresh').addEventListener('click',async()=>{
+    const status=document.getElementById('meta-sync-status');status.textContent='Actualizando todos los campeones…';
+    try{const r=await fetch('/api/sync',{method:'POST'});const d=await r.json();if(!r.ok)throw new Error(d.error||'No se pudo sincronizar');status.textContent=`${d.saved} campeones guardados · ${d.errors.length} errores`;await loadBuild()}
+    catch(e){status.textContent=e.message}
+  });
 })();
 </script>
 </body></html>

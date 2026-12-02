@@ -6,7 +6,7 @@ const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const VERCEL_ROOT = process.cwd();
 const PUBLIC_DIR = path.join(VERCEL_ROOT, 'public');
 const DATA_FILE = path.join(VERCEL_ROOT, 'data', 'wildriftmeta-builds.json');
-const BASE = 'https://www.wildriftmeta.com';
+const BASE = 'https://www.wildriftmeta.com/es-419';
 const ROLE_LABELS = { baron: 'Baron', jungle: 'Jungle', mid: 'Mid', dragon: 'Dragon', support: 'Support' };
 const ROLE_ALIASES = { top: 'baron', adc: 'dragon', bot: 'dragon', sup: 'support', jg: 'jungle' };
 const mime = { '.html': 'text/html; charset=utf-8', '.json': 'application/json; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript' };
@@ -81,27 +81,27 @@ function uniqueNames(text, limit = 12) {
 
 function parseChampion(html, slug, name, url) {
   const text = htmlToText(html);
-  const patch = (text.match(/Patch\s+(\d+\.\d+[a-z]?)/i) || [])[1] || null;
-  const updated = (text.match(/(?:Updated|Refreshed|Snapshot)\s*[:·]?\s*(20\d\d-\d\d-\d\d)/i) || [])[1] || null;
+  const patch = (text.match(/Patch\s+(\d+\.\d+[a-z]?)/i) || (text.match(/Parche\s+(\d+\.\d+[a-z]?)/i)) || [])[1] || null;
+  const updated = (text.match(/(?:Updated|Refreshed|Snapshot)\s*[:·]?\s*(20\d\d-\d\d-\d\d)/i) || (text.match(/(?:Actualizado|Refrescado)\s*[:·]?\s*(20\d\d-\d\d-\d\d)/i)) || [])[1] || null;
   const headings = [...text.matchAll(/^##\s+(.+?)\s*$/gm)];
   const roles = {};
   const map = { baron: 'baron', jungle: 'jungle', mid: 'mid', dragon: 'dragon', support: 'support' };
   for (let i = 0; i < headings.length; i++) {
     const heading = headings[i][1].trim();
-    const role = Object.keys(map).find(r => new RegExp(`^${r}\\s+build$`, 'i').test(heading));
+    const role = Object.keys(map).find(r => new RegExp(`^${r}\\s+build$`, 'i').test(heading) || new RegExp(`^${ROLE_LABELS[r]}\\s+build$`, 'i').test(heading) || new RegExp(`^(Top|Baron|Jungla|Mid|Central|Drag[oó]n|ADC|Support|Apoyo)\\s+build$`, 'i').test(heading));
     if (!role) continue;
     const start = headings[i].index + headings[i][0].length;
-    const nextRoleHeading = headings.slice(i + 1).find(h => /^(Baron|Jungle|Mid|Dragon|Support)\s+build$/i.test(h[1].trim()));
-    const rankedSignal = text.indexOf('## Current ranked signal', start);
+    const nextRoleHeading = headings.slice(i + 1).find(h => /^(Baron|Jungle|Mid|Dragon|Support|Top|Jungla|Central|Drag[oó]n|ADC|Support|Apoyo)\s+build$/i.test(h[1].trim()));
+    const rankedSignal = text.indexOf('## Current ranked signal', start) >= 0 ? text.indexOf('## Current ranked signal', start) : text.indexOf('## Se', start);
     const end = nextRoleHeading?.index ?? (rankedSignal >= 0 ? rankedSignal : text.length);
     const section = text.slice(start, end);
-    const starter = between(section, 'Starter', 'Final');
-    const final = between(section, 'Final', 'Enchant');
-    const enchant = between(section, 'Enchant', 'Loadout');
-    const loadout = between(section, 'Loadout', 'Abilities');
-    const spells = between(loadout, 'Summoner Spells', 'Runes');
-    const runes = between(loadout, 'Runes', 'Abilities');
-    const abilities = between(section, 'Skill order', null);
+    const starter = between(section, 'Starter', 'Final') || between(section, 'Inicial', 'Final') || between(section, 'Iniciales', 'Finales');
+    const final = between(section, 'Final', 'Enchant') || between(section, 'Finales', 'Encantamiento') || between(section, 'Objetos finales', 'Encantamiento');
+    const enchant = between(section, 'Enchant', 'Loadout') || between(section, 'Encantamiento', 'Equipamiento') || between(section, 'Encantamiento', 'Objetos');
+    const loadout = between(section, 'Loadout', 'Abilities') || between(section, 'Equipamiento', 'Habilidades') || between(section, 'Objetos', 'Habilidades');
+    const spells = between(loadout, 'Summoner Spells', 'Runes') || between(loadout, 'Hechizos de invocador', 'Runas') || between(loadout, 'Hechizos', 'Runas');
+    const runes = between(loadout, 'Runes', 'Abilities') || between(loadout, 'Runas', 'Habilidades');
+    const abilities = between(section, 'Skill order', null) || between(section, 'Orden de habilidades', null);
     roles[role] = {
       role: ROLE_LABELS[role],
       starter: uniqueNames(starter, 3),
@@ -121,7 +121,7 @@ function extractDirectory(html) {
   const found = new Map();
   for (const m of matches) {
     const slug = m[1];
-    const name = decodeEntities(m[2].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()).replace(/\s+(?:All roles build|Build|→).*$/i, '').trim();
+    const name = decodeEntities(m[2].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()).replace(/\s+(?:All roles build|Build|→|Todas las builds|Builds).*$/i, '').trim();
     if (slug && !found.has(slug)) found.set(slug, { slug, name: name || slug.replace(/-/g, ' '), url: `${BASE}/champions/${slug}/builds/` });
   }
   return [...found.values()];
@@ -153,7 +153,7 @@ async function syncAll(onProgress = () => {}) {
   const next = {
     source: BASE,
     directoryCount: champions.length,
-    patch: (htmlToText(indexHtml).match(/Patch\s+(\d+\.\d+[a-z]?)/i) || [])[1] || null,
+    patch: (htmlToText(indexHtml).match(/Patch\s+(\d+\.\d+[a-z]?)/i) || (htmlToText(indexHtml).match(/Parche\s+(\d+\.\d+[a-z]?)/i)) || [])[1] || null,
     syncedAt: new Date().toISOString(),
     champions: previous,
     errors
