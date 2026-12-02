@@ -1057,6 +1057,24 @@ function renderBuildImages(build){if(!build)return '';
   const sections=[{title:'Inicio',items:build.starter},{title:'Objetos principales',items:build.items},{title:'Encantamiento',items:build.enchantments},{title:'Hechizos',items:build.spells},{title:'Runas',items:build.runes},{title:'Orden de habilidades',items:build.skillOrder}];
   return sections.map(s=>s.items?.length?`<article class="meta-section"><h3>${s.title}</h3><div class="meta-images">${s.items.map(item=>`<div class="meta-image-item" title="${esc(item)}"><img src="${itemImg(item)}" alt="${esc(item)}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><span class="label">${esc(item)}</span></div>`).join('')}</div></article>`:'').join('')}
 
+/* Analizar composición custom: estilo, winrate, fases, daño, sinergias */
+function analyzeCustomComp(c){const picks=ROLES.flatMap(r=>c.roles[r]||[]);if(!picks.length)return null;
+ const tags={},rolesCnt={};picks.forEach(ch=>{const d=D[ch];if(!d)return;(d.t||[]).forEach(t=>tags[t]=(tags[t]||0)+1);d.r.forEach(r=>rolesCnt[r]=(rolesCnt[r]||0)+1)});
+ const styleScores={peel:(tags.peel||0)+(tags.disengage||0)*0.8+(tags.aa||0)*0.5,
+   dive:(tags.dive||0)*1.2+(tags.pick||0)*1.1+(tags.engage||0)*0.7,
+   scale:(tags.scale||0)*1.3+(tags.aa||0)*0.7,
+   poke:(tags.poke||0)*1.2+(tags.ap||0)*0.6,
+   engage:(tags.engage||0)+(tags.tank||0)*0.5};
+ const style=Object.entries(styleScores).sort((a,b)=>b[1]-a[1])[0][0];
+ const ad=tags.ad||0,ap=tags.ap||0,damage=ad>ap*1.5?'Físico':ap>ad*1.5?'Mágico':'Mixto';
+ const front=tags.tank||0,engage=tags.engage||0,peel=tags.peel||0,disengage=tags.disengage||0;
+ const wr=picks.reduce((s,ch)=>s+(M[ch]?.w||50),0)/picks.length;
+ const phase={early:0,mid:0,late:0};picks.forEach(ch=>{const p=phaseOf(ch);phase.early+=p[0];phase.mid+=p[1];phase.late+=p[2]});
+ const n=picks.length||1;phase.early/=n;phase.mid/=n;phase.late/=n;
+ const strongPhase=Object.entries(phase).sort((a,b)=>b[1]-a[1])[0][0];
+ const warns=[];if(front<1.5)warns.push('Poca frontline');if(engage<1)warns.push('Poca iniciación');if(peel+disengage<1.5)warns.push('Poco peel/disengage');if(!ad&&!ap)warns.push('Sin daño definido');if(ad>0&&ap>0&&Math.abs(ad-ap)<1.5)warns.push('Daño mixto balanceado');
+ return {style,damage,wr:Math.round(wr*10)/10,phase,strongPhase,frontline:front,engage,peel:peel+disengage,warns,tags}};
+
 /* Composiciones personalizadas guardadas */
 const CUSTOM_COMPS_KEY='vk-custom-comps';
 function loadCustomComps(){try{return JSON.parse(localStorage.getItem(CUSTOM_COMPS_KEY)||'[]')}catch{return[]}}
@@ -1065,11 +1083,30 @@ function renderCustomComps(){const comps=loadCustomComps();console.log('renderCu
   if(!comps.length)return `<div class="box"><h2>Mis Composiciones</h2><p class="hint">No hay composiciones guardadas. Crea una desde el botón de abajo.</p>
 <button class="ok" data-a="new-comp" style="margin-top:10px">+ Nueva composición</button></div>`;
   return `<div class="box"><h2>Mis Composiciones</h2>
-${comps.map((c,i)=>`<div class="custom-comp" style="border:1px solid var(--ln);border-radius:8px;padding:12px;margin-bottom:10px;background:#0d1a2e">
-<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><h4 style="margin:0;color:var(--gold)">${esc(c.name)}</h4>
-<button class="meta-primary" data-a="del-comp" data-idx="${i}" style="padding:4px 8px;font-size:12px">Eliminar</button></div>
-<div class="rec-grid" style="margin-top:8px">${ROLES.map(r=>`<div class="rec-comp"><h5 style="margin:0 0 4px;font:600 11px Cinzel;color:var(--mu)">${RN[r]}</h5>
-<div class="rec-picks">${(c.roles[r]||[]).map(ch=>`<span class="rec-pick" data-ch="${esc(ch)}" title="${esc(ch)}">${pic(ch)}</span>`).join('')||'<span class="hint">—</span>'}</div></div>`).join('')}</div></div>`).join('')}
+<div class="custom-comps-grid">${comps.map((c,i)=>{const a=analyzeCustomComp(c);const styleLabel={'peel':'Peel/Protect','dive':'Dive/Engage','scale':'Scaling','poke':'Poke/Siege','engage':'Engage/Tank'}[a.style]||a.style;
+  return `<div class="custom-comp" style="border:1px solid var(--ln);border-radius:8px;padding:12px;background:#0d1a2e">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:8px">
+    <h4 style="margin:0;color:var(--gold);font-size:14px">${esc(c.name)}</h4>
+    <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+      <span class="comp-tag" style="background:rgba(212,180,108,.15);color:var(--gold);padding:2px 8px;border-radius:4px;font:600 11px Cinzel">${styleLabel}</span>
+      <span class="comp-tag" style="background:rgba(79,214,160,.15);color:var(--ok);padding:2px 8px;border-radius:4px;font:600 11px Cinzel">WR ${a.wr}%</span>
+      <span class="comp-tag" style="background:rgba(180,120,255,.15);color:#b388ff;padding:2px 8px;border-radius:4px;font:600 11px Cinzel">${a.damage}</span>
+      <span class="comp-tag" style="background:rgba(255,159,67,.15);color:#ff9f43;padding:2px 8px;border-radius:4px;font:600 11px Cinzel">${a.strongPhase}</span>
+      <button class="meta-primary" data-a="del-comp" data-idx="${i}" style="padding:4px 8px;font-size:11px">Eliminar</button>
+    </div>
+  </div>
+  <div class="rec-grid" style="margin:8px 0;display:grid;grid-template-columns:repeat(5,1fr);gap:6px">${ROLES.map(r=>`<div class="rec-comp" style="text-align:center"><div style="font:600 10px Cinzel;color:var(--mu);margin-bottom:3px">${RN[r]}</div>
+  <div class="rec-picks" style="display:flex;justify-content:center;gap:3px">${(c.roles[r]||[]).map(ch=>`<span class="rec-pick" data-ch="${esc(ch)}" title="${esc(ch)}">${pic(ch)}</span>`).join('')||'<span class="hint" style="font-size:9px">—</span>'}</div></div>`).join('')}</div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:8px;padding-top:8px;border-top:1px solid var(--ln);font-size:11px">
+    <div><b style="color:var(--mu)">Frontline:</b> ${a.frontline.toFixed(1)}</div>
+    <div><b style="color:var(--mu)">Engage:</b> ${a.engage.toFixed(1)}</div>
+    <div><b style="color:var(--mu)">Peel:</b> ${a.peel.toFixed(1)}</div>
+    <div><b style="color:var(--mu)">Early:</b> ${a.phase.early.toFixed(1)}</div>
+    <div><b style="color:var(--mu)">Mid:</b> ${a.phase.mid.toFixed(1)}</div>
+    <div><b style="color:var(--mu)">Late:</b> ${a.phase.late.toFixed(1)}</div>
+  </div>
+  ${a.warns.length?`<div style="margin-top:6px;padding:6px;background:rgba(255,84,104,.1);border-radius:4px;font-size:10px;color:var(--r)">${a.warns.join(' · ')}</div>`:''}
+  </div>`}).join('')}</div>
 <button class="ok" data-a="new-comp" style="margin-top:10px">+ Nueva composición</button></div>`}
 let compBuilder=null;let compJustSaved=false;
 function pickCompRole(comp,roleIdx){
