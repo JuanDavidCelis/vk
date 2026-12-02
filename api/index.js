@@ -172,7 +172,7 @@ async function ensureChampion(slug) {
 }
 
 export default async (req) => {
-  const url = new URL(req.url);
+  const url = new URL(req.url, `https://${req.headers.host || 'localhost'}`);
   const pathname = url.pathname;
   try {
     if (pathname === '/api/status') {
