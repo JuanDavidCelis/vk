@@ -1097,13 +1097,13 @@ function renderCustomComps(){const comps=loadCustomComps();console.log('renderCu
   </div>
   <div class="rec-grid" style="margin:8px 0;display:grid;grid-template-columns:repeat(5,1fr);gap:6px">${ROLES.map(r=>`<div class="rec-comp" style="text-align:center"><div style="font:600 10px Cinzel;color:var(--mu);margin-bottom:3px">${RN[r]}</div>
   <div class="rec-picks" style="display:flex;justify-content:center;gap:3px">${(c.roles[r]||[]).map(ch=>`<span class="rec-pick" data-ch="${esc(ch)}" title="${esc(ch)}">${pic(ch)}</span>`).join('')||'<span class="hint" style="font-size:9px">—</span>'}</div></div>`).join('')}</div>
-  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:8px;padding-top:8px;border-top:1px solid var(--ln);font-size:11px">
-    <div title="Cantidad de campeones con etiqueta 'tank'. 3+ = frontline sólida, 1-2 = frágil, 0 = sin frontline"><b style="color:var(--mu)">Frontline:</b> ${a.frontline.toFixed(1)}</div>
-    <div title="Campeones con 'engage' (iniciación dura: Malphite, Jarvan, Leona, etc.). 1+ recomendado para forzar peleas"><b style="color:var(--mu)">Engage:</b> ${a.engage.toFixed(1)}</div>
-    <div title="Suma de 'peel' + 'disengage' (proteger carries y huir). 2+ = buen peel, <1 = vulnerable a dive"><b style="color:var(--mu)">Peel:</b> ${a.peel.toFixed(1)}</div>
-    <div title="Fuerza early game (1-10). >5 = fuerte early (Lee Sin, Renekton, Draven), <4 = débil early"><b style="color:var(--mu)">Early:</b> ${a.phase.early.toFixed(1)}</div>
-    <div title="Fuerza mid game (1-10). >5 = picos de poder en 2-3 items (Kai'Sa, Orianna), <4 = mid game plano"><b style="color:var(--mu)">Mid:</b> ${a.phase.mid.toFixed(1)}</div>
-    <div title="Fuerza late game (1-10). >6 = escala muy bien (Kog'Maw, Vayne, Ryze), <4 = cae en late"><b style="color:var(--mu)">Late:</b> ${a.phase.late.toFixed(1)}</div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-top:8px;padding-top:8px;border-top:1px solid var(--ln);font-size:10px;line-height:1.3">
+    <div><b style="color:var(--mu)">Frontline:</b> ${a.frontline.toFixed(1)} <span class="hint">(${a.frontline>=3?'Sólida':a.frontline>=1.5?'Media':'Frágil'})</span></div>
+    <div><b style="color:var(--mu)">Engage:</b> ${a.engage.toFixed(1)} <span class="hint">(${a.engage>=1?'OK':'Falta'})</span></div>
+    <div><b style="color:var(--mu)">Peel:</b> ${a.peel.toFixed(1)} <span class="hint">(${a.peel>=2?'Bueno':a.peel>=1?'Medio':'Bajo'})</span></div>
+    <div><b style="color:var(--mu)">Early:</b> ${a.phase.early.toFixed(1)} <span class="hint">(${a.phase.early>=5?'Fuerte':a.phase.early>=4?'Media':'Débil'})</span></div>
+    <div><b style="color:var(--mu)">Mid:</b> ${a.phase.mid.toFixed(1)} <span class="hint">(${a.phase.mid>=5?'Fuerte':a.phase.mid>=4?'Media':'Débil'})</span></div>
+    <div><b style="color:var(--mu)">Late:</b> ${a.phase.late.toFixed(1)} <span class="hint">(${a.phase.late>=6?'Muy fuerte':a.phase.late>=5?'Fuerte':'Débil'})</span></div>
   </div>
   ${a.warns.length?`<div style="margin-top:6px;padding:6px;background:rgba(255,84,104,.1);border-radius:4px;font-size:10px;color:var(--r)">${a.warns.join(' · ')}</div>`:''}
   </div>`}).join('')}</div>
