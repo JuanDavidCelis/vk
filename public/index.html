@@ -1060,7 +1060,7 @@ function renderBuildImages(build){if(!build)return '';
 const CUSTOM_COMPS_KEY='vk-custom-comps';
 function loadCustomComps(){try{return JSON.parse(localStorage.getItem(CUSTOM_COMPS_KEY)||'[]')}catch{return[]}}
 function saveCustomComps(c){try{localStorage.setItem(CUSTOM_COMPS_KEY,JSON.stringify(c));console.log('Saved comps:',c)}catch(e){console.error('Save failed',e)}}
-function renderCustomComps(){const comps=loadCustomComps();console.log('renderCustomComps, comps:',comps);
+function renderCustomComps(){console.log('>>> ENTER renderCustomComps');const comps=loadCustomComps();console.log('renderCustomComps, comps:',comps);
   if(!comps.length)return `<div class="box"><h2>Mis Composiciones</h2><p class="hint">No hay composiciones guardadas. Crea una desde el botón de abajo.</p>
 <button class="ok" data-a="new-comp" style="margin-top:10px">+ Nueva composición</button></div>`;
   return `<div class="box"><h2>Mis Composiciones</h2>
@@ -1092,6 +1092,7 @@ function renderSide(){if(compJustSaved){tab='comp';compJustSaved=false}const g=G
   const nx=STEPS.slice(g.acts.length).find(x=>x.s===me);
   if(nx){const L=nx.t==='ban'?sugBan(c):sugPick(c);h+=`<div class="box"><h2>${nx.t==='ban'?'Bans sugeridos':'Picks sugeridos'}</h2>${L.map(x=>`<div class="sg" data-ch="${x.n}"><span class="sgp">${pic(x.n)}</span><div><b>${x.n}</b><span class="hint">${nx.t==='pick'?RN[x.r]:''}</span><small>${x.w.join(' · ')||'opción de reserva'}</small></div></div>`).join('')||'<span class="hint">Sin sugerencias.</span>'}</div>`}
   h+=renderTierlist();
+  console.log('Calling renderCustomComps...');
   h+=renderCustomComps();
   $('#side').innerHTML=tabbed(h)}
 function renderHist(){$('#hist').innerHTML=`<h2>Historial de la serie</h2><div class="hgrid">`+S.games.map((g,i)=>{const row=sd=>{const n=sd==='b'?(g.blue==='A'?S.names.A:S.names.B):(g.blue==='A'?S.names.B:S.names.A),f=t=>g.acts.filter(a=>a.s===sd&&a.t===t).map(a=>`<span class="mini ${t}" title="${esc(a.ch)}">${pic(a.ch)}</span>`).join('')||'<span class="hint">-</span>';
