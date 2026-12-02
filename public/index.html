@@ -684,11 +684,11 @@ const roleOptions=(ch,side)=>{const used=A(G(),'pick',side).map(p=>p.role),nat=D
 let selectedPickRoleDummy;const pickRole=(ch,side)=>{const v=roleOptions(ch,side);return v.includes(selectedPickRole)?selectedPickRole:(filt!=='ALL'&&v.includes(filt)?filt:v[0])};
 let onlyNat=false;
 const cvf=(x,e)=>{const a=D[x],b=D[e];return Math.min(3,(a.c.includes(e)?2:0)+(a.t.includes('antiaa')&&b.t.includes('aa')?1:0)+(a.t.includes('antitank')&&b.t.includes('tank')?1:0))};
-let VER='14.24.1',READY=false;const CH={},nk=x=>x.toLowerCase().replace(/[^a-z]/g,''),FIX={"Kai'Sa":'Kaisa',Wukong:'MonkeyKing'};
+let VER='14.24.1',READY=false;window.VER=VER;const CH={},nk=x=>x.toLowerCase().replace(/[^a-z]/g,''),FIX={"Kai'Sa":'Kaisa',Wukong:'MonkeyKing'};
 const info=c=>CH[nk(c)],iid=c=>info(c)?info(c).id:(FIX[c]||c.replace(/[^A-Za-z]/g,''));
 const art=c=>`https://ddragon.leagueoflegends.com/cdn/img/champion/loading/${iid(c)}_0.jpg`,splash=c=>`https://ddragon.leagueoflegends.com/cdn/img/champion/splash/${iid(c)}_0.jpg`;
 const pic=c=>`<span class="champion-icon" data-fallback="${esc(c.slice(0,2))}"><img src="https://ddragon.leagueoflegends.com/cdn/${VER}/img/champion/${info(c)?info(c).image.full:iid(c)+'.png'}" alt="${esc(c)}" loading="eager" decoding="async" onerror="this.parentElement.classList.add('broken');this.remove()"></span>`;
-async function loadData(){try{const v=(await(await fetch('https://ddragon.leagueoflegends.com/api/versions.json')).json())[0];VER=v;
+async function loadData(){try{const v=(await(await fetch('https://ddragon.leagueoflegends.com/api/versions.json')).json())[0];VER=v;window.VER=v;
  const j=await(await fetch(`https://ddragon.leagueoflegends.com/cdn/${v}/data/en_US/champion.json`)).json();Object.values(j.data).forEach(c=>{CH[nk(c.name)]=c;CH[nk(c.id)]=c})}catch(e){}READY=true;render()}
 function renderPhase(){const g=G();$('#phase').innerHTML=STEPS.map((x,i)=>{const a=g.acts[i],flash=actionFlash&&actionFlash.index===i;return `<div class="ph ${x.s} ${x.t} ${a?'done':''} ${i===g.acts.length?'cur':''} ${flash?'action-reveal':''}" title="${x.t==='ban'?'Ban':'Pick'} de ${esc(nm(x.s))}">${a?pic(a.ch):(x.t==='ban'?'✕':i-9)}</div>`}).join('')}
 function renderSpot(){const st=step(),el=$('#spot');if(!sel){el.className='spot empty';el.style.backgroundImage='';el.innerHTML='<b>Selecciona un campeón</b><span class="hint">Verás su arte, sus counters y podrás confirmar el pick o ban.</span>';return}
@@ -1137,11 +1137,39 @@ loadData();
   const roleMap={B:'baron',J:'jungle',M:'mid',A:'dragon',S:'support'};
   const slugify=name=>({"kai'sa":"kai-sa","k'sante":"k-sante","nunu & willump":"nunu-willump","lee sin":"lee-sin","master yi":"master-yi","jarvan iv":"jarvan-iv","twisted fate":"twisted-fate","miss fortune":"miss-fortune","dr. mundo":"dr-mundo","kog'maw":"kog-maw","vel'koz":"vel-koz","rek'sai":"rek-sai","wukong":"wukong"}[name.toLowerCase()]||name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''));
   const escHtml=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  function itemImg(name){const slug=name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'');return `https://ddragon.leagueoflegends.com/cdn/${VER}/img/item/${slug}.png`}
-  function runeImg(name){const slug=name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'');return `https://ddragon.leagueoflegends.com/cdn/${VER}/img/rune/${slug}.png`}
+  
+  /* Mapeo de items WildRiftMeta -> DDragon item IDs */
+  const ITEM_MAP={
+    'Botas de velocidad':'boots-of-speed','Botas del mago':'sorcerers-shoes','Botas de acero revestido':'plated-steelcaps','Botas de mercurio':'mercurys-treads','Botas de movilidad':'boots-of-mobility','Botas de lucidez ionica':'ionian-boots-of-lucidity',
+    'Espada de doran':'dorans-blade','Anillo de doran':'dorans-ring','Escudo de doran':'dorans-shield','Sello oscuro':'dark-seal','Cuchilla de asalto':'long-sword','Amplificador':'amplifying-tome','Capa de agilidad':'cloak-of-agility','Gema':'ruby-crystal','Capa de negatron':'negatron-cloak','Cota de malla':'chain-vest',
+    'Filo infinito':'infinity-edge','Fuerza de trinidad':'trinity-force','Hidra voraz':'ravenous-hydra','Hidra titanica':'titanichydra','Recuerdo de lord dominik':'lord-dominiks-regards','Recordatorio mortal':'mortal-reminder','Bramble vest':'bramble-vest','Armadura de espinas':'thornmail','Fuerza de la naturaleza':'force-of-nature','Juramento del caballero':'knights-vow','Medalla de los solari':'locket-of-the-iron-solari','Redencion':'redemption','Mikael\'s blessing\":\"mikaels-blessing','Mikaels blessing':'mikaels-blessing',
+    'Cosechador de esencia':'essence-reaver','Huracan de runaan':'runaans-hurricane','Filoveloz navori':'navori-quickblades','Filo de la noche':'edge-of-night','Angustia de liandry':'liandrys-anguish','Luden\'s companion\":\"ludens-companion','Ludens companion':'ludens-companion','Sombrero mortal de rabadon':'rabadons-deathcap','Reloj de arena de zhonya':'zhonyas-hourglass','Vara de las edades':'rod-of-ages','Cetro de cristal de rylai':'rylais-crystal-scepter','Morellonomicon':'morellonomicon','Vara del vacio':'void-staff','Horizonte cosmic':'cosmic-drive',
+    'Eclipse':'eclipse','Garra del merodeador':'prowlers-claw','Filofantasma':'youmuus-ghostblade','Recortador':'the-collector','Serpiente de fuego':'serpentine-fang','Arco escudo inmortal':'immortal-shieldbow','Bebedor de sangre':'bloodthirster','Guardian angel':'guardian-angel','Navori quickblades':'navori-quickblades',
+    'Encantamiento: Furor':'enchantment-fury','Encantamiento: Distorsion':'enchantment-distortion','Encantamiento: Alacridad':'enchantment-alacrity','Encantamiento: Teleportacion':'enchantment-teleportation',
+    'Destello':'summoner-flash','Ignite':'summoner-ignite','Teleport':'summoner-teleport','Curar':'summoner-heal','Barrera':'summoner-barrier','Fantasma':'summoner-ghost','Claridad':'summoner-clarity','Smite':'summoner-smite','Debilitar':'summoner-exhaust',
+    'Electrocutar':'electrocute','Conquistador':'conqueror','Cosecha oscura':'dark-harvest','Cometa arcano':'arcane-comet','Fase de destello':'phase-rush','Depredador':'predator','Lluvia de hojas':'lethal-tempo','Ritmo fatal':'lethal-tempo','Primer golpe':'first-strike',
+    'Presencia de animo':'presence-of-mind','Claridad mental':'clarity','Golpe de gracia':'coup-de-grace','Ultimo recurso':'last-stand','Derribado':'takedown','Golpe bajo':'cheap-shot','Cazador incansable':'relentless-hunter','Cazador de tesoros':'treasure-hunter','Cazador voraz':'ravenous-hunter','Cazador definitivo':'ultimate-hunter',
+    'Fuerza de los siglos':'grasp-of-the-undying','Despues del impacto':'aftershock','Guardian':'guardian','Fuente de vida':'font-of-life','Inquebrantable':'unflinching','Revestimiento de huesos':'bone-plating','Demoler':'demolish','Vitalidad excesiva':'overgrowth','Revitalizar':'revitalize',
+    'Entrega de galletas':'biscuit-delivery','Calzado magico':'magical-footwear','Mercado del futuro':'future-market','Intuicion cosmica':'cosmic-insight','Tonic de distorsion temporal':'time-warp-tonic','Aproximacion':'approach-velocity',
+    'Golpe de escudo':'shield-bash','Condicionamiento':'conditioning','Segunda vida':'second-wind','Determinacion inquebrantable':'unflinching'
+  };
+  
+  function itemImg(name){
+    const key=name.trim();
+    const id=ITEM_MAP[key]||key.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+    return `https://ddragon.leagueoflegends.com/cdn/${window.VER||'14.24.1'}/img/item/${id}.png`
+  }
+  
+  function runeImg(name){
+    const key=name.trim();
+    const id=key.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+    return `https://ddragon.leagueoflegends.com/cdn/${window.VER||'14.24.1'}/img/rune/${id}.png`
+  }
+  
   function renderBuildImages(build){if(!build)return '';
     const sections=[{title:'Inicio',items:build.starter},{title:'Objetos principales',items:build.items},{title:'Encantamiento',items:build.enchantments},{title:'Hechizos',items:build.spells},{title:'Runas',items:build.runes},{title:'Orden de habilidades',items:build.skillOrder}];
     return sections.map(s=>s.items?.length?`<article class="meta-section"><h3>${escHtml(s.title)}</h3><div class="meta-images">${s.items.map(item=>`<div class="meta-image-item" title="${escHtml(item)}"><img src="${itemImg(item)}" alt="${escHtml(item)}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><span class="label">${escHtml(item)}</span></div>`).join('')}</div></article>`:'').join('')}
+  
   function show(){modal.classList.add('show');modal.setAttribute('aria-hidden','false')}
   function close(){modal.classList.remove('show');modal.setAttribute('aria-hidden','true')}
   async function loadBuild(){
