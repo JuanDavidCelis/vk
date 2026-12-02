@@ -1072,9 +1072,9 @@ ${comps.map((c,i)=>`<div class="custom-comp" style="border:1px solid var(--ln);b
 let compBuilder=null;
 function pickCompRole(comp,roleIdx){
   if(roleIdx>=ROLES.length){saveCustomComps([...loadCustomComps(),comp]);compBuilder=null;tab='comp';renderSide();return}
-  compBuilder=comp;
+  compBuilder=comp;compBuilder.currentRoleIdx=roleIdx;
   const r=ROLES[roleIdx],availChamps=Object.values(D).filter(x=>x.r.includes(r)&&!Object.values(comp.roles).flat().includes(x.n));
-  const html=`<div class="box comp-modal" style="position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:100;background:#0d1a2e;border:1px solid var(--gold);border-radius:10px;padding:20px;min-width:300px;max-height:80vh;overflow:auto">
+  const html=`<div class="box comp-modal" data-role-idx="${roleIdx}" style="position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:100;background:#0d1a2e;border:1px solid var(--gold);border-radius:10px;padding:20px;min-width:300px;max-height:80vh;overflow:auto">
 <h3 style="color:var(--gold);margin:0 0 10px">${comp.name} · ${RN[r]}</h3>
 <div class="tier-list">${availChamps.map(ch=>`<div class="tier-item" data-ch="${esc(ch.n)}" title="${esc(ch.n)}">${pic(ch.n)}<span class="name">${esc(ch.n)}</span></div>`).join('')}</div>
 <button class="ok" style="margin-top:10px;width:100%" data-a="skip-comp-role">Saltar rol</button></div>`;
@@ -1100,7 +1100,7 @@ document.addEventListener('click',e=>{
   const t=e.target.closest('[data-ch],[data-a],[data-f],[data-game],[data-swap],[data-name],[data-role],[data-tab],.comp-modal .tier-item[data-ch]');if(!t)return;const d=t.dataset;
   if(d.tab){tab=d.tab;renderSide();return}
   if(d.role){selectedPickRole=d.role;renderSpot();return}
-  if(d.ch && t.closest('.comp-modal')){if(compBuilder){compBuilder.roles[ROLES[ROLES.findIndex(r=>compBuilder.roles[r]?.length===0)||0]].push(d.ch);t.closest('.comp-modal').remove();const filled=ROLES.filter(r=>compBuilder.roles[r]?.length>0).length;pickCompRole(compBuilder,filled)}return}
+  if(d.ch && t.closest('.comp-modal')){if(compBuilder){const modal=t.closest('.comp-modal');const roleIdx=+modal.dataset.roleIdx;const r=ROLES[roleIdx];compBuilder.roles[r].push(d.ch);modal.remove();pickCompRole(compBuilder,roleIdx+1)}return}
   if(d.ch){if(t.classList.contains('dis'))return;sel=d.ch;selectedPickRole=null;render();return}
  if(d.f){filt=d.f;renderGrid();return}
  if(d.game){S.cur=+d.game;sel=null;selectedPickRole=null;save();render();return}
