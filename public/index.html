@@ -973,8 +973,9 @@ function renderResult(){const g=G(),el=$('#result'),wa=winsOf('A'),wb=winsOf('B'
 const TABS=[['res','Resumen'],['sug','Sugerencias'],['riv','Rival'],['plan','Plan y fases'],['tier','Tierlist'],['comp','Mis Comps']];
 const tabOf=t=>/Duelo|Probabilidad|Turno|Draft completo/.test(t)?'res':/sugerid|Counterpicks|Encaje/.test(t)?'sug':/rival|Matchups|Lectura/.test(t)?'riv':/Tierlist/.test(t)?'tier':/Mis Composiciones/.test(t)?'comp':'plan';
 function tabbed(h){const parts=h.split('<div class="box">').filter(x=>x.trim()).map(x=>'<div class="box">'+x),mine=step()&&step().s===us();
- const by={};parts.forEach(p=>{const t=(p.match(/<h2>(.*?)<\/h2>/)||[])[1]||'';(by[tabOf(t)]=by[tabOf(t)]||[]).push(p)});
- return `<div class="tabs">${TABS.map(([k,n])=>`<button class="tb ${tab===k?'on':''}" data-tab="${k}">${n}${k==='sug'&&mine?'<span class="dot"></span>':''}</button>`).join('')}</div><div class="tabbody">${(by[tab]||[]).join('')||'<div class="box"><p class="hint">Sin datos todavía para esta sección.</p></div>'}</div>`}
+  const by={};parts.forEach(p=>{const t=(p.match(/<h2>(.*?)<\/h2>/)||[])[1]||'';console.log('tabbed part title:',t,'->',tabOf(t));(by[tabOf(t)]=by[tabOf(t)]||[]).push(p)});
+  console.log('tabbed by:',by,'active tab:',tab);
+  return `<div class="tabs">${TABS.map(([k,n])=>`<button class="tb ${tab===k?'on':''}" data-tab="${k}">${n}${k==='sug'&&mine?'<span class="dot"></span>':''}</button>`).join('')}</div><div class="tabbody">${(by[tab]||[]).join('')||'<div class="box"><p class="hint">Sin datos todavía para esta sección.</p></div>'}</div>`}
 function doAct(ch){const g=G(),st=step();if(!st||!avail(ch))return;const a={t:st.t,s:st.s,ch};
  if(st.t==='pick'){const valid=roleOptions(ch,st.s);if(!valid.length)return;a.role=pickRole(ch,st.s)}
  g.acts.push(a);actionFlash={...a,index:g.acts.length-1};announce(a);sel=null;selectedPickRole=null;save();render();
@@ -1059,7 +1060,7 @@ function renderBuildImages(build){if(!build)return '';
 const CUSTOM_COMPS_KEY='vk-custom-comps';
 function loadCustomComps(){try{return JSON.parse(localStorage.getItem(CUSTOM_COMPS_KEY)||'[]')}catch{return[]}}
 function saveCustomComps(c){try{localStorage.setItem(CUSTOM_COMPS_KEY,JSON.stringify(c));console.log('Saved comps:',c)}catch(e){console.error('Save failed',e)}}
-function renderCustomComps(){const comps=loadCustomComps();
+function renderCustomComps(){const comps=loadCustomComps();console.log('renderCustomComps, comps:',comps);
   if(!comps.length)return `<div class="box"><h2>Mis Composiciones</h2><p class="hint">No hay composiciones guardadas. Crea una desde el botón de abajo.</p>
 <button class="ok" data-a="new-comp" style="margin-top:10px">+ Nueva composición</button></div>`;
   return `<div class="box"><h2>Mis Composiciones</h2>
@@ -1071,7 +1072,7 @@ ${comps.map((c,i)=>`<div class="custom-comp" style="border:1px solid var(--ln);b
 <button class="ok" data-a="new-comp" style="margin-top:10px">+ Nueva composición</button></div>`}
 let compBuilder=null;
 function pickCompRole(comp,roleIdx){
-  if(roleIdx>=ROLES.length){saveCustomComps([...loadCustomComps(),comp]);compBuilder=null;tab='comp';renderSide();return}
+  if(roleIdx>=ROLES.length){saveCustomComps([...loadCustomComps(),comp]);compBuilder=null;console.log('Comp complete, switching to comp tab');tab='comp';renderSide();return}
   compBuilder=comp;compBuilder.currentRoleIdx=roleIdx;
   const r=ROLES[roleIdx],availChamps=Object.values(D).filter(x=>x.r.includes(r)&&!Object.values(comp.roles).flat().includes(x.n));
   const html=`<div class="box comp-modal" data-role-idx="${roleIdx}" style="position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:100;background:#0d1a2e;border:1px solid var(--gold);border-radius:10px;padding:20px;min-width:300px;max-height:80vh;overflow:auto">
