@@ -970,8 +970,8 @@ function renderResult(){const g=G(),el=$('#result'),wa=winsOf('A'),wb=winsOf('B'
  if(g.acts.length<20){el.innerHTML='';el.className='';return}el.className='resbar';
  el.innerHTML=g.win?`<div class="rq"><b>Game ${S.cur+1}: ${g.win==='A'?'✓ victoria':'✗ derrota'}</b><span class="hint">${over?`Serie finalizada ${wa}-${wb}.`:'Resultado guardado. Puedes corregirlo aquí.'}</span></div><div class="rbtns"><button data-a="winA">Marcar victoria</button><button data-a="winB">Marcar derrota</button>${over?'<button class="ok" data-a="rall">Nueva serie</button>':''}</div>`
  :`<div class="rq"><b>Draft completo · ¿cómo terminó el game ${S.cur+1}?</b><span class="hint">Al registrarlo se abre el siguiente game automáticamente.</span></div><div class="rbtns big"><button class="win" data-a="winA">✓ Ganamos</button><button class="loss" data-a="winB">✗ Perdimos</button></div>`}
-const TABS=[['res','Resumen'],['sug','Sugerencias'],['riv','Rival'],['plan','Plan y fases']];
-const tabOf=t=>/Duelo|Probabilidad|Turno|Draft completo/.test(t)?'res':/sugerid|Counterpicks|Encaje/.test(t)?'sug':/rival|Matchups|Lectura/.test(t)?'riv':'plan';
+const TABS=[['res','Resumen'],['sug','Sugerencias'],['riv','Rival'],['plan','Plan y fases'],['tier','Tierlist'],['comp','Mis Comps']];
+const tabOf=t=>/Duelo|Probabilidad|Turno|Draft completo/.test(t)?'res':/sugerid|Counterpicks|Encaje/.test(t)?'sug':/rival|Matchups|Lectura/.test(t)?'riv':/Tierlist/.test(t)?'tier':/Mis Composiciones/.test(t)?'comp':'plan';
 function tabbed(h){const parts=h.split('<div class="box">').filter(x=>x.trim()).map(x=>'<div class="box">'+x),mine=step()&&step().s===us();
  const by={};parts.forEach(p=>{const t=(p.match(/<h2>(.*?)<\/h2>/)||[])[1]||'';(by[tabOf(t)]=by[tabOf(t)]||[]).push(p)});
  return `<div class="tabs">${TABS.map(([k,n])=>`<button class="tb ${tab===k?'on':''}" data-tab="${k}">${n}${k==='sug'&&mine?'<span class="dot"></span>':''}</button>`).join('')}</div><div class="tabbody">${(by[tab]||[]).join('')||'<div class="box"><p class="hint">Sin datos todavía para esta sección.</p></div>'}</div>`}
@@ -1030,8 +1030,10 @@ function itemImg(name){const slug=name.toLowerCase().normalize('NFD').replace(/[
 function runeImg(name){const slug=name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'');return `https://ddragon.leagueoflegends.com/cdn/${VER}/img/rune/${slug}.png`}
 
 /* Renderizar tierlist */
-function renderTierlist(){const t=TIERLIST;return `<div class="box"><h2>Tierlist 7.3g</h2><div class="tierlist">
-${['S','A','B','C','D'].map(tier=>t[tier]?.length?`<div class="tier ${tier.toLowerCase()}"><h3><span class="tier-badge">${tier}</span>Tier ${tier}</h3><div class="tier-list">${t[tier].map(ch=>`<div class="tier-item" data-ch="${esc(ch)}" title="${esc(ch)}">${pic(ch)}<span class="name">${esc(ch)}</span></div>`).join('')}</div></div>`:'').join('')}</div></div>`}
+function renderTierlist(){const t=TIERLIST;
+  return `<div class="box"><h2>Tierlist 7.3g por Rol</h2>
+${['S','A','B','C','D'].map(tier=>t[tier]?.length?`<div class="tier ${tier.toLowerCase()}"><h3><span class="tier-badge">${tier}</span>Tier ${tier}</h3>
+${ROLES.map(r=>{const champs=t[tier].filter(ch=>D[ch]?.r.includes(r));return champs.length?`<div class="tier-role"><h4>${RN[r]}</h4><div class="tier-list">${champs.map(ch=>`<div class="tier-item" data-ch="${esc(ch)}" title="${esc(ch)}">${pic(ch)}<span class="name">${esc(ch)}</span></div>`).join('')}</div></div>`:''}).join('')}</div>`:'').join('')}</div>`}
 
 /* Recomendaciones de draft según posición */
 function draftRecommendations(){const me=us(),g=G(),st=step(),isFirstPick=me==='b'&&g.acts.length<=2,isLastPick=me==='r'&&g.acts.length>=15;
@@ -1053,6 +1055,30 @@ function renderBuildImages(build){if(!build)return '';
   const sections=[{title:'Inicio',items:build.starter},{title:'Objetos principales',items:build.items},{title:'Encantamiento',items:build.enchantments},{title:'Hechizos',items:build.spells},{title:'Runas',items:build.runes},{title:'Orden de habilidades',items:build.skillOrder}];
   return sections.map(s=>s.items?.length?`<article class="meta-section"><h3>${s.title}</h3><div class="meta-images">${s.items.map(item=>`<div class="meta-image-item" title="${esc(item)}"><img src="${itemImg(item)}" alt="${esc(item)}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><span class="label">${esc(item)}</span></div>`).join('')}</div></article>`:'').join('')}
 
+/* Composiciones personalizadas guardadas */
+const CUSTOM_COMPS_KEY='vk-custom-comps';
+function loadCustomComps(){try{return JSON.parse(localStorage.getItem(CUSTOM_COMPS_KEY)||'[]')}catch{return[]}}
+function saveCustomComps(c){try{localStorage.setItem(CUSTOM_COMPS_KEY,JSON.stringify(c))}catch{}}
+function renderCustomComps(){const comps=loadCustomComps();
+  if(!comps.length)return `<div class="box"><h2>Mis Composiciones</h2><p class="hint">No hay composiciones guardadas. Crea una desde el botón de abajo.</p>
+<button class="ok" data-a="new-comp" style="margin-top:10px">+ Nueva composición</button></div>`;
+  return `<div class="box"><h2>Mis Composiciones</h2>
+${comps.map((c,i)=>`<div class="custom-comp" style="border:1px solid var(--ln);border-radius:8px;padding:12px;margin-bottom:10px;background:#0d1a2e">
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><h4 style="margin:0;color:var(--gold)">${esc(c.name)}</h4>
+<button class="meta-primary" data-a="del-comp" data-idx="${i}" style="padding:4px 8px;font-size:12px">Eliminar</button></div>
+<div class="rec-grid" style="margin-top:8px">${ROLES.map(r=>`<div class="rec-comp"><h5 style="margin:0 0 4px;font:600 11px Cinzel;color:var(--mu)">${RN[r]}</h5>
+<div class="rec-picks">${(c.roles[r]||[]).map(ch=>`<span class="rec-pick" data-ch="${esc(ch)}" title="${esc(ch)}">${pic(ch)}</span>`).join('')||'<span class="hint">—</span>'}</div></div>`).join('')}</div></div>`).join('')}
+<button class="ok" data-a="new-comp" style="margin-top:10px">+ Nueva composición</button></div>`}
+function pickCompRole(comp,roleIdx){if(roleIdx>=ROLES.length){saveCustomComps([...loadCustomComps(),comp]);renderSide();return}
+  const r=ROLES[roleIdx],availChamps=Object.values(D).filter(x=>x.r.includes(r)&&!Object.values(comp.roles).flat().includes(x.n));
+  const html=`<div class="box" style="position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:100;background:#0d1a2e;border:1px solid var(--gold);border-radius:10px;padding:20px;min-width:300px;max-height:80vh;overflow:auto">
+<h3 style="color:var(--gold);margin:0 0 10px">${comp.name} · ${RN[r]}</h3>
+<div class="tier-list">${availChamps.map(ch=>`<div class="tier-item" data-ch="${esc(ch.n)}" title="${esc(ch.n)}">${pic(ch.n)}<span class="name">${esc(ch.n)}</span></div>`).join('')}</div>
+<button class="ok" style="margin-top:10px;width:100%" onclick="this.closest('.box').remove();pickCompRole(${JSON.stringify(comp).replace(/"/g,'&quot;')},${roleIdx+1})">Saltar rol</button></div>`;
+  document.body.insertAdjacentHTML('beforeend',html);
+  document.querySelectorAll('.tier-item[data-ch]').forEach(el=>el.onclick=e=>{const ch=e.currentTarget.dataset.ch;comp.roles[r].push(ch);e.currentTarget.closest('.box').remove();pickCompRole(comp,roleIdx+1)})}
+window.pickCompRole=pickCompRole
+
 function renderSide(){const g=G(),st=step(),me=us(),c=best();let h='';
   h+=draftRecommendations();
   h+=`<div class="box"><h2>${st?`Turno de ${esc(nm(st.s))}: ${st.t==='ban'?'ban':'pick'} ${A(g,st.t,st.s).length+1}`:'Draft completo'}</h2>
@@ -1060,9 +1086,10 @@ function renderSide(){const g=G(),st=step(),me=us(),c=best();let h='';
   ${st?`<p class="hint">Fearless: ${S.fear?'activo, los campeones elegidos en games previos están bloqueados.':'desactivado.'}</p>`:''}</div>`;
   h+=duelBox();h+=analysisBoxes();h+=winBoxes();
   h+=`<div class="box"><h2>Encaje con tu draft actual</h2>${COMPS.map(k=>`<div>${k.name}${k===c?' (recomendada)':''}<span class="hint"> ${Math.round(k.fit)}%</span></div><div class="bar2"><div class="${k===c?'top':''}" style="width:${k.fit}%"></div></div>`).join('')}</div>`;
-  h+=renderTierlist();
   const nx=STEPS.slice(g.acts.length).find(x=>x.s===me);
   if(nx){const L=nx.t==='ban'?sugBan(c):sugPick(c);h+=`<div class="box"><h2>${nx.t==='ban'?'Bans sugeridos':'Picks sugeridos'}</h2>${L.map(x=>`<div class="sg" data-ch="${x.n}"><span class="sgp">${pic(x.n)}</span><div><b>${x.n}</b><span class="hint">${nx.t==='pick'?RN[x.r]:''}</span><small>${x.w.join(' · ')||'opción de reserva'}</small></div></div>`).join('')||'<span class="hint">Sin sugerencias.</span>'}</div>`}
+  h+=renderTierlist();
+  h+=renderCustomComps();
   $('#side').innerHTML=tabbed(h)}
 function renderHist(){$('#hist').innerHTML=`<h2>Historial de la serie</h2><div class="hgrid">`+S.games.map((g,i)=>{const row=sd=>{const n=sd==='b'?(g.blue==='A'?S.names.A:S.names.B):(g.blue==='A'?S.names.B:S.names.A),f=t=>g.acts.filter(a=>a.s===sd&&a.t===t).map(a=>`<span class="mini ${t}" title="${esc(a.ch)}">${pic(a.ch)}</span>`).join('')||'<span class="hint">-</span>';
  return `<div class="hrow ${sd}"><b>${esc(n)}</b><span class="mini-grp">${f('pick')}</span><span class="mini-grp bans">${f('ban')}</span></div>`};
@@ -1075,16 +1102,19 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-ch],[data-
  if(d.game){S.cur=+d.game;sel=null;selectedPickRole=null;save();render();return}
  if(d.name){const v=prompt('Nombre del equipo',S.names[d.name]);if(v){S.names[d.name]=v.trim();save();render()}return}
  if(d.swap){const s=d.swap[0],r=d.swap[1],ps=A(G(),'pick',s),p=ps.find(x=>x.role===r);if(!p)return;const nr=ROLES[(ROLES.indexOf(r)+1)%5],o=ps.find(x=>x.role===nr);if(o)o.role=r;p.role=nr;save();render();return}
- const a=d.a,g=G();
- if(a==='ok')doAct(sel);
- else if(a==='undo'){g.acts.pop();g.win=null;save();render()}
- else if(a==='swap'){g.blue=g.blue==='A'?'B':'A';save();render()}
- else if(a==='next'){S.games.push({blue:g.blue==='A'?'B':'A',acts:[],win:null});S.cur=S.games.length-1;sel=null;selectedPickRole=null;save();render()}
- else if(a==='rgame'){if(confirm('¿Reiniciar este game?')){g.acts=[];g.win=null;sel=null;selectedPickRole=null;save();render()}}
- else if(a==='rall'){if(confirm('¿Borrar toda la serie?')){localStorage.removeItem(KEY);location.reload()}}
- else if(a==='winA'||a==='winB')setResult(a[3]);
- else if(a==='exp'){const b=new Blob([JSON.stringify(S,null,1)],{type:'application/json'}),l=document.createElement('a');l.href=URL.createObjectURL(b);l.download='serie-draft.json';l.click()}
- else if(a==='imp')$('#imp').click()});
+  const a=d.a,g=G();
+  if(a==='ok')doAct(sel);
+  else if(a==='undo'){g.acts.pop();g.win=null;save();render()}
+  else if(a==='swap'){g.blue=g.blue==='A'?'B':'A';save();render()}
+  else if(a==='next'){S.games.push({blue:g.blue==='A'?'B':'A',acts:[],win:null});S.cur=S.games.length-1;sel=null;selectedPickRole=null;save();render()}
+  else if(a==='rgame'){if(confirm('¿Reiniciar este game?')){g.acts=[];g.win=null;sel=null;selectedPickRole=null;save();render()}}
+  else if(a==='rall'){if(confirm('¿Borrar toda la serie?')){localStorage.removeItem(KEY);location.reload()}}
+  else if(a==='winA'||a==='winB')setResult(a[3]);
+  else if(a==='exp'){const b=new Blob([JSON.stringify(S,null,1)],{type:'application/json'}),l=document.createElement('a');l.href=URL.createObjectURL(b);l.download='serie-draft.json';l.click()}
+  else if(a==='imp')$('#imp').click()
+  else if(a==='new-comp'){const name=prompt('Nombre de la composición:');if(name){const comp={name:name.trim(),roles:{B:[],J:[],M:[],A:[],S:[]}};pickCompRole(comp,0)}}
+  else if(a==='del-comp'){const comps=loadCustomComps();comps.splice(+d.idx,1);saveCustomComps(comps);renderSide()}
+});
 document.addEventListener('change',e=>{if(e.target.id==='pickRole'){selectedPickRole=e.target.value;renderSpot()}
  if(e.target.matches('[data-fmt]')){S.fmt=+e.target.value;if(S.games.length>S.fmt){S.games.length=S.fmt;S.cur=Math.min(S.cur,S.fmt-1)}save();render()}
  if(e.target.matches('[data-nat]')){onlyNat=e.target.checked;renderGrid()}
@@ -1103,6 +1133,11 @@ loadData();
   const roleMap={B:'baron',J:'jungle',M:'mid',A:'dragon',S:'support'};
   const slugify=name=>({"kai'sa":"kai-sa","k'sante":"k-sante","nunu & willump":"nunu-willump","lee sin":"lee-sin","master yi":"master-yi","jarvan iv":"jarvan-iv","twisted fate":"twisted-fate","miss fortune":"miss-fortune","dr. mundo":"dr-mundo","kog'maw":"kog-maw","vel'koz":"vel-koz","rek'sai":"rek-sai","wukong":"wukong"}[name.toLowerCase()]||name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''));
   const escHtml=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  function itemImg(name){const slug=name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'');return `https://ddragon.leagueoflegends.com/cdn/${VER}/img/item/${slug}.png`}
+  function runeImg(name){const slug=name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'');return `https://ddragon.leagueoflegends.com/cdn/${VER}/img/rune/${slug}.png`}
+  function renderBuildImages(build){if(!build)return '';
+    const sections=[{title:'Inicio',items:build.starter},{title:'Objetos principales',items:build.items},{title:'Encantamiento',items:build.enchantments},{title:'Hechizos',items:build.spells},{title:'Runas',items:build.runes},{title:'Orden de habilidades',items:build.skillOrder}];
+    return sections.map(s=>s.items?.length?`<article class="meta-section"><h3>${escHtml(s.title)}</h3><div class="meta-images">${s.items.map(item=>`<div class="meta-image-item" title="${escHtml(item)}"><img src="${itemImg(item)}" alt="${escHtml(item)}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><span class="label">${escHtml(item)}</span></div>`).join('')}</div></article>`:'').join('')}
   function show(){modal.classList.add('show');modal.setAttribute('aria-hidden','false')}
   function close(){modal.classList.remove('show');modal.setAttribute('aria-hidden','true')}
   async function loadBuild(){
