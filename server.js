@@ -207,7 +207,7 @@ if (process.argv.includes('--sync')) {
     .then(result => { console.log('\n', result); process.exit(0); })
     .catch(error => { console.error(error); process.exit(1); });
 } else if (process.env.VERCEL) {
-  module.exports = async (req) => {
+  export default async (req) => {
     const url = new URL(req.url);
     const pathname = url.pathname;
     try {
