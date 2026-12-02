@@ -4,7 +4,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
-const DATA_FILE = path.join(ROOT, 'data', 'wildriftmeta-builds.json');
+// Vercel serverless fallback
+const VERCEL_ROOT = process.cwd();
+const DATA_FILE = path.join(VERCEL_ROOT, 'data', 'wildriftmeta-builds.json');
 const BASE = 'https://www.wildriftmeta.com';
 const PORT = Number(process.env.PORT || 4173);
 const ROLE_LABELS = { baron: 'Baron', jungle: 'Jungle', mid: 'Mid', dragon: 'Dragon', support: 'Support' };
@@ -231,8 +233,8 @@ if (process.argv.includes('--sync')) {
       }
       if (pathname === '/api/sync' && req.method === 'GET') return Response.json({ error: 'Usa POST para iniciar la sincronización.' }, { status: 405 });
       const file = pathname === '/' ? 'index.html' : pathname.slice(1);
-      const full = path.resolve(ROOT, file);
-      if (!full.startsWith(ROOT + path.sep)) return Response.json({ error: 'Ruta no permitida.' }, { status: 403 });
+      const full = path.resolve(VERCEL_ROOT, file);
+      if (!full.startsWith(VERCEL_ROOT + path.sep) && !full.startsWith(ROOT + path.sep)) return Response.json({ error: 'Ruta no permitida.' }, { status: 403 });
       const body = await fs.readFile(full);
       return new Response(body, { headers: { 'content-type': mime[path.extname(full)] || 'application/octet-stream' } });
     } catch (error) {
