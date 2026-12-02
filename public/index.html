@@ -1082,7 +1082,7 @@ function pickCompRole(comp,roleIdx){
   document.body.insertAdjacentHTML('beforeend',html);
 }
 
-function renderSide(){const g=G(),st=step(),me=us(),c=best();let h='';
+function renderSide(){const g=G(),st=step(),me=us(),c=best();console.log('renderSide, tab=',tab);let h='';
   h+=draftRecommendations();
   h+=`<div class="box"><h2>${st?`Turno de ${esc(nm(st.s))}: ${st.t==='ban'?'ban':'pick'} ${A(g,st.t,st.s).length+1}`:'Draft completo'}</h2>
   <p class="hint">${me==='b'?'Tienes <b>first pick</b> (blue). Abre con picks flex (Shen, Nautilus, Ezreal) y guarda el rol más counterable para el final.':'Tienes <b>last pick</b> (red). Reserva el rol donde más te puedan counterear y cierra con el counter directo.'}</p>
