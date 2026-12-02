@@ -171,8 +171,8 @@ async function ensureChampion(slug) {
   return record;
 }
 
-export default async (req) => {
-  const url = new URL(req.url, `https://${req.headers.host || 'localhost'}`);
+export async function GET(req) {
+  const url = new URL(req.url, `https://${req.headers.get('host') || 'localhost'}`);
   const pathname = url.pathname;
   try {
     if (pathname === '/api/status') {
@@ -189,13 +189,7 @@ export default async (req) => {
       if (!build) return Response.json({ error: `WildRiftMeta no publicó una build para ${record.name} en ${ROLE_LABELS[role]}.`, champion: record.name, sourceUrl: record.url, availableRoles: Object.keys(record.roles || {}) }, { status: 404 });
       return Response.json({ champion: record.name, slug: record.slug, patch: record.patch, updated: record.updated, syncedAt: (await readStore()).syncedAt, sourceUrl: record.url, build });
     }
-    if (pathname === '/api/sync' && req.method === 'POST') {
-      if (globalThis.syncing) return Response.json({ error: 'Ya hay una sincronización en curso.' }, { status: 409 });
-      globalThis.syncing = true;
-      try { const result = await syncAll(); return Response.json(result); }
-      finally { globalThis.syncing = false; }
-    }
-    if (pathname === '/api/sync' && req.method === 'GET') return Response.json({ error: 'Usa POST para iniciar la sincronización.' }, { status: 405 });
+    if (pathname === '/api/sync') return Response.json({ error: 'Usa POST para iniciar la sincronización.' }, { status: 405 });
     const file = pathname === '/' ? 'index.html' : pathname.slice(1);
     const full = path.resolve(VERCEL_ROOT, file);
     if (!full.startsWith(VERCEL_ROOT + path.sep) && !full.startsWith(ROOT + path.sep)) return Response.json({ error: 'Ruta no permitida.' }, { status: 403 });
@@ -204,4 +198,20 @@ export default async (req) => {
   } catch (error) {
     return Response.json({ error: error.message || 'Error interno.' }, { status: 500 });
   }
-};
+}
+
+export async function POST(req) {
+  const url = new URL(req.url, `https://${req.headers.get('host') || 'localhost'}`);
+  const pathname = url.pathname;
+  try {
+    if (pathname === '/api/sync') {
+      if (globalThis.syncing) return Response.json({ error: 'Ya hay una sincronización en curso.' }, { status: 409 });
+      globalThis.syncing = true;
+      try { const result = await syncAll(); return Response.json(result); }
+      finally { globalThis.syncing = false; }
+    }
+    return Response.json({ error: 'No encontrado' }, { status: 404 });
+  } catch (error) {
+    return Response.json({ error: error.message || 'Error interno.' }, { status: 500 });
+  }
+}
