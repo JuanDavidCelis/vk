@@ -1058,7 +1058,7 @@ function renderBuildImages(build){if(!build)return '';
 /* Composiciones personalizadas guardadas */
 const CUSTOM_COMPS_KEY='vk-custom-comps';
 function loadCustomComps(){try{return JSON.parse(localStorage.getItem(CUSTOM_COMPS_KEY)||'[]')}catch{return[]}}
-function saveCustomComps(c){try{localStorage.setItem(CUSTOM_COMPS_KEY,JSON.stringify(c))}catch{}}
+function saveCustomComps(c){try{localStorage.setItem(CUSTOM_COMPS_KEY,JSON.stringify(c));console.log('Saved comps:',c)}catch(e){console.error('Save failed',e)}}
 function renderCustomComps(){const comps=loadCustomComps();
   if(!comps.length)return `<div class="box"><h2>Mis Composiciones</h2><p class="hint">No hay composiciones guardadas. Crea una desde el botón de abajo.</p>
 <button class="ok" data-a="new-comp" style="margin-top:10px">+ Nueva composición</button></div>`;
@@ -1079,7 +1079,6 @@ function pickCompRole(comp,roleIdx){
 <div class="tier-list">${availChamps.map(ch=>`<div class="tier-item" data-ch="${esc(ch.n)}" title="${esc(ch.n)}">${pic(ch.n)}<span class="name">${esc(ch.n)}</span></div>`).join('')}</div>
 <button class="ok" style="margin-top:10px;width:100%" data-a="skip-comp-role">Saltar rol</button></div>`;
   document.body.insertAdjacentHTML('beforeend',html);
-  document.querySelectorAll('.comp-modal .tier-item[data-ch]').forEach(el=>el.onclick=e=>{const ch=e.currentTarget.dataset.ch;compBuilder.roles[r].push(ch);e.currentTarget.closest('.comp-modal').remove();pickCompRole(compBuilder,roleIdx+1)})
 }
 
 function renderSide(){const g=G(),st=step(),me=us(),c=best();let h='';
@@ -1097,10 +1096,12 @@ function renderSide(){const g=G(),st=step(),me=us(),c=best();let h='';
 function renderHist(){$('#hist').innerHTML=`<h2>Historial de la serie</h2><div class="hgrid">`+S.games.map((g,i)=>{const row=sd=>{const n=sd==='b'?(g.blue==='A'?S.names.A:S.names.B):(g.blue==='A'?S.names.B:S.names.A),f=t=>g.acts.filter(a=>a.s===sd&&a.t===t).map(a=>`<span class="mini ${t}" title="${esc(a.ch)}">${pic(a.ch)}</span>`).join('')||'<span class="hint">-</span>';
  return `<div class="hrow ${sd}"><b>${esc(n)}</b><span class="mini-grp">${f('pick')}</span><span class="mini-grp bans">${f('ban')}</span></div>`};
  return `<div class="hg ${g.win?(g.win==='A'?'w':'l'):''}"><div class="hh"><b>Game ${i+1}</b>${g.win?`<span class="res ${g.win==='A'?'w':'l'}">${g.win==='A'?'VICTORIA':'DERROTA'}</span>`:'<span class="hint">en curso</span>'}</div>${row('b')}${row('r')}</div>`}).join('')+`</div>`}
-document.addEventListener('click',e=>{const t=e.target.closest('[data-ch],[data-a],[data-f],[data-game],[data-swap],[data-name],[data-role],[data-tab]');if(!t)return;const d=t.dataset;
- if(d.tab){tab=d.tab;renderSide();return}
- if(d.role){selectedPickRole=d.role;renderSpot();return}
- if(d.ch){if(t.classList.contains('dis'))return;sel=d.ch;selectedPickRole=null;render();return}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-ch],[data-a],[data-f],[data-game],[data-swap],[data-name],[data-role],[data-tab],.comp-modal .tier-item[data-ch]');if(!t)return;const d=t.dataset;
+  if(d.tab){tab=d.tab;renderSide();return}
+  if(d.role){selectedPickRole=d.role;renderSpot();return}
+  if(d.ch && t.closest('.comp-modal')){if(compBuilder){compBuilder.roles[ROLES[ROLES.findIndex(r=>compBuilder.roles[r]?.length===0)||0]].push(d.ch);t.closest('.comp-modal').remove();const filled=ROLES.filter(r=>compBuilder.roles[r]?.length>0).length;pickCompRole(compBuilder,filled)}return}
+  if(d.ch){if(t.classList.contains('dis'))return;sel=d.ch;selectedPickRole=null;render();return}
  if(d.f){filt=d.f;renderGrid();return}
  if(d.game){S.cur=+d.game;sel=null;selectedPickRole=null;save();render();return}
  if(d.name){const v=prompt('Nombre del equipo',S.names[d.name]);if(v){S.names[d.name]=v.trim();save();render()}return}
