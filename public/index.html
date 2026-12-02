@@ -1117,7 +1117,7 @@ document.addEventListener('click',e=>{
   else if(a==='exp'){const b=new Blob([JSON.stringify(S,null,1)],{type:'application/json'}),l=document.createElement('a');l.href=URL.createObjectURL(b);l.download='serie-draft.json';l.click()}
   else if(a==='imp')$('#imp').click()
   else if(a==='new-comp'){const name=prompt('Nombre de la composición:');if(name){const comp={name:name.trim(),roles:{B:[],J:[],M:[],A:[],S:[]}};pickCompRole(comp,0)}}
-  else if(a==='skip-comp-role'){if(compBuilder){const filledRoles=ROLES.filter(r=>compBuilder.roles[r]?.length>0).length;pickCompRole(compBuilder,filledRoles)}}
+  else if(a==='skip-comp-role'){if(compBuilder){const modal=document.querySelector('.comp-modal');const roleIdx=modal?+modal.dataset.roleIdx:ROLES.filter(r=>compBuilder.roles[r]?.length>0).length;pickCompRole(compBuilder,roleIdx+1)}}
   else if(a==='del-comp'){const comps=loadCustomComps();comps.splice(+d.idx,1);saveCustomComps(comps);renderSide()}
 });
 document.addEventListener('change',e=>{if(e.target.id==='pickRole'){selectedPickRole=e.target.value;renderSpot()}
