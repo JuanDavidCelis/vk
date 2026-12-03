@@ -16,8 +16,16 @@
       "dest": "api/index.js"
     },
     {
+      "src": "/tournament",
+      "dest": "/public/tournament.html"
+    },
+    {
+      "src": "/ranked",
+      "dest": "/public/ranked.html"
+    },
+    {
       "src": "/(.*)",
-      "dest": "public/$1"
+      "dest": "/public/$1"
     }
   ]
 }

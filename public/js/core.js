@@ -1,0 +1,143 @@
+// ===== VoidKings Core Logic =====
+/* Shared functions for all pages */
+
+const $=s=>document.querySelector(s);
+const $$=s=>document.querySelectorAll(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const slugify=name=>({"kai'sa":"kai-sa","k'sante":"k-sante","nunu & willump":"nunu-willump","lee sin":"lee-sin","master yi":"master-yi","jarvan iv":"jarvan-iv","twisted fate":"twisted-fate","miss fortune":"miss-fortune","dr. mundo":"dr-mundo","kog'maw":"kog-maw","vel'koz":"vel-koz","rek'sai":"rek-sai","wukong":"wukong"}[name.toLowerCase()]||name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''));
+
+// Champion data structures (populated from data.js)
+let D={}, M={}, CH={}, VER='16.23.1', READY=false;
+window.VER=VER;
+
+// Utility functions
+const A=(g,t,s)=>g.acts.filter(a=>a.t===t&&a.s===s);
+const us=()=>G().blue==='A'?'b':'r';
+const opp=s=>s==='b'?'r':'b';
+const teamOf=s=>s==='b'?G().blue:(G().blue==='A'?'B':'A');
+const nm=s=>S.names[teamOf(s)];
+const locked=()=>{const x=new Set();if(S.fear)S.games.slice(0,S.cur).forEach(g=>g.acts.filter(a=>a.t==='pick').forEach(a=>x.add(a.ch)));return x};
+const avail=ch=>!!D[ch]&&!G().acts.some(a=>a.ch===ch)&&!locked().has(ch);
+const roleOptions=(ch,side)=>{const used=A(G(),'pick',side).map(p=>p.role),nat=D[ch]?.r||[],free=ROLES.filter(r=>!used.includes(r));return [...free.filter(r=>nat.includes(r)),...free.filter(r=>!nat.includes(r))]};
+let selectedPickRole=null;
+const pickRole=(ch,side)=>{const v=roleOptions(ch,side);return v.includes(selectedPickRole)?selectedPickRole:(filt!=='ALL'&&v.includes(filt)?filt:v[0])};
+
+// Counter heuristic
+const cvf=(x,e)=>{const a=D[x],b=D[e];return Math.min(3,(a.c.includes(e)?2:0)+(a.t.includes('antiaa')&&b.t.includes('aa')?1:0)+(a.t.includes('antitank')&&b.t.includes('tank')?1:0))};
+
+// Win rate lookup
+const wr=ch=>M[ch]?M[ch].w:50;
+
+// Phase calculation
+const EARLYS=new Set(["Lee Sin","Nocturne","Jarvan IV","Rek'Sai","Xin Zhao","Pantheon","Renekton","Darius","Riven","Olaf","Graves","Kha'Zix","Rengar","Evelynn","Nidalee","Wukong","Vi","Hecarim","Talon","Zed","Katarina","Fizz","Leona","Blitzcrank","Nautilus","Pyke","Alistar","Draven","Lucian","Caitlyn","Kalista","Samira","Rammus","Diana","Ambessa","Aatrox","Camille","Warwick"]);
+const LATES=new Set(["Kog'Maw","Vayne","Smolder","Jinx","Twitch","Kayle","Nasus","Veigar","Kassadin","Ryze","Aurelion Sol","Yunara","Zeri","Master Yi","Vladimir","Kindred","Hwei","Viktor","Senna","Jax","Gwen","Kai'Sa","Tristana","Corki","Soraka","Yuumi","Cho'Gath","Sion","Tryndamere"]);
+function phaseOf(ch){const t=D[ch]?.t||[];let v=[5,5,5];const add=a=>{v=v.map((x,i)=>x+a[i])};
+  if(t.includes('scale'))add([-2,0,3]);if(t.includes('dive'))add([1.5,1,-.5]);if(t.includes('pick')||t.includes('engage'))add([1,1,0]);if(t.includes('poke'))add([0,1,0]);if(t.includes('tank'))add([0,.5,.5]);if(t.includes('aa'))add([-.5,0,1]);if(t.includes('peel'))add([0,0,.5]);
+  if(EARLYS.has(ch))add([2,.5,-1.5]);if(LATES.has(ch))add([-2,0,2.5]);return v.map(x=>Math.max(1,Math.min(10,x)))}
+
+// Image helpers
+function itemImg(name){const key=name.trim();if(SPELL_MAP[key])return `https://ddragon.leagueoflegends.com/cdn/${VER}/img/spell/${SPELL_MAP[key]}.png`;const id=ITEM_MAP[key]||key.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');return `https://ddragon.leagueoflegends.com/cdn/${VER}/img/item/${id}.png`}
+function runeImg(name){const key=name.trim();const id=key.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');return `https://ddragon.leagueoflegends.com/cdn/${VER}/img/rune/${id}.png`}
+const FIX={"Kai'Sa":'Kaisa',Wukong:'MonkeyKing'};
+const info=c=>CH[c.toLowerCase().replace(/[^a-z]/g,'')];
+const iid=c=>info(c)?info(c).id:(FIX[c]||c.replace(/[^A-Za-z]/g,''));
+const art=c=>`https://ddragon.leagueoflegends.com/cdn/img/champion/loading/${iid(c)}_0.jpg`;
+const splash=c=>`https://ddragon.leagueoflegends.com/cdn/img/champion/splash/${iid(c)}_0.jpg`;
+const pic=c=>`<span class="champion-icon" data-fallback="${esc(c.slice(0,2))}"><img src="https://ddragon.leagueoflegends.com/cdn/${VER}/img/champion/${info(c)?info(c).image.full:iid(c)+'.png'}" alt="${esc(c)}" loading="eager" decoding="async" onerror="this.parentElement.classList.add('broken');this.remove()"></span>`;
+
+// Load DDragon data
+async function loadData(){
+  try{
+    const v=(await(await fetch('https://ddragon.leagueoflegends.com/api/versions.json')).json())[0];
+    VER=v;window.VER=v;
+    const j=await(await fetch(`https://ddragon.leagueoflegends.com/cdn/${v}/data/en_US/champion.json`).then(r=>r.json()));
+    Object.values(j.data).forEach(c=>{CH[c.name.toLowerCase().replace(/[^a-z]/g,'')]=c;CH[c.id.toLowerCase().replace(/[^a-z]/g,'')]=c});
+  }catch(e){console.warn('DDragon load failed',e)}
+  READY=true;
+  initData();
+}
+
+// Initialize D from ROSTER/DATA/PROFILE
+function initData(){
+  D={};
+  ROSTER.split('\n').forEach(l=>{const[n,r]=l.split('|');if(!n)return;D[n]={n,r:r.split(''),t:[],c:[]}});
+  DATA.split('\n').forEach(l=>{const[n,r,t,c]=l.split('|');if(!D[n])return;D[n].t=t?t.split(','):[];D[n].c=c?c.split(','):[]});
+  Object.entries(PROFILE).forEach(([n,t])=>{if(D[n])D[n].t=[...new Set([...D[n].t,...t])]});
+  Object.defineProperty(D,"Rek'Sai",{value:{n:"Rek'Sai",r:['J'],t:['ad','engage','pick'],c:[]},enumerable:false});
+  // Parse win rates
+  M={};METAT.split('\n').forEach(l=>{const[n,w,b]=l.split('|');M[n]={w:+w,b:+b}});
+  
+  if(typeof onDataReady==='function')onDataReady();
+}
+
+// State management
+const KEY='wr-draft-v1';
+const freshState=()=>({fmt:3,fear:true,names:{A:'Nosotros',B:'Rival'},cur:0,games:[{blue:'A',acts:[],win:null}]});
+function readState(){try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&[1,3,5].includes(+o.fmt)&&o.names&&Array.isArray(o.games)&&o.games.length&&Number.isInteger(o.cur)&&o.cur>=0&&o.cur<o.games.length){o.games.forEach(g=>(g.acts||[]).forEach(a=>{if(a.ch==='Nunu')a.ch='Nunu & Willump'}));return o}}catch(e){}return freshState()}
+let S=readState();
+let sel=null,filt='ALL',actionFlash=null,advancing=false,toastT=null;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){console.warn('Save failed',e)}};
+const G=()=>S.games[S.cur];
+const step=()=>STEPS[G().acts.length];
+const need=()=>Math.ceil(S.fmt/2);
+const winsOf=t=>S.games.filter(g=>g.win===t).length;
+
+// Toast notifications
+function toast(msg){const el=$('#toast');if(!el)return;el.textContent=msg;el.className='show';clearTimeout(toastT);toastT=setTimeout(()=>{el.className=''},5600)}
+
+// Announcement animations
+let anTimer=null;
+function hideAn(){clearTimeout(anTimer);const el=$('#announce');if(el){el.className='';el.innerHTML=''}}
+function announce(a){const el=$('#announce');if(!el)return;clearTimeout(anTimer);const ban=a.t==='ban';
+  el.className='show '+a.s+' '+a.t;
+  el.innerHTML=`<div class="an-bg"></div><div class="an-band" style="--art:url(${splash(a.ch)})"><div class="an-txt"><small>${ban?'BANEADO':'PICK BLOQUEADO'} · ${esc(nm(a.s))}</small><h2>${esc(a.ch)}</h2>${a.role?`<span>${RN[a.role]}</span>`:''}</div><div class="an-slash"></div></div>`;
+  anTimer=setTimeout(hideAn,ban?1500:2100)}
+
+// Timer sync
+let tLeft=30,tId=null,tStep=-1;
+function syncTimer(){const n=G().acts.length,el=$('#clock');if(!el)return;if(tStep!==n){tStep=n;tLeft=30}clearInterval(tId);
+  if(n>=20){el.innerHTML='<div class="clk done"><span>DRAFT COMPLETO</span></div>';return}
+  const draw=()=>{const st=step(),k=A(G(),st.t,st.s).length+1;el.innerHTML=`<div class="clk ${st.s} ${S.timer&&tLeft<=5?'low':''}"><span class="who">TURNO · ${esc(nm(st.s))}</span><span class="what">${st.t==='ban'?'BAN':'PICK'} ${k}</span>${S.timer?`<b>${tLeft}</b><i style="width:${tLeft/30*100}%"></i>`:''}</div>`};
+  draw();if(S.timer)tId=setInterval(()=>{tLeft=Math.max(0,tLeft-1);draw();if(!tLeft)clearInterval(tId)},1000)}
+
+// Result handling
+function resultOverlay(win,a,b){const el=$('#announce');clearTimeout(anTimer);el.className='show res '+(win?'win':'loss');
+  el.innerHTML=`<div class="an-bg"></div><div class="rs-card"><small>${esc(a)}</small><h2>${win?'VICTORIA':'DERROTA'}</h2><span>${esc(b)}</span></div>`;anTimer=setTimeout(hideAn,1900)}
+function setResult(t){if(advancing)return;const g=G(),last=S.cur===S.games.length-1;g.win=t;save();
+  const wa=winsOf('A'),wb=winsOf('B'),over=wa>=need()||wb>=need()||S.cur>=S.fmt-1,loser=t==='A'?'B':'A';
+  resultOverlay(t==='A',over?'SERIE FINALIZADA':`GAME ${S.cur+1}`,`${S.names.A} ${wa} - ${wb} ${S.names.B}`);
+  if(last&&!over){advancing=true;render();setTimeout(()=>{S.games.push({blue:loser,acts:[],win:null});S.cur=S.games.length-1;sel=null;selectedPickRole=null;advancing=false;save();render();
+    toast(`Game ${S.cur+1} listo. ${S.names[loser]} (perdedor) elige lado y quedó en azul; puedes cambiarlo en Opciones.`)},1800)}else render()}
+
+// Custom compositions
+const CUSTOM_COMPS_KEY='vk-custom-comps';
+function loadCustomComps(){try{return JSON.parse(localStorage.getItem(CUSTOM_COMPS_KEY)||'[]')}catch{return[]}}
+function saveCustomComps(c){try{localStorage.setItem(CUSTOM_COMPS_KEY,JSON.stringify(c))}catch(e){console.error('Save failed',e)}}
+
+// Composition analysis
+function analyzeCustomComp(c){const picks=ROLES.flatMap(r=>c.roles[r]||[]);if(!picks.length)return null;
+  const tags={};picks.forEach(ch=>{const d=D[ch];if(!d)return;(d.t||[]).forEach(t=>tags[t]=(tags[t]||0)+1)});
+  const styleScores={peel:(tags.peel||0)+(tags.disengage||0)*0.8+(tags.aa||0)*0.5,
+    dive:(tags.dive||0)*1.2+(tags.pick||0)*1.1+(tags.engage||0)*0.7,
+    scale:(tags.scale||0)*1.3+(tags.aa||0)*0.7,
+    poke:(tags.poke||0)*1.2+(tags.ap||0)*0.6,
+    engage:(tags.engage||0)+(tags.tank||0)*0.5};
+  const style=Object.entries(styleScores).sort((a,b)=>b[1]-a[1])[0][0];
+  const ad=tags.ad||0,ap=tags.ap||0,damage=ad>ap*1.5?'Físico':ap>ad*1.5?'Mágico':'Mixto';
+  const front=tags.tank||0,engage=tags.engage||0,peel=tags.peel||0,disengage=tags.disengage||0;
+  const wr=picks.reduce((s,ch)=>s+(M[ch]?.w||50),0)/picks.length;
+  const phase={early:0,mid:0,late:0};picks.forEach(ch=>{const p=phaseOf(ch);phase.early+=p[0];phase.mid+=p[1];phase.late+=p[2]});
+  const n=picks.length||1;phase.early/=n;phase.mid/=n;phase.late/=n;
+  const strongPhase=Object.entries(phase).sort((a,b)=>b[1]-a[1])[0][0];
+  const warns=[];if(front<1.5)warns.push('Poca frontline');if(engage<1)warns.push('Poca iniciación');if(peel+disengage<1.5)warns.push('Poco peel/disengage');if(!ad&&!ap)warns.push('Sin daño definido');
+  return {style,damage,wr:Math.round(wr*10)/10,phase,strongPhase,frontline:front,engage,peel:peel+disengage,warns,tags}};
+
+// Build images renderer
+function renderBuildImages(build){if(!build)return '';
+  const sections=[{title:'Inicio',items:build.starter},{title:'Objetos principales',items:build.items},{title:'Encantamiento',items:build.enchantments},{title:'Hechizos',items:build.spells},{title:'Runas',items:build.runes},{title:'Orden de habilidades',items:build.skillOrder}];
+  return sections.map(s=>s.items?.length?`<article class="meta-section"><h3>${s.title}</h3><div class="meta-images">${s.items.map(item=>`<div class="meta-image-item" title="${esc(item)}"><img src="${itemImg(item)}" alt="${esc(item)}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><span class="label">${esc(item)}</span></div>`).join('')}</div></article>`:'').join('')}
+
+// Export for module usage
+if(typeof module!=='undefined'){
+  module.exports={$,$$,esc,slugify,A,us,opp,teamOf,nm,locked,avail,roleOptions,pickRole,cvf,wr,phaseOf,EARLYS,LATES,itemImg,runeImg,art,splash,pic,loadData,initData,KEY,freshState,readState,save,G,step,need,winsOf,toast,announce,hideAn,syncTimer,resultOverlay,setResult,CUSTOM_COMPS_KEY,loadCustomComps,saveCustomComps,analyzeCustomComp,renderBuildImages,D,M,CH,VER,READY,S,sel,filt,selectedPickRole,actionFlash,advancing,toastT,anTimer,tLeft,tId,tStep,ROLES,RN,ROLEAB,STEPS,COMPS,TIERLIST,ITEM_MAP,SPELL_MAP};
+}
