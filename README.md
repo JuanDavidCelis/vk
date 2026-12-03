@@ -1,25 +1,53 @@
-# VoidKings Draft Lab · prueba local de builds
+# VoidKings Draft Lab
 
-Esta versión conserva el draft original y añade una consulta de builds/runas de WildRiftMeta mediante un servidor local Node.js. No requiere Vercel ni credenciales.
+Suite web competitiva para preparar drafts de Wild Rift. Incluye modo Torneo, modo Clasificatoria, análisis de composiciones y consulta de builds/runas.
 
 ## Requisitos
+
 - Node.js 20 o superior.
-- Conexión a internet para consultar WildRiftMeta.
+- Conexión a internet para consultar Data Dragon y WildRiftMeta.
 
-## Ejecutar
-1. Descomprime la carpeta.
+## Ejecutar en local
+
+1. Descomprime el proyecto.
 2. Abre una terminal dentro de `voidkings-meta-local`.
-3. Ejecuta `npm start`.
-4. Abre `http://localhost:4173`.
-5. Selecciona un campeón en el draft y pulsa **Consultar build y runas**.
-6. Para descargar/actualizar los datos de todos los campeones, pulsa **Actualizar datos** dentro del panel. El proceso puede tardar varios minutos.
+3. Ejecuta `npm install` solo si añades dependencias (el proyecto no necesita paquetes npm para iniciar).
+4. Ejecuta `npm start`.
+5. Abre `http://localhost:4173`.
 
-Los datos se guardan localmente en `data/wildriftmeta-builds.json`. También puedes ejecutar `npm run sync` para sincronizar desde terminal.
+También puedes entrar directamente a `/tournament` o `/ranked`. El servidor local publica las páginas y recursos desde `public/`.
 
-## Alcance de esta prueba
-- El catálogo de campeones se obtiene del directorio `/builds/` de WildRiftMeta.
-- Cada página de campeón se consulta una vez y se separan las secciones por posición.
-- Se conservan los datos previos cuando una página falla.
-- La extracción depende de la estructura HTML pública de WildRiftMeta. Si el sitio cambia su marcado, será necesario ajustar el parser.
-- La página de build puede mostrar un parche o fecha distinta al índice general. El prototipo muestra los metadatos que encuentre en cada página y no inventa datos ausentes.
-- Esto es una prueba local: no hay cron, Vercel Blob ni despliegue automático todavía.
+## Modos
+
+### Torneo
+
+- Series BO1, BO3 y BO5.
+- Registro de picks y bans en el orden del draft.
+- Fearless Draft entre partidas.
+- Cambio de lado, temporizador, historial, marcador, deshacer e importación/exportación de series.
+
+### Clasificatoria
+
+- Draft completo de 20 acciones.
+- Selección del lado azul o rojo para el equipo propio.
+- Registro manual de las acciones de ambos equipos, incluidos los turnos del rival.
+- Sugerencias, counters, sinergias y picks por completar la composición.
+- Deshacer, reiniciar, importar y exportar el draft.
+
+Los dos modos guardan su estado por separado en el almacenamiento local del navegador.
+
+## Builds y runas
+
+La consulta de builds utiliza el endpoint `/api/build` y una copia local de `data/wildriftmeta-builds.json`. Para actualizar el catálogo desde un entorno local ejecuta `npm run sync`. La extracción depende del HTML público de WildRiftMeta, por lo que puede requerir ajustes si el sitio cambia su estructura.
+
+En Vercel, el sistema de archivos desplegado es de solo lectura. Por eso `/api/sync` devuelve un mensaje explícito y no intenta guardar cambios dentro de la función. Actualiza el archivo de datos localmente con `npm run sync` y vuelve a desplegar el proyecto para publicar esa versión de la caché.
+
+## Despliegue en Vercel
+
+El proyecto está preparado para desplegarse desde la raíz del repositorio mediante `vercel.json`. Conserva las carpetas `public/`, `api/` y `data/` al subir los cambios. Las rutas amigables `/tournament` y `/ranked` sirven sus respectivas páginas.
+
+## Créditos y alcance
+
+- Datos e imágenes de campeones: Riot Data Dragon.
+- Builds y runas: WildRiftMeta.
+- Proyecto independiente, no afiliado ni patrocinado por Riot Games.

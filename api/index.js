@@ -1,15 +1,14 @@
-import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import fs from 'node:fs/promises';
 
-const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const VERCEL_ROOT = process.cwd();
 const PUBLIC_DIR = path.join(VERCEL_ROOT, 'public');
 const DATA_FILE = path.join(VERCEL_ROOT, 'data', 'wildriftmeta-builds.json');
+const IS_VERCEL = process.env.VERCEL === '1' || Boolean(process.env.VERCEL_ENV);
 const BASE = 'https://www.wildriftmeta.com/es-419';
 const ROLE_LABELS = { baron: 'Baron', jungle: 'Jungle', mid: 'Mid', dragon: 'Dragon', support: 'Support' };
 const ROLE_ALIASES = { top: 'baron', adc: 'dragon', bot: 'dragon', sup: 'support', jg: 'jungle' };
-const mime = { '.html': 'text/html; charset=utf-8', '.json': 'application/json; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript' };
+const mime = { '.html': 'text/html; charset=utf-8', '.json': 'application/json; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.woff2': 'font/woff2' };
 
 async function readStore() {
   try { return JSON.parse(await fs.readFile(DATA_FILE, 'utf8')); }
@@ -17,10 +16,14 @@ async function readStore() {
 }
 
 async function writeStore(store) {
+  // Vercel Functions use a read-only deployment filesystem. Keep the bundled
+  // cache readable there, but only persist refreshed data in local Node runs.
+  if (IS_VERCEL) return false;
   await fs.mkdir(path.dirname(DATA_FILE), { recursive: true });
   const tmp = DATA_FILE + '.tmp';
   await fs.writeFile(tmp, JSON.stringify(store, null, 2));
   await fs.rename(tmp, DATA_FILE);
+  return true;
 }
 
 async function fetchHtml(url) {
@@ -128,6 +131,7 @@ function extractDirectory(html) {
 }
 
 async function syncAll(onProgress = () => {}) {
+  if (IS_VERCEL) throw new Error('La sincronización persistente debe ejecutarse fuera de Vercel. Actualiza el archivo data/wildriftmeta-builds.json durante el desarrollo y vuelve a desplegar.');
   const indexHtml = await fetchHtml(`${BASE}/builds/`);
   const champions = extractDirectory(indexHtml);
   if (!champions.length) throw new Error('No pude leer el directorio de campeones. La estructura de WildRiftMeta pudo cambiar.');
@@ -206,6 +210,7 @@ export async function POST(req) {
   const pathname = url.pathname;
   try {
     if (pathname === '/api/sync') {
+      if (IS_VERCEL) return Response.json({ error: 'La sincronización no está disponible en el almacenamiento efímero de Vercel. Ejecuta npm run sync localmente y vuelve a desplegar el archivo de datos.' }, { status: 501 });
       if (globalThis.syncing) return Response.json({ error: 'Ya hay una sincronización en curso.' }, { status: 409 });
       globalThis.syncing = true;
       try { const result = await syncAll(); return Response.json(result); }

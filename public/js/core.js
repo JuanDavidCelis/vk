@@ -1,3 +1,4 @@
+import {ROSTER,DATA,PROFILE,TIERLIST,COMPS,STEPS,ROLES,RN,ROLEAB,METAT,ITEM_MAP,SPELL_MAP} from './data.js';
 // ===== VoidKings Core Logic =====
 /* Shared functions for all pages */
 
@@ -77,6 +78,11 @@ function readState(){try{const o=JSON.parse(localStorage.getItem(KEY)||'null');i
 let S=readState();
 let sel=null,filt='ALL',actionFlash=null,advancing=false,toastT=null;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){console.warn('Save failed',e)}};
+// Mutable state is kept inside this module; consumers update it through setters.
+function setSelection(value){sel=value??null}
+function setFilter(value){filt=value||'ALL'}
+function setSelectedPickRole(value){selectedPickRole=value??null}
+function replaceState(next){S=next;sel=null;selectedPickRole=null;actionFlash=null;save()}
 const G=()=>S.games[S.cur];
 const step=()=>STEPS[G().acts.length];
 const need=()=>Math.ceil(S.fmt/2);
@@ -137,7 +143,8 @@ function renderBuildImages(build){if(!build)return '';
   const sections=[{title:'Inicio',items:build.starter},{title:'Objetos principales',items:build.items},{title:'Encantamiento',items:build.enchantments},{title:'Hechizos',items:build.spells},{title:'Runas',items:build.runes},{title:'Orden de habilidades',items:build.skillOrder}];
   return sections.map(s=>s.items?.length?`<article class="meta-section"><h3>${s.title}</h3><div class="meta-images">${s.items.map(item=>`<div class="meta-image-item" title="${esc(item)}"><img src="${itemImg(item)}" alt="${esc(item)}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><span class="label">${esc(item)}</span></div>`).join('')}</div></article>`:'').join('')}
 
-// Export for module usage
+// Browser ES-module API. State values remain live bindings; mutations use the setters above.
+export {$,$$,esc,slugify,A,us,opp,teamOf,nm,locked,avail,roleOptions,pickRole,cvf,wr,phaseOf,EARLYS,LATES,itemImg,runeImg,art,splash,pic,loadData,initData,KEY,freshState,readState,save,G,step,need,winsOf,toast,announce,hideAn,syncTimer,resultOverlay,setResult,CUSTOM_COMPS_KEY,loadCustomComps,saveCustomComps,analyzeCustomComp,renderBuildImages,D,M,CH,VER,READY,S,sel,filt,selectedPickRole,actionFlash,advancing,toastT,anTimer,tLeft,tId,tStep,ROLES,RN,ROLEAB,STEPS,COMPS,TIERLIST,ITEM_MAP,SPELL_MAP,setSelection,setFilter,setSelectedPickRole,replaceState};
 if(typeof module!=='undefined'){
-  module.exports={$,$$,esc,slugify,A,us,opp,teamOf,nm,locked,avail,roleOptions,pickRole,cvf,wr,phaseOf,EARLYS,LATES,itemImg,runeImg,art,splash,pic,loadData,initData,KEY,freshState,readState,save,G,step,need,winsOf,toast,announce,hideAn,syncTimer,resultOverlay,setResult,CUSTOM_COMPS_KEY,loadCustomComps,saveCustomComps,analyzeCustomComp,renderBuildImages,D,M,CH,VER,READY,S,sel,filt,selectedPickRole,actionFlash,advancing,toastT,anTimer,tLeft,tId,tStep,ROLES,RN,ROLEAB,STEPS,COMPS,TIERLIST,ITEM_MAP,SPELL_MAP};
+  module.exports={$,$$,esc,slugify,A,us,opp,teamOf,nm,locked,avail,roleOptions,pickRole,cvf,wr,phaseOf,EARLYS,LATES,itemImg,runeImg,art,splash,pic,loadData,initData,KEY,freshState,readState,save,G,step,need,winsOf,toast,announce,hideAn,syncTimer,resultOverlay,setResult,CUSTOM_COMPS_KEY,loadCustomComps,saveCustomComps,analyzeCustomComp,renderBuildImages,D,M,CH,VER,READY,S,sel,filt,selectedPickRole,actionFlash,advancing,toastT,anTimer,tLeft,tId,tStep,ROLES,RN,ROLEAB,STEPS,COMPS,TIERLIST,ITEM_MAP,SPELL_MAP,setSelection,setFilter,setSelectedPickRole,replaceState};
 }

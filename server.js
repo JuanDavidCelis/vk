@@ -4,6 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
+const PUBLIC_DIR = path.join(ROOT, 'public');
 // Vercel serverless fallback
 const VERCEL_ROOT = process.cwd();
 const DATA_FILE = path.join(VERCEL_ROOT, 'data', 'wildriftmeta-builds.json');
@@ -166,7 +167,7 @@ function send(res, status, value) {
   res.writeHead(status, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'access-control-allow-origin': '*' });
   res.end(JSON.stringify(value));
 }
-const mime = { '.html': 'text/html; charset=utf-8', '.json': 'application/json; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript' };
+const mime = { '.html': 'text/html; charset=utf-8', '.json': 'application/json; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.woff2': 'font/woff2' };
 const server = http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
@@ -191,9 +192,10 @@ const server = http.createServer(async (req, res) => {
       finally { globalThis.syncing = false; }
     }
     if (url.pathname === '/api/sync' && req.method === 'GET') return send(res, 405, { error: 'Usa POST para iniciar la sincronización.' });
-    const file = url.pathname === '/' ? 'index.html' : url.pathname.slice(1);
-    const full = path.resolve(ROOT, file);
-    if (!full.startsWith(ROOT + path.sep)) return send(res, 403, { error: 'Ruta no permitida.' });
+    const pageRoutes = { '/': 'index.html', '/tournament': 'tournament.html', '/ranked': 'ranked.html' };
+    const file = pageRoutes[url.pathname] || url.pathname.slice(1);
+    const full = path.resolve(PUBLIC_DIR, file);
+    if (!full.startsWith(PUBLIC_DIR + path.sep)) return send(res, 403, { error: 'Ruta no permitida.' });
     const body = await fs.readFile(full);
     res.writeHead(200, { 'content-type': mime[path.extname(full)] || 'application/octet-stream' });
     res.end(body);

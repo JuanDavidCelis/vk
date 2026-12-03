@@ -467,5 +467,6 @@ const SPELL_MAP={
   'Marca':'summoner-mark','Mark':'summoner-mark'
 };
 
-/* Export for module usage */
+/* Export for browser ES modules and Node-based tooling. */
+export {ROSTER,DATA,PROFILE,TIERLIST,COMPS,STEPS,ROLES,RN,ROLEAB,METAT,ITEM_MAP,SPELL_MAP};
 if(typeof module!=='undefined')module.exports={ROSTER,DATA,PROFILE,TIERLIST,COMPS,STEPS,ROLES,RN,ROLEAB,METAT,ITEM_MAP,SPELL_MAP};
