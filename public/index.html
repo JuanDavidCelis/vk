@@ -1104,8 +1104,26 @@ const ITEM_MAP={
   'Determinacion inquebrantable':'unflinching'
 };
 
-/* Función para obtener la imagen de un item desde DDragon */
-function itemImg(name){const key=name.trim();const id=ITEM_MAP[key]||key.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');return `https://ddragon.leagueoflegends.com/cdn/${VER}/img/item/${id}.png`}
+/* Summoner spells -> DDragon spell IDs (usar /img/spell/ no /img/item/) */
+const SPELL_MAP={
+  'Destello':'summoner-flash','Flash':'summoner-flash',
+  'Ignite':'summoner-ignite','Teleport':'summoner-teleport','Teleportación':'summoner-teleport',
+  'Curar':'summoner-heal','Heal':'summoner-heal',
+  'Barrera':'summoner-barrier','Barrier':'summoner-barrier',
+  'Fantasma':'summoner-ghost','Ghost':'summoner-ghost',
+  'Claridad':'summoner-clarity','Clarity':'summoner-clarity',
+  'Smite':'summoner-smite','Castigar':'summoner-smite',
+  'Debilitar':'summoner-exhaust','Exhaust':'summoner-exhaust',
+  'Marca':'summoner-mark','Mark':'summoner-mark'
+};
+
+/* Función para obtener la imagen de un item/hechizo desde DDragon */
+function itemImg(name){
+  const key=name.trim();
+  if(SPELL_MAP[key])return `https://ddragon.leagueoflegends.com/cdn/${VER}/img/spell/${SPELL_MAP[key]}.png`;
+  const id=ITEM_MAP[key]||key.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+  return `https://ddragon.leagueoflegends.com/cdn/${VER}/img/item/${id}.png`
+}
 /* Función para obtener la imagen de una runa */
 function runeImg(name){const key=name.trim();const id=key.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');return `https://ddragon.leagueoflegends.com/cdn/${VER}/img/rune/${id}.png`}
 
