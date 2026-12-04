@@ -95,9 +95,8 @@ function toast(msg){const el=$('#toast');if(!el)return;el.textContent=msg;el.cla
 let anTimer=null;
 function hideAn(){clearTimeout(anTimer);const el=$('#announce');if(el){el.className='';el.innerHTML=''}}
 function announce(a){const el=$('#announce');if(!el)return;clearTimeout(anTimer);const ban=a.t==='ban';
-  const sideClass=a.s==='b'?'blue':'red';
-  el.className='show '+sideClass+' '+a.t;
-  el.innerHTML=`<div class="an-bg"></div><div class="an-band" style="--announce-art:url(${splash(a.ch)})"><div class="an-txt"><small>${ban?'BANEADO':'PICK BLOQUEADO'} · ${esc(nm(a.s))}</small><h2>${esc(a.ch)}</h2>${a.role?`<span>${RN[a.role]}</span>`:''}</div><div class="an-slash"></div></div>`;
+  el.className='show '+a.s+' '+a.t;
+  el.innerHTML=`<div class="an-bg"></div><div class="an-band" style="--art:url(${splash(a.ch)})"><div class="an-txt"><small>${ban?'BANEADO':'PICK BLOQUEADO'} · ${esc(nm(a.s))}</small><h2>${esc(a.ch)}</h2>${a.role?`<span>${RN[a.role]}</span>`:''}</div><div class="an-slash"></div></div>`;
   anTimer=setTimeout(hideAn,ban?1500:2100)}
 
 // Timer sync

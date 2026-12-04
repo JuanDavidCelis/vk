@@ -6,6 +6,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Cinzel:wght@600;700&display=swap">
 <link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/v8-reference.css">
 </head><body>
 <header class="site-header">
   <div class="header-inner">
@@ -101,11 +102,11 @@
         <div class="input-group">
           <label class="input-label">Posición</label>
           <select id="meta-role" class="input-field">
-            <option value="baron">Baron</option>
+            <option value="baron">Barón</option>
             <option value="jungle">Jungla</option>
             <option value="mid">Mid</option>
             <option value="dragon">ADC</option>
-            <option value="support">Support</option>
+            <option value="support">Soporte</option>
           </select>
         </div>
         <span id="meta-sync-status" class="text-muted"></span>
@@ -138,8 +139,8 @@ function renderTop(){
   <div class="tournament-series-label"><span class="eyebrow">COMPETITIVE DRAFT · SERIES CONTROL</span><strong>Serie BO${S.fmt}</strong><small>${Object.keys(D).length} campeones · ${S.fear?'Fearless activo':'Fearless desactivado'}</small></div>
   <div class="score" title="Marcador de la serie"><span class="tn a">${esc(S.names.A)}</span><b>${wa}</b><i>BO${S.fmt}</i><b>${wb}</b><span class="tn b">${esc(S.names.B)}</span></div>
   <nav class="games" aria-label="Partidas">${S.games.map((g,i)=>`<button class="gp ${i===S.cur?'on':''} ${g.win?(g.win==='A'?'w':'l'):''}" data-game="${i}">Game ${i+1}${g.win?(g.win==='A'?' ✓':' ✗'):''}</button>`).join('')}</nav>
-  <button class="btn btn-secondary btn-sm" data-a="undo" title="Deshacer la última acción">↶ Deshacer</button>
   <details class="menu"><summary>Opciones</summary><div class="pop">
+  <button data-a="undo" title="Deshacer la última acción" ${G().acts.length?'':'disabled'}>↶ Deshacer</button>
   <label>Formato <select data-fmt>${[1,3,5].map(n=>`<option value="${n}" ${S.fmt===n?'selected':''}>Bo${n}</option>`).join('')}</select></label>
   <label>Fearless <input type="checkbox" data-fear ${S.fear?'checked':''}></label><label>Temporizador <input type="checkbox" data-timer ${S.timer?'checked':''}></label>
   <button data-a="swap" ${G().acts.length?'disabled':''}>Cambiar lado</button><button data-a="next" ${S.cur<S.games.length-1||S.games.length>=S.fmt?'disabled':''}>+ Siguiente game</button>
@@ -171,7 +172,7 @@ function renderTeams(){
     const el=$('#'+(s==='b'?'blue':'red')),bans=A(g,'ban',s),pk=A(g,'pick',s),act=st&&st.s===s;
     el.className='team-panel '+(s==='b'?'blue':'red')+(act?' now':'');
     el.innerHTML=`<header class="team-header"><span class="team-tag">${s==='b'?'LADO AZUL':'LADO ROJO'}${teamOf(s)==='A'?' · NOSOTROS':''}</span><h3 class="team-name" data-name="${teamOf(s)}" title="Clic para renombrar">${esc(nm(s))}</h3>${act?'<span class="team-turn">● EN TURNO</span>':''}</header>
-    <div class="bans-row">${[0,1,2,3,4].map(i=>{const b=bans[i],flash=actionFlash&&actionFlash.t==='ban'&&actionFlash.s===s&&actionFlash.ch===b?.ch;return `<div class="ban-slot ${b?'filled':''} ${act&&st.t==='ban'&&i===bans.length?'current':''} ${flash?'ban-reveal':''}" title="${b?esc(b.ch):'Ban '+(i+1)}">${b?pic(b.ch):''}</div>`}).join('')}</div>
+    <div class="team-section-label">PICKS</div>
     <div class="picks-grid">${ROLES.map(r=>{const p=pk.find(x=>x.role===r),flash=actionFlash&&actionFlash.t==='pick'&&actionFlash.s===s&&actionFlash.ch===p?.ch;return `<div class="pick-slot ${p?'filled':''} ${flash?'pick-reveal':''}" ${p?`data-swap="${s}${r}" title="Clic para cambiar de rol" style="background-image:url(${art(p.ch)})"`:''}><span class="role-label">${RN[r]}</span>${p&&M[p.ch]?`<span class="wr-badge">${M[p.ch].w}%</span>`:''}<b>${p?esc(p.ch):(act&&st.t==='pick'?'Esperando pick…':'')}</b></div>`}).join('')}</div>`;
   });
 }

@@ -250,3 +250,49 @@ button,input,select{font-family:Barlow,system-ui,sans-serif}
 .team-panel.now .pick-slot.current b{color:var(--gold)}
 
 #hist.history-section{max-width:1520px;margin:0 auto;padding:8px 24px 40px}
+
+
+/* ===== Ajustes de legibilidad y dimensiones solicitados ===== */
+/* Team picks are a vertical role list in both modes. */
+.picks-grid{grid-template-columns:minmax(0,1fr)!important;gap:8px!important}
+.pick-slot{height:68px!important;min-height:68px!important}
+.pick-slot .role-label{font-size:10px!important;letter-spacing:1.4px!important}
+.pick-slot b{font-size:15px!important}
+.team-panel.red .pick-slot{align-items:flex-end;text-align:right}
+
+/* Game tabs must fit their label and keep the text centered. */
+.tournament-topbar .games{align-items:center;justify-content:center;gap:7px}
+.tournament-topbar .gp{display:inline-flex!important;align-items:center!important;justify-content:center!important;width:auto!important;min-width:76px!important;height:36px!important;min-height:36px!important;padding:0 14px!important;font-size:12px!important;line-height:1!important;text-align:center!important;white-space:nowrap!important;border-radius:20px!important}
+.tournament-topbar .menu .pop button{min-height:34px;display:flex;align-items:center;justify-content:flex-start}
+.tournament-topbar .menu .pop button:disabled,.ranked-options .pop button:disabled{opacity:.4;cursor:not-allowed}
+.ranked-controls-actions{align-items:center;justify-content:flex-end}
+.ranked-options{position:relative}
+.ranked-options summary{display:flex;align-items:center;justify-content:center;min-height:36px;padding:8px 16px!important}
+.ranked-options .pop{min-width:190px}
+
+/* Fixed-size champion portraits in My Comps and recommendation cards. */
+.custom-comp-grid{align-items:start}
+.custom-comp-role{min-width:0;overflow:hidden}
+.custom-comp-role .rec-picks,.rec-comp .rec-picks{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px!important;min-height:42px;max-width:100%;overflow:hidden}
+.rec-pick{position:relative!important;display:inline-flex!important;flex:0 0 40px!important;align-items:center;justify-content:center;width:40px!important;height:40px!important;min-width:40px!important;max-width:40px!important;min-height:40px!important;max-height:40px!important;overflow:hidden!important;border:1px solid var(--ln);border-radius:8px;background:#081321}
+.rec-pick .champion-icon{position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;border:0!important;border-radius:0!important;overflow:hidden!important}
+.rec-pick .champion-icon img{position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:cover!important;transform:none!important;transition:none!important}
+.rec-pick:hover .champion-icon img{transform:none!important}
+.custom-comp-role .rec-pick{width:40px!important;height:40px!important}
+
+/* Ranked mode: no numbered ban/pick phase bar; bans are selected by team. */
+.ranked-ban-phase{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;max-width:1520px;margin:12px auto 0;padding:14px 18px;border:1px solid var(--ln);border-radius:12px;background:linear-gradient(105deg,rgba(13,24,41,.97),rgba(8,14,26,.96))}
+.ranked-ban-phase-heading{display:grid;gap:4px;min-width:220px}
+.ranked-ban-phase-heading .section-kicker{font-size:10px;letter-spacing:2px;color:var(--gold)}
+.ranked-ban-phase-heading strong{font:700 14px Cinzel;color:var(--gl)}
+.ranked-ban-phase-heading p{margin:0;color:var(--mu);font-size:11px}
+.ranked-ban-targets{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ranked-ban-target{display:flex;align-items:center;justify-content:space-between;gap:16px;min-width:160px;min-height:48px;padding:8px 13px;border:1px solid var(--ln);border-radius:9px;background:#0a1424;color:var(--mu);text-align:left}
+.ranked-ban-target span{font-size:10px;letter-spacing:1px}
+.ranked-ban-target b{font:700 16px Cinzel;color:var(--gl)}
+.ranked-ban-target.active{border-color:var(--gold);background:rgba(212,180,108,.12);color:var(--gold);box-shadow:0 0 0 1px rgba(212,180,108,.2)}
+.ranked-ban-target:disabled{opacity:.35;cursor:not-allowed}
+.ranked-options .pop{right:0;left:auto}
+.ranked-options .pop .danger{border-color:#7a2a35;color:#ff8d9b}
+@media(max-width:820px){.ranked-ban-phase{margin:10px 14px 0}.ranked-ban-targets{width:100%}.ranked-ban-target{flex:1;min-width:130px}}
+@media(max-width:560px){.tournament-topbar .gp{min-width:72px!important;height:34px!important}.custom-comp-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ranked-ban-phase{align-items:stretch}.ranked-ban-targets{display:grid;grid-template-columns:1fr 1fr}.ranked-ban-target{min-width:0}}

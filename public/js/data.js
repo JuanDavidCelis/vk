@@ -233,7 +233,7 @@ const COMPS=[
 
 /* Orden de draft: 5 bans por equipo + picks */
 const STEPS=[...'brbrbrbrbr'].map(s=>({t:'ban',s})).concat([...'brrbbrrbbr'].map(s=>({t:'pick',s})));
-const ROLES=['B','J','M','A','S'],RN={B:'Baron',J:'Jungla',M:'Mid',A:'ADC',S:'Support'};
+const ROLES=['B','J','M','A','S'],RN={B:'Barón',J:'Jungla',M:'Mid',A:'ADC',S:'Soporte'};
 const ROLEAB={B:'TOP',J:'JG',M:'MID',A:'ADC',S:'SUP'};
 
 /* Win rates y ban rates parche 7.3f */

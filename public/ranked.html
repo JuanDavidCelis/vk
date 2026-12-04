@@ -27,8 +27,7 @@
 <section id="rankedControls" class="ranked-controls" aria-label="Controles de clasificatoria"></section>
 <input type="file" id="ranked-import-file" hidden accept=".json">
 
-<div id="phase" class="phase-tracker" role="list" aria-label="Fases del draft"></div>
-<div id="phaseIndicator" class="clock-display" role="timer" aria-live="polite"></div>
+<div id="phaseIndicator" class="clock-display" aria-live="polite"></div>
 
 <main class="main-ranked" role="main">
   <aside class="team-panel blue" id="myTeam" aria-label="Tu equipo"></aside>
@@ -77,11 +76,11 @@
         <div class="input-group">
           <label class="input-label">Posición</label>
           <select id="meta-role" class="input-field">
-            <option value="baron">Baron</option>
+            <option value="baron">Barón</option>
             <option value="jungle">Jungla</option>
             <option value="mid">Mid</option>
             <option value="dragon">ADC</option>
-            <option value="support">Support</option>
+            <option value="support">Soporte</option>
           </select>
         </div>
         <span id="meta-sync-status" class="text-muted"></span>
@@ -111,11 +110,15 @@ import {$,esc,slugify,A,cvf,wr,splash,pic,loadData,toast,renderBuildImages,D,M,V
 
 // Ranked state is independent from the tournament series state.
 const RKEY='wr-ranked-v1';
-const freshRanked=()=>({acts:[],side:'blue'});
+const MAX_BANS_PER_SIDE=5;
+const PICK_STEPS=STEPS.filter(x=>x.t==='pick');
+const freshRanked=()=>({acts:[],side:'blue',banSide:'b'});
 function readRankedState(){
   try{
     const saved=JSON.parse(localStorage.getItem(RKEY)||'null');
-    if(saved&&Array.isArray(saved.acts)&&['blue','red'].includes(saved.side))return {acts:saved.acts,side:saved.side};
+    if(saved&&Array.isArray(saved.acts)&&['blue','red'].includes(saved.side)){
+      return {acts:saved.acts,side:saved.side,banSide:['b','r'].includes(saved.banSide)?saved.banSide:(saved.side==='blue'?'b':'r')};
+    }
   }catch(error){console.warn('No se pudo leer el draft clasificatorio guardado.',error)}
   return freshRanked();
 }
@@ -124,11 +127,24 @@ const Rsave=()=>{try{localStorage.setItem(RKEY,JSON.stringify(R))}catch(error){t
 const RoleMap={B:'baron',J:'jungle',M:'mid',A:'dragon',S:'support'};
 let onlyNat=false;
 
-// Phase calculation for ranked (simplified)
-function getRankedStep(){const n=R.acts.length;if(n>=STEPS.length)return null;return STEPS[n]}
 function myTeam(){return R.side==='blue'?'b':'r'}
 function enemyTeam(){return R.side==='blue'?'r':'b'}
-function isAvailableRanked(ch){return !!D[ch]&&!R.acts.some(a=>a.ch===ch)}
+function getRankedStep(){
+  const bansB=A(R,'ban','b').length,bansR=A(R,'ban','r').length;
+  if(bansB<MAX_BANS_PER_SIDE||bansR<MAX_BANS_PER_SIDE){
+    let target=R.banSide==='r'?'r':'b';
+    if((target==='b'?bansB:bansR)>=MAX_BANS_PER_SIDE)target=target==='b'?'r':'b';
+    return {t:'ban',s:target};
+  }
+  const picks=R.acts.filter(a=>a.t==='pick').length;
+  return PICK_STEPS[picks]||null;
+}
+function isAvailableRanked(ch){
+  if(!D[ch]||R.acts.some(a=>a.t==='pick'&&a.ch===ch))return false;
+  const st=getRankedStep();
+  if(st?.t==='ban')return !R.acts.some(a=>a.t==='ban'&&a.s===st.s&&a.ch===ch);
+  return !R.acts.some(a=>a.t==='ban'&&a.ch===ch);
+}
 function rankedRoleOptions(ch,side){
   const used=R.acts.filter(a=>a.t==='pick'&&a.s===side).map(a=>a.role);
   const natural=D[ch]?.r||[],free=ROLES.filter(role=>!used.includes(role));
@@ -141,23 +157,23 @@ function rankedPickRole(ch,side){
 function renderRankedControls(){
   const el=$('#rankedControls');if(!el)return;
   const sideName=R.side==='blue'?'AZUL':'ROJO';
-  el.innerHTML=`<div class="ranked-controls-copy"><span class="section-kicker">CONTROL DE PARTIDA</span><strong>Estás jugando en lado ${sideName}</strong><p>Registra los picks y bans de ambos equipos. Cambia de lado para recalcular tus sugerencias.</p></div>
-  <div class="ranked-controls-actions"><button class="btn btn-secondary btn-sm" data-a="ranked-side">Cambiar a lado ${R.side==='blue'?'rojo':'azul'}</button><button class="btn btn-ghost btn-sm" data-a="ranked-undo" ${R.acts.length?'':'disabled'}>Deshacer</button><button class="btn btn-ghost btn-sm" data-a="ranked-export">Exportar</button><button class="btn btn-ghost btn-sm" data-a="ranked-import">Importar</button><button class="btn btn-danger btn-sm" data-a="ranked-reset">Reiniciar</button></div>`;
+  el.innerHTML=`<div class="ranked-controls-copy"><span class="section-kicker">CONTROL DE PARTIDA</span><strong>Estás jugando en lado ${sideName}</strong><p>Registra los bans de cada equipo sin orden fijo y después completa los picks. Cambia de lado para recalcular tus sugerencias.</p></div>
+  <div class="ranked-controls-actions"><button class="btn btn-secondary btn-sm" data-a="ranked-side">Cambiar a lado ${R.side==='blue'?'rojo':'azul'}</button>
+  <details class="menu ranked-options"><summary>Opciones</summary><div class="pop"><button data-a="ranked-undo" ${R.acts.length?'':'disabled'}>↶ Deshacer</button><button data-a="ranked-export">Exportar</button><button data-a="ranked-import">Importar</button><button class="danger" data-a="ranked-reset">Reiniciar</button></div></details></div>`;
 }
-function renderAll(){renderRankedControls();renderRankedPhaseTrack();renderPhaseIndicator();renderTeamPanels();renderGridRanked();renderSpotRanked();renderSuggestions();renderCounters();renderSynergies();syncTimerRanked()}
-
-function renderRankedPhaseTrack(){
-  const el=$('#phase');if(!el)return;
-  el.innerHTML=STEPS.map((x,i)=>{const a=R.acts[i];return `<div class="ph ${x.s} ${x.t} ${a?'done':''} ${i===R.acts.length?'cur':''}" title="${x.t==='ban'?'Ban':'Pick'} · ${x.s==='b'?'Azul':'Rojo'}">${a?pic(a.ch):(x.t==='ban'?'×':i-9)}</div>`}).join('');
-}
+function renderAll(){renderRankedControls();renderPhaseIndicator();renderTeamPanels();renderGridRanked();renderSpotRanked();renderSuggestions();renderCounters();renderSynergies();syncTimerRanked()}
 
 function renderPhaseIndicator(){
   const st=getRankedStep(),el=$('#phaseIndicator');if(!el)return;
   if(!st){el.innerHTML='<div class="clk done"><span>DRAFT COMPLETO</span></div>';return}
+  if(st.t==='ban'){
+    const blueCount=A(R,'ban','b').length,redCount=A(R,'ban','r').length;
+    el.innerHTML=`<div class="ranked-ban-phase"><div class="ranked-ban-phase-heading"><span class="section-kicker">FASE DE BANS · SIN ORDEN FIJO</span><strong>Selecciona el equipo al que vas a registrar el ban</strong><p>Ambos equipos pueden banear al mismo campeón. Cada equipo dispone de ${MAX_BANS_PER_SIDE} bans.</p></div><div class="ranked-ban-targets"><button class="ranked-ban-target ${st.s==='b'?'active':''}" data-a="ranked-ban-side" data-side="b" ${blueCount>=MAX_BANS_PER_SIDE?'disabled':''}><span>AZUL · ${R.side==='blue'?'NOSOTROS':'RIVAL'}</span><b>${blueCount}/${MAX_BANS_PER_SIDE}</b></button><button class="ranked-ban-target ${st.s==='r'?'active':''}" data-a="ranked-ban-side" data-side="r" ${redCount>=MAX_BANS_PER_SIDE?'disabled':''}><span>ROJO · ${R.side==='red'?'NOSOTROS':'RIVAL'}</span><b>${redCount}/${MAX_BANS_PER_SIDE}</b></button></div></div>`;
+    return;
+  }
   const mySide=myTeam(),isMine=st.s===mySide;
-  const pickNum=A(R,st.t,st.s).length+1;
-  const kind=st.t==='ban'?'BAN':'PICK';
-  el.innerHTML=`<div class="clk ${st.s}"><span class="who">${isMine?'TU TURNO':'TURNO RIVAL'}</span><span class="what">${kind} ${pickNum} · ${st.s==='b'?'AZUL':'ROJO'}</span><b id="rankedTimer">${tLeft}s</b><i style="width:${tLeft/30*100}%"></i></div>`;
+  const pickNum=A(R,'pick',st.s).length+1;
+  el.innerHTML=`<div class="clk ${st.s}"><span class="who">${isMine?'TU TURNO':'TURNO RIVAL'}</span><span class="what">PICK ${pickNum} · ${st.s==='b'?'AZUL':'ROJO'}</span><b id="rankedTimer">${tLeft}s</b><i style="width:${tLeft/30*100}%"></i></div>`;
 }
 function renderTeamPanels(){
   const st=getRankedStep();
@@ -180,11 +196,12 @@ function renderTeamPanels(){
 function champIcon(ch){return `<img src="https://ddragon.leagueoflegends.com/cdn/${VER}/img/champion/${ch}.png" alt="${esc(ch)}" loading="lazy" width="22" height="22" style="border-radius:50%">`}
 
 function renderGridRanked(){
-  const q=$('#qRanked').value.toLowerCase(),lockedPicks=new Set(R.acts.map(a=>a.ch));
+  const q=$('#qRanked').value.toLowerCase(),st=getRankedStep();
   $('#rolesRanked').innerHTML=['ALL',...ROLES].map(r=>`<button class="tab-btn ${filt===r?'active':''}" data-f="${r}">${r==='ALL'?'Todos':RN[r]}</button>`).join(' ');
   $('#gridRanked').innerHTML=Object.values(D).filter(x=>(filt==='ALL'||!onlyNat||x.r.includes(filt))&&x.n.toLowerCase().includes(q)).sort((a,b)=>filt==='ALL'?0:(b.r.includes(filt)-a.r.includes(filt))).map(x=>{
-    const a=R.acts.find(a=>a.ch===x.n),l=lockedPicks.has(x.n),tag=a?(a.t==='ban'?'baneado':'elegido'):l?'bloqueado':x.r.map(r=>RN[r]).join('/');
-    return `<div class="champion-tile ${filt!=='ALL'&&!x.r.includes(filt)?'flex':''} ${a||l?'disabled':''} ${sel===x.n?'selected':''}" tabindex="0" data-ch="${esc(x.n)}">${pic(x.n)}<span class="role-badge">${ROLEAB[x.r[0]]||''}</span><span class="champ-name">${esc(x.n)}</span><em>${esc(tag)}</em></div>`}).join('');
+    const actions=R.acts.filter(a=>a.ch===x.n),picked=actions.some(a=>a.t==='pick'),bans=actions.filter(a=>a.t==='ban'),available=isAvailableRanked(x.n);
+    const tag=picked?'elegido':bans.length>1?'doble ban':bans.length?(st?.t==='ban'&&available?'puedes replicar':'baneado'):x.r.map(r=>RN[r]).join('/');
+    return `<div class="champion-tile ${filt!=='ALL'&&!x.r.includes(filt)?'flex':''} ${!available?'disabled':''} ${sel===x.n?'selected':''}" tabindex="0" data-ch="${esc(x.n)}">${pic(x.n)}<span class="role-badge">${ROLEAB[x.r[0]]||''}</span><span class="champ-name">${esc(x.n)}</span><em>${esc(tag)}</em></div>`}).join('');
 }
 
 function renderSpotRanked(){
@@ -212,9 +229,10 @@ function renderSuggestions(){
   const st=getRankedStep();if(!st){$('#suggestionsList').innerHTML='<p class="hint">Draft completado. Revisa la composición final.</p>';return}
   const mySide=myTeam(),enSide=enemyTeam();
   const isMyTurn=st.s===mySide;
-  if(!isMyTurn){$('#suggestionsList').innerHTML='<p class="hint">Turno del rival. Registra aquí su selección cuando la anuncie.</p>';return}
+  if(!isMyTurn&&st.t!=='ban'){$('#suggestionsList').innerHTML='<p class="hint">Turno del rival. Registra aquí su selección cuando la anuncie.</p>';return}
   
   if(st.t==='ban'){
+    if(st.s!==mySide){$('#suggestionsList').innerHTML='<p class="hint">Estás registrando bans para el rival. Puedes elegir sus campeones directamente en el catálogo.</p>';return}
     const recs=sugBanRanked();
     $('#suggestionsList').innerHTML=recs.map(x=>`<div class="suggestion-card"><div class="suggestion-header"><span class="suggestion-name">${esc(x.n)}</span><span class="suggestion-role">${RN[x.r]}</span></div><div class="suggestion-reason">${x.w.join(' · ')}</div></div>`).join('')||'<p class="hint">Sin bans sugeridos.</p>';
   }else{
@@ -249,8 +267,8 @@ function sugBanRanked(){const out=[],habit=new Set();Object.values(D).forEach(x=
 // Turn timer: it persists while a champion is being inspected and restarts only on the next draft step.
 let tLeft=30,tId=null,timerStep=-1;
 function syncTimerRanked(){
-  const st=getRankedStep(),index=R.acts.length;
-  if(!st){clearInterval(tId);tId=null;return}
+  const st=getRankedStep(),index=R.acts.filter(a=>a.t==='pick').length;
+  if(!st||st.t==='ban'){clearInterval(tId);tId=null;timerStep=-1;return}
   const draw=()=>{const timerEl=document.getElementById('rankedTimer');if(timerEl)timerEl.textContent=`${tLeft}s`;const bar=timerEl?.parentElement?.querySelector('i');if(bar)bar.style.width=`${tLeft/30*100}%`;const clock=timerEl?.closest('.clk');if(clock)clock.classList.toggle('low',tLeft<=5)};
   if(timerStep===index)return;
   clearInterval(tId);tId=null;timerStep=index;tLeft=30;draw();
@@ -274,12 +292,30 @@ function sugPickRanked(){
   }).filter(Boolean).sort((a,b)=>b.s-a.s).slice(0,6);
 }
 
+function cleanRankedActs(acts){
+  const cleaned=[],banCounts={b:0,r:0},bannedBySide={b:new Set(),r:new Set()},picked=new Set(),pickedRoles={b:new Set(),r:new Set()};
+  let pickIndex=0;
+  for(const raw of acts){
+    if(!raw||!['b','r'].includes(raw.s)||typeof raw.ch!=='string')break;
+    const ch=raw.ch==='Nunu'?'Nunu & Willump':raw.ch;
+    if(!D[ch])break;
+    if(raw.t==='ban'){
+      if(pickIndex>0||banCounts[raw.s]>=MAX_BANS_PER_SIDE||bannedBySide[raw.s].has(ch)||picked.has(ch))break;
+      banCounts[raw.s]++;bannedBySide[raw.s].add(ch);cleaned.push({t:'ban',s:raw.s,ch});continue;
+    }
+    if(raw.t!=='pick'||banCounts.b!==MAX_BANS_PER_SIDE||banCounts.r!==MAX_BANS_PER_SIDE)break;
+    const expected=PICK_STEPS[pickIndex];
+    if(!expected||expected.s!==raw.s||!ROLES.includes(raw.role)||picked.has(ch)||bannedBySide.b.has(ch)||bannedBySide.r.has(ch)||pickedRoles[raw.s].has(raw.role))break;
+    picked.add(ch);pickedRoles[raw.s].add(raw.role);pickIndex++;cleaned.push({t:'pick',s:raw.s,ch,role:raw.role});
+  }
+  return cleaned;
+}
+
 function announceRanked(a){
   const el=$('#announce');if(!el)return;
   const isMine=a.s===myTeam(),isBan=a.t==='ban';
-  const sideClass=a.s==='b'?'blue':'red';
-  el.className=`show ${sideClass} ${a.t}`;
-  el.innerHTML=`<div class="an-bg"></div><div class="an-band" style="--announce-art:url(${splash(a.ch)})"><div class="an-txt"><small>${isBan?'BANEADO':'PICK BLOQUEADO'} · ${isMine?'TU EQUIPO':'RIVAL'}</small><h2>${esc(a.ch)}</h2>${a.role?`<span>${RN[a.role]}</span>`:''}</div><div class="an-slash"></div></div>`;
+  el.className=`show ${a.s} ${a.t}`;
+  el.innerHTML=`<div class="an-bg"></div><div class="an-band" style="--art:url(${splash(a.ch)})"><div class="an-txt"><small>${isBan?'BANEADO':'PICK BLOQUEADO'} · ${isMine?'TU EQUIPO':'RIVAL'}</small><h2>${esc(a.ch)}</h2>${a.role?`<span>${RN[a.role]}</span>`:''}</div><div class="an-slash"></div></div>`;
   window.setTimeout(()=>{el.className='';el.innerHTML=''},isBan?1500:2100);
 }
 
@@ -303,7 +339,8 @@ document.addEventListener('click',e=>{
   if(d.f){setFilter(d.f);renderGridRanked();return}
   const a=d.a;
   if(a==='ok'){doActRanked(sel);return}
-  if(a==='ranked-side'){R.side=R.side==='blue'?'red':'blue';Rsave();renderAll();return}
+  if(a==='ranked-side'){R.side=R.side==='blue'?'red':'blue';R.banSide=myTeam();Rsave();renderAll();return}
+  if(a==='ranked-ban-side'){if(['b','r'].includes(d.side)&&A(R,'ban',d.side).length<MAX_BANS_PER_SIDE){R.banSide=d.side;Rsave();setSelection(null);setSelectedPickRole(null);renderAll()}return}
   if(a==='ranked-undo'){if(R.acts.length){R.acts.pop();setSelection(null);setSelectedPickRole(null);Rsave();timerStep=-1;renderAll()}return}
   if(a==='ranked-reset'){if(confirm('¿Reiniciar por completo el draft clasificatorio?')){R=freshRanked();setSelection(null);setSelectedPickRole(null);Rsave();timerStep=-1;renderAll()}return}
   if(a==='ranked-export'){const blob=new Blob([JSON.stringify(R,null,2)],{type:'application/json'}),link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download='voidkings-ranked-draft.json';link.click();URL.revokeObjectURL(link.href);return}
@@ -317,15 +354,9 @@ document.addEventListener('change',e=>{
       try{
         const imported=JSON.parse(raw);
         if(!imported||!Array.isArray(imported.acts)||!['blue','red'].includes(imported.side)||imported.acts.length>STEPS.length)throw new Error('Formato no válido');
-        const cleaned=[];let invalid=false;
-        for(const [index,a] of imported.acts.entries()){
-          const expected=STEPS[index];
-          if(!expected||!a||a.t!==expected.t||a.s!==expected.s||!D[a.ch]||(a.t==='pick'&&!ROLES.includes(a.role))||cleaned.some(x=>x.ch===a.ch)){invalid=true;break;}
-          if(a.t==='pick'&&cleaned.some(x=>x.t==='pick'&&x.s===a.s&&x.role===a.role)){invalid=true;break;}
-          cleaned.push({t:a.t,s:a.s,ch:a.ch,...(a.t==='pick'?{role:a.role}:{})});
-        }
-        if(invalid)throw new Error('El historial no coincide con el orden oficial de turnos.');
-        R={acts:cleaned,side:imported.side};setSelection(null);setSelectedPickRole(null);Rsave();timerStep=-1;renderAll();toast('Draft importado correctamente.');
+        const cleaned=cleanRankedActs(imported.acts);
+        if(cleaned.length!==imported.acts.length)throw new Error('El historial contiene acciones incompatibles.');
+        R={acts:cleaned,side:imported.side,banSide:['b','r'].includes(imported.banSide)?imported.banSide:(imported.side==='blue'?'b':'r')};setSelection(null);setSelectedPickRole(null);Rsave();timerStep=-1;renderAll();toast('Draft importado correctamente.');
       }catch(error){toast('El archivo no contiene un draft clasificatorio válido.');}
       e.target.value='';
     });
@@ -365,14 +396,9 @@ async function loadBuild(){
 
 // Init
 loadData().then(()=>{
-  const cleaned=[];
-  for(const [index,a] of R.acts.entries()){
-    const expected=STEPS[index];
-    if(!expected||!a||a.t!==expected.t||a.s!==expected.s||!D[a.ch]||(a.t==='pick'&&!ROLES.includes(a.role))||cleaned.some(x=>x.ch===a.ch))break;
-    if(a.t==='pick'&&cleaned.some(x=>x.t==='pick'&&x.s===a.s&&x.role===a.role))break;
-    cleaned.push(a);
-  }
-  R.acts=cleaned;Rsave();renderAll();
+  R.acts=cleanRankedActs(R.acts);
+  if(!['b','r'].includes(R.banSide)||A(R,'ban',R.banSide).length>=MAX_BANS_PER_SIDE){const next=['b','r'].find(side=>A(R,'ban',side).length<MAX_BANS_PER_SIDE);if(next)R.banSide=next}
+  Rsave();renderAll();
 }).catch(error=>{console.error(error);toast('No se pudieron cargar los datos del draft.')});
 $('#qRanked').addEventListener('input',renderGridRanked);
 </script>
