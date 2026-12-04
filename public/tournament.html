@@ -124,7 +124,7 @@
 <!-- Custom Comp Wizard Modal Container (inserted dynamically) -->
 
 <script type="module">
-import {$,$$,esc,slugify,A,us,opp,teamOf,nm,locked,avail,roleOptions,pickRole,cvf,wr,phaseOf,EARLYS,LATES,itemImg,runeImg,art,splash,pic,loadData,initData,KEY,freshState,readState,save,G,step,need,winsOf,toast,announce,hideAn,syncTimer,resultOverlay,setResult,CUSTOM_COMPS_KEY,loadCustomComps,saveCustomComps,analyzeCustomComp,renderBuildImages,D,M,CH,VER,READY,S,sel,filt,selectedPickRole,actionFlash,advancing,toastT,anTimer,tLeft,tId,tStep,ROLES,RN,ROLEAB,STEPS,COMPS,TIERLIST,ITEM_MAP,SPELL_MAP,setSelection,setFilter,setSelectedPickRole,replaceState} from './js/core.js';
+import {$,$$,esc,slugify,A,us,opp,teamOf,nm,locked,avail,roleOptions,pickRole,cvf,wr,phaseOf,EARLYS,LATES,itemImg,runeImg,art,splash,pic,loadData,initData,KEY,freshState,readState,save,G,step,need,winsOf,toast,announce,hideAn,syncTimer,resultOverlay,setResult,CUSTOM_COMPS_KEY,loadCustomComps,saveCustomComps,analyzeCustomComp,renderBuildImages,D,M,CH,VER,READY,S,sel,filt,selectedPickRole,actionFlash,advancing,toastT,anTimer,tLeft,tId,tStep,ROLES,RN,ROLEAB,STEPS,COMPS,TIERLIST,ITEM_MAP,SPELL_MAP,setSelection,setFilter,setSelectedPickRole,setActionFlash,replaceState} from './js/core.js';
 
 // ===== Tournament-specific logic =====
 let compBuilder=null,compJustSaved=false;
@@ -146,7 +146,7 @@ function renderTop(){
 
 function renderPhase(){
   const g=G();
-  $('#phase').innerHTML=STEPS.map((x,i)=>{const a=g.acts[i],flash=actionFlash&&actionFlash.index===i;return `<div class="ph ${x.s} ${x.t} ${a?'done':''} ${i===g.acts.length?'cur':''} ${flash?'action-reveal':''}" title="${x.t==='ban'?'Ban':'Pick'} de ${esc(nm(x.s))}">${a?pic(a.ch):(x.t==='ban'?'✕':i-9)}</div>`}).join('');
+  $('#phase').innerHTML=STEPS.map((x,i)=>{const a=g.acts[i],flash=actionFlash&&actionFlash.index===i,flashType=flash?`${x.t}-reveal`:'';return `<div class="ph ${x.s} ${x.t} ${a?'done':''} ${i===g.acts.length?'cur':''} ${flash?'action-reveal':''} ${flashType}" title="${x.t==='ban'?'Ban':'Pick'} de ${esc(nm(x.s))}">${a?pic(a.ch):(x.t==='ban'?'✕':i-9)}</div>`}).join('');
 }
 
 function renderSpot(){
@@ -182,8 +182,8 @@ function renderGrid(){
   $('#roles').innerHTML=['ALL',...ROLES].map(r=>`<button class="tab-btn ${filt===r?'active':''}" data-f="${r}">${r==='ALL'?'Todos':RN[r]}</button>`).join(' ');
   $('#grid').innerHTML=Object.values(D).filter(x=>(filt==='ALL'||!onlyNat||x.r.includes(filt))&&x.n.toLowerCase().includes(q)).sort((a,b)=>filt==='ALL'?0:(b.r.includes(filt)-a.r.includes(filt))).map(x=>{
     const a=g.acts.find(a=>a.ch===x.n),l=lk.has(x.n),tag=a?(a.t==='ban'?'baneado':'elegido'):l?'bloqueado':x.r.map(r=>RN[r]).join('/');
-    const flash=actionFlash&&actionFlash.ch===x.n;
-    return `<div class="champion-tile ${filt!=='ALL'&&!x.r.includes(filt)?'flex':''} ${a||l?'disabled':''} ${sel===x.n?'selected':''} ${flash?'action-reveal':''}" tabindex="0" data-ch="${esc(x.n)}">${pic(x.n)}<span class="role-badge">${ROLEAB[x.r[0]]||''}</span><span class="champ-name">${esc(x.n)}</span><em>${esc(tag)}</em></div>`}).join('');
+    const flash=actionFlash&&actionFlash.ch===x.n,flashType=flash?`${actionFlash.t}-reveal`:'';
+    return `<div class="champion-tile ${filt!=='ALL'&&!x.r.includes(filt)?'flex':''} ${a||l?'disabled':''} ${sel===x.n?'selected':''} ${flash?'action-reveal':''} ${flashType}" tabindex="0" data-ch="${esc(x.n)}">${pic(x.n)}<span class="role-badge">${ROLEAB[x.r[0]]||''}</span><span class="champ-name">${esc(x.n)}</span><em>${esc(tag)}</em></div>`}).join('');
 }
 
 function compFit(c,side){let s=0;const mine=A(G(),'pick',side),en=A(G(),'pick',opp(side));
@@ -468,10 +468,32 @@ async function loadBuild(){
 }
 
 // Init
-function doAct(ch){const g=G(),st=step();if(!st||!avail(ch))return;const a={t:st.t,s:st.s,ch};
-  if(st.t==='pick'){const valid=roleOptions(ch,st.s);if(!valid.length)return;a.role=pickRole(ch,st.s)}
-  g.acts.push(a);actionFlash={...a,index:g.acts.length-1};announce(a);setSelection(null);setSelectedPickRole(null);save();render();
-  setTimeout(()=>{actionFlash=null;document.querySelectorAll('.action-reveal,.ban-reveal,.pick-reveal').forEach(el=>el.classList.remove('action-reveal','ban-reveal','pick-reveal'))},950)}
+function doAct(ch){
+  const g=G(),st=step();
+  if(!st||!avail(ch))return;
+  const a={t:st.t,s:st.s,ch};
+  if(st.t==='pick'){
+    const valid=roleOptions(ch,st.s);
+    if(!valid.length){toast('No quedan posiciones disponibles para este equipo.');return}
+    a.role=pickRole(ch,st.s);
+  }
+  g.acts.push(a);
+  // actionFlash belongs to core.js; imported ES-module bindings are read-only.
+  setActionFlash({...a,index:g.acts.length-1});
+  setSelection(null);
+  setSelectedPickRole(null);
+  save();
+  render();
+  // Render first, then show the full-screen announcement so it is never
+  // overwritten by the draft refresh.
+  announce(a);
+  window.setTimeout(()=>{
+    setActionFlash(null);
+    renderPhase();
+    renderTeams();
+    renderGrid();
+  },1050);
+}
 loadData().then(()=>render()).catch(error=>{console.error(error);toast('No se pudieron cargar los datos del draft.')});
 </script>
 </body></html>

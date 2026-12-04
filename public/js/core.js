@@ -82,6 +82,7 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){console
 function setSelection(value){sel=value??null}
 function setFilter(value){filt=value||'ALL'}
 function setSelectedPickRole(value){selectedPickRole=value??null}
+function setActionFlash(value){actionFlash=value??null}
 function replaceState(next){S=next;sel=null;selectedPickRole=null;actionFlash=null;save()}
 const G=()=>S.games[S.cur];
 const step=()=>STEPS[G().acts.length];
@@ -93,11 +94,12 @@ function toast(msg){const el=$('#toast');if(!el)return;el.textContent=msg;el.cla
 
 // Announcement animations
 let anTimer=null;
-function hideAn(){clearTimeout(anTimer);const el=$('#announce');if(el){el.className='';el.innerHTML=''}}
+function hideAn(){clearTimeout(anTimer);const el=$('#announce');if(el){el.className='announce';el.innerHTML='';el.setAttribute('aria-hidden','true')}}
 function announce(a){const el=$('#announce');if(!el)return;clearTimeout(anTimer);const ban=a.t==='ban';
-  el.className='show '+a.s+' '+a.t;
-  el.innerHTML=`<div class="an-bg"></div><div class="an-band" style="--art:url(${splash(a.ch)})"><div class="an-txt"><small>${ban?'BANEADO':'PICK BLOQUEADO'} · ${esc(nm(a.s))}</small><h2>${esc(a.ch)}</h2>${a.role?`<span>${RN[a.role]}</span>`:''}</div><div class="an-slash"></div></div>`;
-  anTimer=setTimeout(hideAn,ban?1500:2100)}
+  el.className='announce show '+a.s+' '+a.t;
+  el.setAttribute('aria-hidden','false');
+  el.innerHTML=`<div class="an-bg"></div><div class="an-band" style="--art:url(${splash(a.ch)})"><div class="an-txt"><small>${ban?'BANEADO':'PICK CONFIRMADO'} · ${esc(nm(a.s))}</small><h2>${esc(a.ch)}</h2>${a.role?`<span>${RN[a.role]}</span>`:''}</div><div class="an-slash"></div></div>`;
+  anTimer=setTimeout(hideAn,ban?1700:2200)}
 
 // Timer sync
 let tLeft=30,tId=null,tStep=-1;
@@ -107,7 +109,7 @@ function syncTimer(){const n=G().acts.length,el=$('#clock');if(!el)return;if(tSt
   draw();if(S.timer)tId=setInterval(()=>{tLeft=Math.max(0,tLeft-1);draw();if(!tLeft)clearInterval(tId)},1000)}
 
 // Result handling
-function resultOverlay(win,a,b){const el=$('#announce');clearTimeout(anTimer);el.className='show res '+(win?'win':'loss');
+function resultOverlay(win,a,b){const el=$('#announce');clearTimeout(anTimer);el.className='announce show res '+(win?'win':'loss');el.setAttribute('aria-hidden','false');
   el.innerHTML=`<div class="an-bg"></div><div class="rs-card"><small>${esc(a)}</small><h2>${win?'VICTORIA':'DERROTA'}</h2><span>${esc(b)}</span></div>`;anTimer=setTimeout(hideAn,1900)}
 function setResult(t){if(advancing)return;const g=G(),last=S.cur===S.games.length-1;g.win=t;save();
   const wa=winsOf('A'),wb=winsOf('B'),over=wa>=need()||wb>=need()||S.cur>=S.fmt-1,loser=t==='A'?'B':'A';
@@ -144,7 +146,7 @@ function renderBuildImages(build){if(!build)return '';
   return sections.map(s=>s.items?.length?`<article class="meta-section"><h3>${s.title}</h3><div class="meta-images">${s.items.map(item=>`<div class="meta-image-item" title="${esc(item)}"><img src="${itemImg(item)}" alt="${esc(item)}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><span class="label">${esc(item)}</span></div>`).join('')}</div></article>`:'').join('')}
 
 // Browser ES-module API. State values remain live bindings; mutations use the setters above.
-export {$,$$,esc,slugify,A,us,opp,teamOf,nm,locked,avail,roleOptions,pickRole,cvf,wr,phaseOf,EARLYS,LATES,itemImg,runeImg,art,splash,pic,loadData,initData,KEY,freshState,readState,save,G,step,need,winsOf,toast,announce,hideAn,syncTimer,resultOverlay,setResult,CUSTOM_COMPS_KEY,loadCustomComps,saveCustomComps,analyzeCustomComp,renderBuildImages,D,M,CH,VER,READY,S,sel,filt,selectedPickRole,actionFlash,advancing,toastT,anTimer,tLeft,tId,tStep,ROLES,RN,ROLEAB,STEPS,COMPS,TIERLIST,ITEM_MAP,SPELL_MAP,setSelection,setFilter,setSelectedPickRole,replaceState};
+export {$,$$,esc,slugify,A,us,opp,teamOf,nm,locked,avail,roleOptions,pickRole,cvf,wr,phaseOf,EARLYS,LATES,itemImg,runeImg,art,splash,pic,loadData,initData,KEY,freshState,readState,save,G,step,need,winsOf,toast,announce,hideAn,syncTimer,resultOverlay,setResult,CUSTOM_COMPS_KEY,loadCustomComps,saveCustomComps,analyzeCustomComp,renderBuildImages,D,M,CH,VER,READY,S,sel,filt,selectedPickRole,actionFlash,advancing,toastT,anTimer,tLeft,tId,tStep,ROLES,RN,ROLEAB,STEPS,COMPS,TIERLIST,ITEM_MAP,SPELL_MAP,setSelection,setFilter,setSelectedPickRole,setActionFlash,replaceState};
 if(typeof module!=='undefined'){
-  module.exports={$,$$,esc,slugify,A,us,opp,teamOf,nm,locked,avail,roleOptions,pickRole,cvf,wr,phaseOf,EARLYS,LATES,itemImg,runeImg,art,splash,pic,loadData,initData,KEY,freshState,readState,save,G,step,need,winsOf,toast,announce,hideAn,syncTimer,resultOverlay,setResult,CUSTOM_COMPS_KEY,loadCustomComps,saveCustomComps,analyzeCustomComp,renderBuildImages,D,M,CH,VER,READY,S,sel,filt,selectedPickRole,actionFlash,advancing,toastT,anTimer,tLeft,tId,tStep,ROLES,RN,ROLEAB,STEPS,COMPS,TIERLIST,ITEM_MAP,SPELL_MAP,setSelection,setFilter,setSelectedPickRole,replaceState};
+  module.exports={$,$$,esc,slugify,A,us,opp,teamOf,nm,locked,avail,roleOptions,pickRole,cvf,wr,phaseOf,EARLYS,LATES,itemImg,runeImg,art,splash,pic,loadData,initData,KEY,freshState,readState,save,G,step,need,winsOf,toast,announce,hideAn,syncTimer,resultOverlay,setResult,CUSTOM_COMPS_KEY,loadCustomComps,saveCustomComps,analyzeCustomComp,renderBuildImages,D,M,CH,VER,READY,S,sel,filt,selectedPickRole,actionFlash,advancing,toastT,anTimer,tLeft,tId,tStep,ROLES,RN,ROLEAB,STEPS,COMPS,TIERLIST,ITEM_MAP,SPELL_MAP,setSelection,setFilter,setSelectedPickRole,setActionFlash,replaceState};
 }

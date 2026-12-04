@@ -456,3 +456,66 @@ button,input,select{font-family:Barlow,system-ui,sans-serif}
     min-height: 46px;
   }
 }
+
+/* Contrast fix: gold badge must retain readable dark text over its gold fill. */
+.mode-badge {
+  color: #17120a !important;
+  background: linear-gradient(135deg,#b8964a 0%,#d4b46c 52%,#ead49c 100%);
+  border-color: rgba(240,220,165,.72);
+  font-weight: 800;
+  text-shadow: none;
+}
+
+/* Tournament selection feedback: make each action visible in the draft itself. */
+.pick-slot.pick-reveal {
+  animation: pick-confirm .72s cubic-bezier(.16,.8,.24,1) both;
+}
+.pick-slot.pick-reveal b { animation: title-arrive .42s .12s both; }
+.champion-tile.action-reveal {
+  animation: tile-confirm .66s ease-out both;
+  border-color: var(--gold);
+  box-shadow: 0 0 0 2px rgba(212,180,108,.4),0 0 22px rgba(212,180,108,.24);
+}
+.ph.action-reveal { animation: phase-confirm .62s ease-out both; }
+#announce.announce { cursor: pointer; }
+#announce.announce .an-band::after { pointer-events: none; }
+@media(prefers-reduced-motion:reduce) {
+  .pick-slot.pick-reveal,.champion-tile.action-reveal,.ph.action-reveal { animation: none !important; }
+}
+
+/* Differentiate confirmed bans and picks in the phase tracker and champion grid. */
+.ph.ban-reveal { animation: ban-confirm .58s ease-out both; border-color: var(--r); }
+.ph.pick-reveal { animation: pick-confirm .72s cubic-bezier(.16,.8,.24,1) both; }
+.champion-tile.pick-reveal {
+  animation: pick-confirm .72s cubic-bezier(.16,.8,.24,1) both;
+  border-color: var(--gold);
+  box-shadow: 0 0 0 2px rgba(212,180,108,.42),0 0 22px rgba(212,180,108,.25);
+}
+.champion-tile.ban-reveal {
+  animation: ban-confirm .58s ease-out both;
+  border-color: var(--r);
+  box-shadow: 0 0 0 2px rgba(255,84,104,.35),0 0 22px rgba(255,84,104,.18);
+}
+.champion-tile.ban-reveal::after {
+  content: "";
+  position: absolute;
+  z-index: 4;
+  top: 50%;
+  left: -15%;
+  right: -15%;
+  height: 3px;
+  border-radius: 4px;
+  background: var(--r);
+  box-shadow: 0 0 12px rgba(255,84,104,.8);
+  transform: rotate(-45deg) scaleX(0);
+  transform-origin: left center;
+  animation: tile-ban-slash .38s .08s ease-out forwards;
+  pointer-events: none;
+}
+@keyframes tile-ban-slash {
+  to { transform: rotate(-45deg) scaleX(1); }
+}
+@media(prefers-reduced-motion:reduce) {
+  .ph.ban-reveal,.ph.pick-reveal,.champion-tile.ban-reveal,.champion-tile.pick-reveal { animation: none !important; }
+  .champion-tile.ban-reveal::after { animation: none !important; transform: rotate(-45deg) scaleX(1); }
+}
