@@ -277,8 +277,9 @@ function sugPickRanked(){
 function announceRanked(a){
   const el=$('#announce');if(!el)return;
   const isMine=a.s===myTeam(),isBan=a.t==='ban';
-  el.className=`show ${a.s} ${a.t}`;
-  el.innerHTML=`<div class="an-bg"></div><div class="an-band" style="--art:url(${splash(a.ch)})"><div class="an-txt"><small>${isBan?'BANEADO':'PICK BLOQUEADO'} · ${isMine?'TU EQUIPO':'RIVAL'}</small><h2>${esc(a.ch)}</h2>${a.role?`<span>${RN[a.role]}</span>`:''}</div><div class="an-slash"></div></div>`;
+  const sideClass=a.s==='b'?'blue':'red';
+  el.className=`show ${sideClass} ${a.t}`;
+  el.innerHTML=`<div class="an-bg"></div><div class="an-band" style="--announce-art:url(${splash(a.ch)})"><div class="an-txt"><small>${isBan?'BANEADO':'PICK BLOQUEADO'} · ${isMine?'TU EQUIPO':'RIVAL'}</small><h2>${esc(a.ch)}</h2>${a.role?`<span>${RN[a.role]}</span>`:''}</div><div class="an-slash"></div></div>`;
   window.setTimeout(()=>{el.className='';el.innerHTML=''},isBan?1500:2100);
 }
 

@@ -1262,3 +1262,102 @@ select.input-field{cursor:pointer;appearance:none;background-image:url("data:ima
 @media(max-width:560px){.ranked-header .brand-tagline{display:none}.ranked-header .brand-name{font-size:1.15rem}.ranked-header .mode-badge{font-size:9px;padding:5px 9px}}
 
 @media(max-width:560px){.site-header{padding:12px 14px}}
+
+/* ========================================
+   ANIMATIONS - DRAFT ACTIONS
+   ======================================== */
+.ban-slot.ban-reveal{animation:ban-confirm .55s ease-out}
+.ban-slot.ban-reveal::after{content:'';position:absolute;inset:-2px;background:var(--grad-gold);border-radius:50%;transform:rotate(-45deg) scaleX(0);transform-origin:left center;animation:ban-slash .36s .12s ease-out forwards;z-index:-1}
+
+.phase-step.action-reveal{animation:phase-confirm .62s ease-out}
+
+.pick-slot.pick-reveal{animation:pick-confirm .72s cubic-bezier(.16,.8,.24,1)}
+.pick-slot.pick-reveal b{animation:title-arrive .42s .12s both}
+
+.champion-tile.action-reveal{animation:tile-confirm .66s ease-out}
+
+.champion-spotlight.reveal{animation:champion-reveal .52s cubic-bezier(.18,.75,.25,1) both}
+.champion-spotlight.reveal::after{content:'';position:absolute;z-index:1;top:-30%;bottom:-30%;left:-65%;width:42%;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(240,230,210,.18),transparent);transform:skewX(-18deg);animation:reveal-sweep .72s .08s ease-out both}
+.champion-spotlight .champion-spotlight-content{z-index:2}
+.champion-spotlight h2{text-shadow:0 2px 14px rgba(0,0,0,.7);animation:title-arrive .48s .08s both}
+
+@keyframes ban-confirm{0%{box-shadow:0 0 0 0 rgba(255,84,104,0)}45%{box-shadow:0 0 0 4px rgba(255,84,104,.42)}100%{box-shadow:0 0 0 0 rgba(255,84,104,0)}}
+@keyframes ban-slash{to{transform:rotate(-45deg) scaleX(1)}}
+@keyframes phase-confirm{0%{transform:scale(.82);filter:brightness(1.8)}65%{transform:scale(1.12)}100%{transform:scale(1)}}
+@keyframes pick-confirm{0%{opacity:.45;transform:scale(.94);filter:brightness(1.8)}48%{box-shadow:0 0 0 3px rgba(212,180,108,.55),0 0 28px rgba(212,180,108,.38)}100%{opacity:1;transform:scale(1);filter:brightness(1)}}
+@keyframes tile-confirm{0%{filter:brightness(1.9);transform:scale(1.04)}100%{filter:brightness(.42);transform:scale(1)}}
+@keyframes champion-reveal{0%{opacity:.35;transform:translateY(8px) scale(.985);filter:brightness(.65)}100%{opacity:1;transform:translateY(0) scale(1);filter:brightness(1)}}
+@keyframes reveal-sweep{0%{left:-65%;opacity:0}25%{opacity:1}100%{left:130%;opacity:0}}
+@keyframes title-arrive{0%{opacity:0;transform:translateY(9px)}100%{opacity:1;transform:translateY(0)}}
+
+/* ========================================
+   ANNOUNCE ANIMATIONS (match v8-reference)
+   ======================================== */
+.announce{position:fixed;inset:0;z-index:var(--z-announce);display:none;place-items:center;cursor:pointer}
+.announce.show{display:grid}
+.announce-bg{position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(4,8,16,.5),rgba(4,8,16,.93));animation:an-fade .25s both}
+.announce-band{position:relative;width:100%;height:min(48vh,420px);overflow:hidden;border-block:2px solid var(--gold-500);background:#040810;animation:an-wipe-b .6s cubic-bezier(.2,.9,.2,1) both}
+.announce.red .announce-band{animation-name:an-wipe-r}
+.announce-band::before{content:'';position:absolute;inset:0;background:var(--announce-art) center 20%/cover;animation:an-zoom 2.3s ease-out both}
+.announce-band::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(4,8,16,.92) 4%,transparent 62%)}
+.announce.red .announce-band::after{background:linear-gradient(270deg,rgba(4,8,16,.92) 4%,transparent 62%)}
+.announce-text{position:absolute;z-index:2;top:50%;left:7%;transform:translateY(-50%);animation:an-txt .5s .25s cubic-bezier(.2,.9,.2,1) both}
+.announce.red .announce-text{left:auto;right:7%;text-align:right;--dx:40px}
+.announce-text small{display:block;letter-spacing:3px;font-size:14px;color:var(--gold-400)}
+.announce-text h2{font-size:clamp(38px,8vw,84px);line-height:1;color:var(--text-primary);text-shadow:0 4px 30px #000}
+.announce-text span{display:inline-block;margin-top:10px;padding:3px 12px;border:1px solid var(--gold-500);color:var(--gold-400);font-size:14px}
+.announce-slash{position:absolute;z-index:3;left:-10%;right:-10%;top:50%;height:6px;background:var(--accent-red);box-shadow:0 0 26px var(--accent-red);transform:rotate(-12deg) scaleX(0);animation:an-slash .35s .45s ease-out forwards}
+.announce.pick .announce-slash{display:none}
+.announce.ban .announce-band{border-color:var(--accent-red)}
+.announce.ban .announce-band::before{filter:grayscale(1) brightness(.55) contrast(1.15)}
+.announce.ban .announce-text small{color:var(--accent-red)}
+.announce.ban .announce-text h2{text-decoration:line-through;text-decoration-color:var(--accent-red);text-decoration-thickness:4px}
+.announce.blue.pick .announce-band{box-shadow:0 0 60px rgba(61,155,255,.35)}
+.announce.red.pick .announce-band{box-shadow:0 0 60px rgba(255,84,104,.35)}
+
+@keyframes an-fade{from{opacity:0}}
+@keyframes an-wipe-b{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+@keyframes an-wipe-r{from{clip-path:inset(0 0 0 100%)}to{clip-path:inset(0)}}
+@keyframes an-zoom{from{transform:scale(1.16)}to{transform:scale(1)}}
+@keyframes an-txt{from{opacity:0;transform:translate(var(--dx,-40px),-50%)}to{opacity:1;transform:translate(0,-50%)}}
+@keyframes an-slash{to{transform:rotate(-12deg) scaleX(1)}}
+
+@media(prefers-reduced-motion:reduce){
+  .champion-spotlight.reveal,
+  .ban-slot.ban-reveal,
+  .phase-step.action-reveal,
+  .pick-slot.pick-reveal,
+  .champion-tile.action-reveal,
+  .announce-bg,
+  .announce-band,
+  .announce-band::before,
+  .announce-text,
+  .announce-slash{animation:none!important}
+  .champion-spotlight.reveal::after,
+  .announce-slash{transform:rotate(-12deg)}
+}
+
+/* ========================================
+   FIXES - PICKS GRID & LAYOUT
+   ======================================== */
+.picks-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:var(--space-sm);width:100%}
+@media(max-width:500px){.picks-grid{grid-template-columns:repeat(2,1fr)}}
+
+.pick-slot{aspect-ratio:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:var(--space-sm);position:relative;overflow:hidden}
+
+/* Ensure banned champions don't appear in picks grid - only picks with role */
+.team-panel .picks-grid .pick-slot:not(.filled){background:var(--void-700);border:2px dashed var(--void-300)}
+.team-panel .picks-grid .pick-slot:not(.filled)::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(135deg,transparent 0 10px,rgba(212,180,108,.03) 10px 20px);z-index:0}
+
+/* Center alignment fixes */
+.center-panel{display:flex;flex-direction:column;align-items:center;min-width:0}
+.phase-tracker{width:100%;justify-content:center}
+.clock-display{width:100%;max-width:500px;margin-left:auto;margin-right:auto}
+
+/* Champion grid centering */
+.champion-grid{width:100%;justify-items:center}
+
+/* Team panel centering */
+.team-panel{display:flex;flex-direction:column;align-items:stretch}
+.team-header{justify-content:center;text-align:center}
+.bans-row{justify-content:center}
