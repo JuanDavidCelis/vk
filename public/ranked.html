@@ -6,6 +6,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Cinzel:wght@600;700&display=swap">
 <link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/v8-reference.css">
 </head><body>
 <header class="ranked-header">
   <a href="/" class="brand">
@@ -17,80 +18,47 @@
   </a>
   <span class="mode-badge">Solo/Duo Queue</span>
   <nav class="nav-main">
-    <a href="/" class="nav-link">Inicio</a>
+    <a href="ranked.html" class="nav-link active">Clasificatoria</a>
     <a href="tournament.html" class="nav-link">Torneo</a>
+    <a href="/" class="nav-link">Inicio</a>
   </nav>
 </header>
-
-<div class="phase-banner" id="phaseIndicator" role="status" aria-live="polite">
-  <div class="team-indicator" id="teamColor"></div>
-  <div>
-    <div class="phase-main" id="phaseText">Tu turno: BAN 1</div>
-    <div class="phase-sub" id="phaseSub">Lado azul · First pick</div>
-  </div>
-  <div class="clock-timer" id="rankedTimer">30s</div>
-</div>
 
 <section id="rankedControls" class="ranked-controls" aria-label="Controles de clasificatoria"></section>
 <input type="file" id="ranked-import-file" hidden accept=".json">
 
-<main class="main-ranked" role="main">
-  <!-- Left: Team Panels -->
-  <aside class="side-ranked" id="myTeam" aria-label="Equipos">
-    <div class="compact-panel">
-      <h3>Tu equipo</h3>
-      <div id="myTeamPicks" class="pick-history" role="list" aria-label="Picks de tu equipo"></div>
-      <div id="myTeamBans" class="pick-history" role="list" aria-label="Bans de tu equipo"></div>
-    </div>
-    <div class="compact-panel">
-      <h3>Equipo rival</h3>
-      <div id="enemyTeamPicks" class="pick-history" role="list" aria-label="Picks del equipo rival"></div>
-      <div id="enemyTeamBans" class="pick-history" role="list" aria-label="Bans del equipo rival"></div>
-    </div>
-  </aside>
+<div id="phase" class="phase-tracker" role="list" aria-label="Fases del draft"></div>
+<div id="phaseIndicator" class="clock-display" role="timer" aria-live="polite"></div>
 
-  <!-- Center: Champion Grid + Spot -->
-  <section id="centerRanked" aria-label="Catálogo y detalle de campeón">
-    <div class="panel" style="margin-bottom:var(--space-lg)">
-      <div class="grid-toolbar" style="margin-bottom:var(--space-lg)">
-        <span id="rolesRanked" class="role-filters"></span>
-        <input type="text" id="qRanked" class="search-input input-field" placeholder="Buscar campeón..." aria-label="Buscar campeón">
-        <label class="checkbox-group">
-          <input type="checkbox" id="nat-filter" data-nat>
-          <span>Solo roles naturales</span>
-        </label>
-      </div>
-      <div id="spotRanked" class="champion-spotlight empty" role="region" aria-label="Detalle de campeón seleccionado">
-        <div class="champion-spotlight-content">
-          <h2>Selecciona un campeón</h2>
-          <p class="hint">Verás counters, sinergias y podrás confirmar.</p>
-        </div>
-      </div>
+<main class="main-ranked" role="main">
+  <aside class="team-panel blue" id="myTeam" aria-label="Tu equipo"></aside>
+
+  <section id="centerRanked" class="center-panel" aria-label="Catálogo y detalle de campeón">
+    <div class="grid-toolbar">
+      <span id="rolesRanked" class="role-filters"></span>
+      <input type="text" id="qRanked" class="search-input input-field" placeholder="Buscar campeón..." aria-label="Buscar campeón">
+      <label class="checkbox-group">
+        <input type="checkbox" id="nat-filter" data-nat>
+        <span>Solo roles naturales</span>
+      </label>
+    </div>
+    <div id="spotRanked" class="champion-spotlight empty" role="region" aria-label="Detalle de campeón seleccionado">
+      <div class="champion-spotlight-content"><h2>Selecciona un campeón</h2><p class="hint">Verás counters, sinergias y podrás confirmar.</p></div>
     </div>
     <div id="gridRanked" class="champion-grid" role="list" aria-label="Catálogo de campeones"></div>
-
-    <!-- Meta Build Button -->
-    <div id="meta-launch" class="panel" style="text-align:center">
-      <h3>BUILDS Y RUNAS</h3>
-      <p class="text-muted" style="margin:var(--space-sm) 0">Selecciona un campeón y consulta su build por posición.</p>
-      <button id="meta-build-open" class="btn btn-primary">Consultar build</button>
-    </div>
+    <section id="meta-launch" class="panel">
+      <h3>BUILDS Y RUNAS · WILDRIFTMETA</h3>
+      <p class="text-muted">Selecciona un campeón y consulta sus objetos, hechizos, runas y orden de habilidades por posición.</p>
+      <button id="meta-build-open" class="btn btn-primary btn-full">Consultar build y runas del campeón seleccionado</button>
+    </section>
   </section>
 
-  <!-- Right: Smart Suggestions -->
-  <aside class="side-ranked" id="suggestionsPanel" aria-label="Sugerencias y análisis">
-    <div class="compact-panel" id="smartSuggestions">
-      <h3>🎯 Sugerencias inteligentes</h3>
-      <div id="suggestionsList"></div>
-    </div>
-    <div class="compact-panel" id="counterPicks">
-      <h3>⚔️ Counters al rival</h3>
-      <div id="countersList"></div>
-    </div>
-    <div class="compact-panel" id="synergyPicks">
-      <h3>🤝 Sinergia con tu equipo</h3>
-      <div id="synergyList"></div>
-    </div>
+  <aside class="team-panel red" id="enemyTeam" aria-label="Equipo rival"></aside>
+
+  <aside class="side-panel ranked-analysis-grid" id="suggestionsPanel" aria-label="Sugerencias y análisis">
+    <div class="content-box" id="smartSuggestions"><h2>Sugerencias inteligentes</h2><div id="suggestionsList"></div></div>
+    <div class="content-box" id="counterPicks"><h2>Counters al rival</h2><div id="countersList"></div></div>
+    <div class="content-box" id="synergyPicks"><h2>Sinergia con tu equipo</h2><div id="synergyList"></div></div>
   </aside>
 </main>
 
@@ -176,35 +144,36 @@ function renderRankedControls(){
   el.innerHTML=`<div class="ranked-controls-copy"><span class="section-kicker">CONTROL DE PARTIDA</span><strong>Estás jugando en lado ${sideName}</strong><p>Registra los picks y bans de ambos equipos. Cambia de lado para recalcular tus sugerencias.</p></div>
   <div class="ranked-controls-actions"><button class="btn btn-secondary btn-sm" data-a="ranked-side">Cambiar a lado ${R.side==='blue'?'rojo':'azul'}</button><button class="btn btn-ghost btn-sm" data-a="ranked-undo" ${R.acts.length?'':'disabled'}>Deshacer</button><button class="btn btn-ghost btn-sm" data-a="ranked-export">Exportar</button><button class="btn btn-ghost btn-sm" data-a="ranked-import">Importar</button><button class="btn btn-danger btn-sm" data-a="ranked-reset">Reiniciar</button></div>`;
 }
-function renderAll(){renderRankedControls();renderPhaseIndicator();renderTeamPanels();renderGridRanked();renderSpotRanked();renderSuggestions();renderCounters();renderSynergies();syncTimerRanked()}
+function renderAll(){renderRankedControls();renderRankedPhaseTrack();renderPhaseIndicator();renderTeamPanels();renderGridRanked();renderSpotRanked();renderSuggestions();renderCounters();renderSynergies();syncTimerRanked()}
 
-function renderPhaseIndicator(){
-  const st=getRankedStep();const el=$('#phaseIndicator');if(!el)return;
-  if(!st||R.acts.length>=20){
-    el.innerHTML=`<div class="team-indicator" id="teamColor" style="background:var(--gold-500)"></div><div><div class="phase-main">Draft completado</div><div class="phase-sub">20 picks/bans realizados</div></div><div class="clock-timer">—</div>`;
-    document.getElementById('teamColor').style.background='var(--gold-500)';
-    return
-  }
-  const mySide=myTeam(),isMine=st.s===mySide;
-  const teamColor=st.s==='b'?'var(--accent-blue)':'var(--accent-red)';
-  const pickNum=A(R,st.t,st.s).length+1;
-  el.innerHTML=`<div class="team-indicator" id="teamColor" style="background:${teamColor}"></div><div><div class="phase-main">${isMine?'TU TURNO':'TURNO RIVAL'}: ${st.t==='ban'?'BAN':'PICK'} ${pickNum}</div><div class="phase-sub">Lado ${R.side==='blue'?'azul':'rojo'} · ${isMine?'First pick':'Last pick'}</div></div><div class="clock-timer" id="rankedTimer">30s</div>`;
-  document.getElementById('teamColor').style.background=teamColor;
+function renderRankedPhaseTrack(){
+  const el=$('#phase');if(!el)return;
+  el.innerHTML=STEPS.map((x,i)=>{const a=R.acts[i];return `<div class="ph ${x.s} ${x.t} ${a?'done':''} ${i===R.acts.length?'cur':''}" title="${x.t==='ban'?'Ban':'Pick'} · ${x.s==='b'?'Azul':'Rojo'}">${a?pic(a.ch):(x.t==='ban'?'×':i-9)}</div>`}).join('');
 }
 
+function renderPhaseIndicator(){
+  const st=getRankedStep(),el=$('#phaseIndicator');if(!el)return;
+  if(!st){el.innerHTML='<div class="clk done"><span>DRAFT COMPLETO</span></div>';return}
+  const mySide=myTeam(),isMine=st.s===mySide;
+  const pickNum=A(R,st.t,st.s).length+1;
+  const kind=st.t==='ban'?'BAN':'PICK';
+  el.innerHTML=`<div class="clk ${st.s}"><span class="who">${isMine?'TU TURNO':'TURNO RIVAL'}</span><span class="what">${kind} ${pickNum} · ${st.s==='b'?'AZUL':'ROJO'}</span><b id="rankedTimer">${tLeft}s</b><i style="width:${tLeft/30*100}%"></i></div>`;
+}
 function renderTeamPanels(){
-  const mySide=myTeam(),enSide=enemyTeam();
-  const myPicks=A(R,'pick',mySide),myBans=A(R,'ban',mySide);
-  const enPicks=A(R,'pick',enSide),enBans=A(R,'ban',enSide);
-  const pickMarkup=list=>list.map(p=>`<span class="pick-badge ${p.s||mySide}">${pic(p.ch)}<span>${esc(p.ch)} <small>${RN[p.role]||''}</small></span></span>`).join('')||'<span class="hint">Sin picks</span>';
-  const banMarkup=list=>list.map(b=>`<span class="pick-badge ${b.s||mySide} banned-badge">${pic(b.ch)}<span>${esc(b.ch)}</span></span>`).join('')||'<span class="hint">Sin bans</span>';
-  $('#myTeamPicks').innerHTML=pickMarkup(myPicks);
-  $('#myTeamBans').innerHTML=banMarkup(myBans);
-  $('#enemyTeamPicks').innerHTML=pickMarkup(enPicks);
-  $('#enemyTeamBans').innerHTML=banMarkup(enBans);
-  const headings=document.querySelectorAll('#myTeam .compact-panel h3');
-  if(headings[0])headings[0].textContent=`Tu equipo · lado ${mySide==='b'?'azul':'rojo'}`;
-  if(headings[1])headings[1].textContent=`Rival · lado ${enSide==='b'?'azul':'rojo'}`;
+  const st=getRankedStep();
+  const renderOne=(id,side,label)=>{
+    const el=$('#'+id);if(!el)return;
+    const picks=A(R,'pick',side),bans=A(R,'ban',side),isTurn=st&&st.s===side;
+    const sideName=side==='b'?'AZUL':'ROJO';
+    el.className=`team-panel ${side==='b'?'blue':'red'} ${isTurn?'now':''}`;
+    el.innerHTML=`<header class="team-header"><span class="team-tag">${label} · LADO ${sideName}</span><h3 class="team-name">${label==='TU EQUIPO'?'Nosotros':'Rival'}</h3>${isTurn?'<span class="team-turn">● EN TURNO</span>':''}</header>
+      <div class="team-section-label">BANS</div>
+      <div class="bans-row">${[0,1,2,3,4].map(i=>{const b=bans[i];const current=isTurn&&st?.t==='ban'&&i===bans.length;return `<div class="ban-slot ${b?'filled':''} ${current?'current':''}" title="${b?esc(b.ch):'Ban '+(i+1)}">${b?pic(b.ch):''}</div>`}).join('')}</div>
+      <div class="team-section-label">PICKS</div>
+      <div class="picks-grid">${ROLES.map(role=>{const p=picks.find(x=>x.role===role),current=isTurn&&st?.t==='pick'&&!p;return `<div class="pick-slot ${p?'filled':''} ${current?'current':''}" ${p?`style="background-image:url(${art(p.ch)})"`:''}><span class="role-label">${RN[role]}</span>${p&&M[p.ch]?`<span class="wr-badge">${M[p.ch].w}%</span>`:''}<b>${p?esc(p.ch):(current?'Esperando selección…':'')}</b></div>`}).join('')}</div>`;
+  };
+  renderOne('myTeam',myTeam(),'TU EQUIPO');
+  renderOne('enemyTeam',enemyTeam(),'RIVAL');
 }
 
 // Helper for champion icon in pick badges
@@ -215,7 +184,7 @@ function renderGridRanked(){
   $('#rolesRanked').innerHTML=['ALL',...ROLES].map(r=>`<button class="tab-btn ${filt===r?'active':''}" data-f="${r}">${r==='ALL'?'Todos':RN[r]}</button>`).join(' ');
   $('#gridRanked').innerHTML=Object.values(D).filter(x=>(filt==='ALL'||!onlyNat||x.r.includes(filt))&&x.n.toLowerCase().includes(q)).sort((a,b)=>filt==='ALL'?0:(b.r.includes(filt)-a.r.includes(filt))).map(x=>{
     const a=R.acts.find(a=>a.ch===x.n),l=lockedPicks.has(x.n),tag=a?(a.t==='ban'?'baneado':'elegido'):l?'bloqueado':x.r.map(r=>RN[r]).join('/');
-    return `<div class="champion-tile ${filt!=='ALL'&&!x.r.includes(filt)?'flex':''} ${a||l?'disabled':''} ${sel===x.n?'selected':''}" tabindex="0" data-ch="${esc(x.n)}"><div class="champion-icon champion-icon-md">${pic(x.n)}</div><span class="role-badge">${ROLEAB[x.r[0]]||''}</span><span class="champ-name">${esc(x.n)}</span><em>${esc(tag)}</em></div>`}).join('');
+    return `<div class="champion-tile ${filt!=='ALL'&&!x.r.includes(filt)?'flex':''} ${a||l?'disabled':''} ${sel===x.n?'selected':''}" tabindex="0" data-ch="${esc(x.n)}">${pic(x.n)}<span class="role-badge">${ROLEAB[x.r[0]]||''}</span><span class="champ-name">${esc(x.n)}</span><em>${esc(tag)}</em></div>`}).join('');
 }
 
 function renderSpotRanked(){
@@ -282,7 +251,7 @@ let tLeft=30,tId=null,timerStep=-1;
 function syncTimerRanked(){
   const st=getRankedStep(),index=R.acts.length;
   if(!st){clearInterval(tId);tId=null;return}
-  const draw=()=>{const timerEl=document.getElementById('rankedTimer');if(timerEl)timerEl.textContent=`${tLeft}s`};
+  const draw=()=>{const timerEl=document.getElementById('rankedTimer');if(timerEl)timerEl.textContent=`${tLeft}s`;const bar=timerEl?.parentElement?.querySelector('i');if(bar)bar.style.width=`${tLeft/30*100}%`;const clock=timerEl?.closest('.clk');if(clock)clock.classList.toggle('low',tLeft<=5)};
   if(timerStep===index)return;
   clearInterval(tId);tId=null;timerStep=index;tLeft=30;draw();
   tId=setInterval(()=>{tLeft=Math.max(0,tLeft-1);draw();if(!tLeft){clearInterval(tId);tId=null;toast('Tiempo agotado. El draft no avanzará sin registrar una selección.')}},1000);
@@ -329,7 +298,7 @@ document.addEventListener('click',e=>{
   const t=e.target.closest('[data-ch],[data-a],[data-f],[data-role],[data-tab],#meta-build-open');if(!t)return;const d=t.dataset;
   if(t.id==='meta-build-open')return;
   if(d.role){setSelectedPickRole(d.role);renderSpotRanked();return}
-  if(d.ch){if(t.classList.contains('disabled'))return;setSelection(d.ch);setSelectedPickRole(null);renderSpotRanked();return}
+  if(d.ch){if(t.classList.contains('disabled'))return;setSelection(d.ch);setSelectedPickRole(null);renderSpotRanked();renderGridRanked();return}
   if(d.f){setFilter(d.f);renderGridRanked();return}
   const a=d.a;
   if(a==='ok'){doActRanked(sel);return}

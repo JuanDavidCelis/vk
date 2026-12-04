@@ -6,6 +6,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Cinzel:wght@600;700&display=swap">
 <link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/v8-reference.css">
 </head><body>
 <header class="site-header">
   <div class="header-inner">
@@ -26,20 +27,27 @@
 
 <section id="top" class="tournament-topbar" aria-label="Controles de la serie"></section>
 
+<div id="phase" class="phase-tracker" role="list" aria-label="Fases del draft"></div>
+<div id="clock" class="clock-display" role="timer" aria-live="polite"></div>
+
 <div class="main-layout" role="main">
   <!-- BLUE TEAM PANEL -->
   <section id="blue" class="team-panel blue" aria-label="Lado Azul"></section>
 
   <!-- CENTER PANEL -->
   <section id="center" class="center-panel">
-    <!-- Phase Tracker -->
-    <div id="phase" class="phase-tracker" role="list" aria-label="Fases del draft"></div>
-
-    <!-- Clock Display -->
-    <div id="clock" class="clock-display" role="timer" aria-live="polite"></div>
-
     <!-- Result Bar -->
     <div id="result"></div>
+
+    <!-- Champion Grid Toolbar -->
+    <div class="grid-toolbar">
+      <div class="role-filters" id="roles" role="group" aria-label="Filtrar por rol"></div>
+      <input type="text" id="q" class="search-input input-field" placeholder="Buscar campeón..." aria-label="Buscar campeón">
+      <label class="checkbox-group">
+        <input type="checkbox" id="nat-filter" data-nat>
+        <span>Solo roles naturales</span>
+      </label>
+    </div>
 
     <!-- Champion Spotlight -->
     <div id="spot" class="champion-spotlight empty" role="region" aria-label="Detalle de campeón seleccionado">
@@ -49,25 +57,15 @@
       </div>
     </div>
 
+    <!-- Champion Grid -->
+    <div id="grid" class="champion-grid" role="list" aria-label="Catálogo de campeones"></div>
+
     <!-- Meta Build Button -->
     <section id="meta-launch" class="panel">
       <h3>BUILDS Y RUNAS · WILDRIFTMETA</h3>
       <p class="text-muted">Selecciona un campeón en el draft y consulta sus objetos, hechizos, runas y orden de habilidades por posición.</p>
       <button id="meta-build-open" class="btn btn-primary btn-full">Consultar build y runas del campeón seleccionado</button>
     </section>
-
-    <!-- Champion Grid Toolbar -->
-    <div class="grid-toolbar">
-      <input type="text" id="q" class="search-input input-field" placeholder="Buscar campeón..." aria-label="Buscar campeón">
-      <div class="role-filters" id="roles" role="group" aria-label="Filtrar por rol"></div>
-      <label class="checkbox-group">
-        <input type="checkbox" id="nat-filter" data-nat>
-        <span>Solo roles naturales</span>
-      </label>
-    </div>
-
-    <!-- Champion Grid -->
-    <div id="grid" class="champion-grid" role="list" aria-label="Catálogo de campeones"></div>
   </section>
 
   <!-- RED TEAM PANEL -->
@@ -188,7 +186,7 @@ function renderGrid(){
   $('#grid').innerHTML=Object.values(D).filter(x=>(filt==='ALL'||!onlyNat||x.r.includes(filt))&&x.n.toLowerCase().includes(q)).sort((a,b)=>filt==='ALL'?0:(b.r.includes(filt)-a.r.includes(filt))).map(x=>{
     const a=g.acts.find(a=>a.ch===x.n),l=lk.has(x.n),tag=a?(a.t==='ban'?'baneado':'elegido'):l?'bloqueado':x.r.map(r=>RN[r]).join('/');
     const flash=actionFlash&&actionFlash.ch===x.n;
-    return `<div class="champion-tile ${filt!=='ALL'&&!x.r.includes(filt)?'flex':''} ${a||l?'disabled':''} ${sel===x.n?'selected':''} ${flash?'action-reveal':''}" tabindex="0" data-ch="${esc(x.n)}"><div class="champion-icon champion-icon-md">${pic(x.n)}</div><span class="role-badge">${ROLEAB[x.r[0]]||''}</span><span class="champ-name">${esc(x.n)}</span><em>${esc(tag)}</em></div>`}).join('');
+    return `<div class="champion-tile ${filt!=='ALL'&&!x.r.includes(filt)?'flex':''} ${a||l?'disabled':''} ${sel===x.n?'selected':''} ${flash?'action-reveal':''}" tabindex="0" data-ch="${esc(x.n)}">${pic(x.n)}<span class="role-badge">${ROLEAB[x.r[0]]||''}</span><span class="champ-name">${esc(x.n)}</span><em>${esc(tag)}</em></div>`}).join('');
 }
 
 function compFit(c,side){let s=0;const mine=A(G(),'pick',side),en=A(G(),'pick',opp(side));
