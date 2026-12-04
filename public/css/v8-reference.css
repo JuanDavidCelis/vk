@@ -296,3 +296,163 @@ button,input,select{font-family:Barlow,system-ui,sans-serif}
 .ranked-options .pop .danger{border-color:#7a2a35;color:#ff8d9b}
 @media(max-width:820px){.ranked-ban-phase{margin:10px 14px 0}.ranked-ban-targets{width:100%}.ranked-ban-target{flex:1;min-width:130px}}
 @media(max-width:560px){.tournament-topbar .gp{min-width:72px!important;height:34px!important}.custom-comp-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ranked-ban-phase{align-items:stretch}.ranked-ban-targets{display:grid;grid-template-columns:1fr 1fr}.ranked-ban-target{min-width:0}}
+
+
+/* ===== Layout refinement: team picks, phase spacing, Tierlist portraits and menu toggle ===== */
+.main-layout > .team-panel,
+.main-ranked > .team-panel {
+  min-width: 0;
+  width: 100%;
+}
+.picks-grid {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  grid-auto-rows: minmax(92px, auto);
+  align-items: stretch;
+  justify-items: stretch;
+  width: 100%;
+  min-width: 0;
+  gap: 9px !important;
+}
+.pick-slot {
+  display: flex;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: 92px !important;
+  min-height: 92px !important;
+  aspect-ratio: auto;
+}
+.pick-slot b {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+/* Keep the phase row visually separate from the timer below it. */
+#phase.phase-tracker {
+  width: 100%;
+  max-width: 1520px;
+  min-width: 0;
+  margin: 0 auto 8px;
+  padding: 15px 24px 10px;
+  row-gap: 8px;
+  box-sizing: border-box;
+}
+#clock.clock-display {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 1520px;
+  min-width: 0;
+  margin: 0 auto 18px;
+  padding: 8px 24px 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+#clock.clock-display > .clk {
+  width: min(100%, 520px);
+  min-width: 0;
+  max-width: 520px;
+  margin: 0 auto;
+}
+#phaseIndicator.clock-display {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: min(calc(100% - 48px), 1520px);
+  max-width: 1520px;
+  min-width: 0;
+  margin: 12px auto 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+#phaseIndicator .ranked-ban-phase {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+}
+#phaseIndicator > .clk {
+  width: min(100%, 520px);
+  min-width: 0;
+  max-width: 520px;
+  margin: 0 auto;
+}
+
+/* Slightly larger portraits, with dynamic Data Dragon URLs/fallback supplied by pic(). */
+.tier-champs { align-items: flex-start; gap: 8px; }
+.tier-champ {
+  flex: 0 0 48px;
+  width: 48px;
+  height: 48px;
+  min-width: 48px;
+  min-height: 48px;
+}
+.tier-champ .champion-icon {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: auto;
+  height: auto;
+  border: 0;
+  border-radius: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.tier-champ .champion-icon img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.tier-champ .name { font-size: 8px; }
+.tier-champ:hover { transform: none; border-color: var(--gold); }
+.tier-champ:hover .champion-icon img { transform: none; }
+
+.menu-checkbox {
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between !important;
+  gap: 14px;
+  width: 100%;
+  min-height: 32px;
+  padding: 4px 2px;
+  color: var(--gl);
+  cursor: pointer;
+}
+.menu-checkbox span { font-size: 12px; }
+.menu-checkbox input[type="checkbox"] {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--gold);
+  cursor: pointer;
+}
+@media(max-width: 650px) {
+  .team-panel .pick-slot {
+    height: 86px !important;
+    min-height: 86px !important;
+  }
+  #phase.phase-tracker {
+    padding: 12px 12px 10px;
+    margin-bottom: 6px;
+  }
+  #clock.clock-display { padding: 6px 12px 0; margin-bottom: 12px; }
+  #phaseIndicator.clock-display { width: calc(100% - 24px); }
+  .tier-champ {
+    flex-basis: 46px;
+    width: 46px;
+    height: 46px;
+    min-width: 46px;
+    min-height: 46px;
+  }
+}

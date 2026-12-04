@@ -36,10 +36,6 @@
     <div class="grid-toolbar">
       <span id="rolesRanked" class="role-filters"></span>
       <input type="text" id="qRanked" class="search-input input-field" placeholder="Buscar campeón..." aria-label="Buscar campeón">
-      <label class="checkbox-group">
-        <input type="checkbox" id="nat-filter" data-nat>
-        <span>Solo roles naturales</span>
-      </label>
     </div>
     <div id="spotRanked" class="champion-spotlight empty" role="region" aria-label="Detalle de campeón seleccionado">
       <div class="champion-spotlight-content"><h2>Selecciona un campeón</h2><p class="hint">Verás counters, sinergias y podrás confirmar.</p></div>
@@ -159,7 +155,7 @@ function renderRankedControls(){
   const sideName=R.side==='blue'?'AZUL':'ROJO';
   el.innerHTML=`<div class="ranked-controls-copy"><span class="section-kicker">CONTROL DE PARTIDA</span><strong>Estás jugando en lado ${sideName}</strong><p>Registra los bans de cada equipo sin orden fijo y después completa los picks. Cambia de lado para recalcular tus sugerencias.</p></div>
   <div class="ranked-controls-actions"><button class="btn btn-secondary btn-sm" data-a="ranked-side">Cambiar a lado ${R.side==='blue'?'rojo':'azul'}</button>
-  <details class="menu ranked-options"><summary>Opciones</summary><div class="pop"><button data-a="ranked-undo" ${R.acts.length?'':'disabled'}>↶ Deshacer</button><button data-a="ranked-export">Exportar</button><button data-a="ranked-import">Importar</button><button class="danger" data-a="ranked-reset">Reiniciar</button></div></details></div>`;
+  <details class="menu ranked-options"><summary>Opciones</summary><div class="pop"><label class="menu-checkbox"><span>Solo roles naturales</span><input type="checkbox" data-nat ${onlyNat?'checked':''}></label><button data-a="ranked-undo" ${R.acts.length?'':'disabled'}>↶ Deshacer</button><button data-a="ranked-export">Exportar</button><button data-a="ranked-import">Importar</button><button class="danger" data-a="ranked-reset">Reiniciar</button></div></details></div>`;
 }
 function renderAll(){renderRankedControls();renderPhaseIndicator();renderTeamPanels();renderGridRanked();renderSpotRanked();renderSuggestions();renderCounters();renderSynergies();syncTimerRanked()}
 

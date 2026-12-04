@@ -43,10 +43,6 @@
     <div class="grid-toolbar">
       <div class="role-filters" id="roles" role="group" aria-label="Filtrar por rol"></div>
       <input type="text" id="q" class="search-input input-field" placeholder="Buscar campeón..." aria-label="Buscar campeón">
-      <label class="checkbox-group">
-        <input type="checkbox" id="nat-filter" data-nat>
-        <span>Solo roles naturales</span>
-      </label>
     </div>
 
     <!-- Champion Spotlight -->
@@ -143,6 +139,7 @@ function renderTop(){
   <button data-a="undo" title="Deshacer la última acción" ${G().acts.length?'':'disabled'}>↶ Deshacer</button>
   <label>Formato <select data-fmt>${[1,3,5].map(n=>`<option value="${n}" ${S.fmt===n?'selected':''}>Bo${n}</option>`).join('')}</select></label>
   <label>Fearless <input type="checkbox" data-fear ${S.fear?'checked':''}></label><label>Temporizador <input type="checkbox" data-timer ${S.timer?'checked':''}></label>
+  <label class="menu-checkbox"><span>Solo roles naturales</span><input type="checkbox" data-nat ${onlyNat?'checked':''}></label>
   <button data-a="swap" ${G().acts.length?'disabled':''}>Cambiar lado</button><button data-a="next" ${S.cur<S.games.length-1||S.games.length>=S.fmt?'disabled':''}>+ Siguiente game</button>
   <button data-a="rgame">Reiniciar game</button><button data-a="exp">Exportar</button><button data-a="imp">Importar</button><button class="danger" data-a="rall">Borrar serie</button></div></details>`;
 }
@@ -318,7 +315,7 @@ function sugBan(c){const out=[],habit=new Set();S.games.slice(0,S.cur).forEach(g
 function renderTierlist(){const t=TIERLIST;
   return `<div class="content-box"><h2>Tierlist 7.3g por Rol</h2>
 ${['S','A','B','C','D'].map(tier=>t[tier]?.length?`<div class="tier-card ${tier.toLowerCase()}"><div class="tier-header"><span class="tier-badge ${tier.toLowerCase()}">${tier}</span><span class="tier-title">Tier ${tier}</span></div>
-${ROLES.map(r=>{const champs=t[tier].filter(ch=>D[ch]?.r.includes(r));return champs.length?`<div class="tier-role"><h4>${RN[r]}</h4><div class="tier-champs">${champs.map(ch=>`<div class="tier-champ" data-ch="${esc(ch)}" title="${esc(ch)}"><img src="https://ddragon.leagueoflegends.com/cdn/14.19.1/img/champion/${ch}.png" alt="${esc(ch)}" loading="lazy"><span class="name">${esc(ch)}</span></div>`).join('')}</div></div>`:''}).join('')}</div>`:'').join('')}</div>`}
+${ROLES.map(r=>{const champs=t[tier].filter(ch=>D[ch]?.r.includes(r));return champs.length?`<div class="tier-role"><h4>${RN[r]}</h4><div class="tier-champs">${champs.map(ch=>`<div class="tier-champ" data-ch="${esc(ch)}" title="${esc(ch)}">${pic(ch)}<span class="name">${esc(ch)}</span></div>`).join('')}</div></div>`:''}).join('')}</div>`:'').join('')}</div>`}
 
 // Render custom comps
 function renderCustomComps(){const comps=loadCustomComps();
@@ -360,7 +357,7 @@ function pickCompRole(comp,roleIdx){
   <div class="modal-card" style="max-width:500px;max-height:80vh">
     <header class="modal-header"><h2 class="modal-title">${comp.name} · ${RN[r]}</h2><button class="modal-close" data-a="close-comp-modal">✕</button></header>
     <div class="modal-body">
-      <div class="tierlist">${availChamps.map(ch=>`<div class="tier-champ" data-ch="${esc(ch.n)}" title="${esc(ch.n)}"><img src="https://ddragon.leagueoflegends.com/cdn/14.19.1/img/champion/${ch.n}.png" alt="${esc(ch.n)}" loading="lazy"><span class="name">${esc(ch.n)}</span></div>`).join('')}</div>
+      <div class="tierlist">${availChamps.map(ch=>`<div class="tier-champ" data-ch="${esc(ch.n)}" title="${esc(ch.n)}">${pic(ch.n)}<span class="name">${esc(ch.n)}</span></div>`).join('')}</div>
       <button class="btn btn-primary btn-full" data-a="skip-comp-role" style="margin-top:var(--space-md)">Saltar rol</button>
     </div>
   </div></div>`;
