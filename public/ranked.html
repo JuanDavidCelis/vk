@@ -2,11 +2,11 @@
 <html lang="es"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>VoidKings Draft Lab — Modo Clasificatoria</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Cinzel:wght@600;700&display=swap">
 <link rel="stylesheet" href="css/styles.css">
+<link rel="preload" href="fonts/big-shoulders-display-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/instrument-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/v8-reference.css">
+<link rel="stylesheet" href="css/voidkings.css">
 </head><body>
 <header class="ranked-header">
   <a href="/" class="brand">
@@ -256,7 +256,7 @@ function renderSynergies(){
 }
 
 // Ranked ban suggestions (simplified)
-function sugBanRanked(){const out=[],habit=new Set();Object.values(D).forEach(x=>{if(!isAvailableRanked(x.n))return;let s=0;const w=new Set();
+function sugBanRanked(){const out=[],habit=new Set();Object.values(D).forEach(x=>{if(!isAvailableRanked(x.n))return;let s=0;const w=[];
   if(wr(x.n)>53){s+=2;w.push('WR alto '+M[x.n]?.w+'%')}if(wr(x.n)>55){s+=1;w.push('Meta pick')}
   if(s>0){s+=Math.max(0,wr(x.n)-50)*.3;out.push({n:x.n,s,w:[...w],r:x.r[0]})}});return out.sort((a,b)=>b.s-a.s).slice(0,6)}
 

@@ -3,15 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#070711">
+  <meta name="theme-color" content="#08070f">
   <meta name="description" content="VoidKings Draft Lab: herramienta competitiva para preparar drafts, analizar composiciones y consultar builds de Wild Rift.">
   <title>VoidKings Draft Lab — Competitive Suite</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Cinzel:wght@600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css">
+  <link rel="preload" href="fonts/big-shoulders-display-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/instrument-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/voidkings.css">
 </head>
 <body class="home-page">
+  <a class="skip-link" href="#contenido">Ir al contenido</a>
+
   <header class="site-header">
     <div class="header-inner">
       <a href="/" class="brand" aria-label="VoidKings, inicio">
@@ -25,116 +26,132 @@
         <a href="/" class="nav-link active" aria-current="page">Inicio</a>
         <a href="/tournament" class="nav-link">Torneo</a>
         <a href="/ranked" class="nav-link">Clasificatoria</a>
-        <a href="https://discord.gg/eGy8CNZhm" class="nav-link nav-link-community" target="_blank" rel="noopener noreferrer">Discord ↗</a>
+        <a href="https://discord.gg/eGy8CNZhm" class="nav-link nav-link-community" target="_blank" rel="noopener noreferrer">Discord</a>
       </nav>
     </div>
   </header>
 
-  <main>
-    <section class="hero hero-home">
-      <div class="hero-copy">
-        <div class="hero-eyebrow"><span class="status-orb"></span> VOIDKINGS · EQUIPO COMPETITIVO DE WILD RIFT</div>
-        <h1>Draft <span>Lab</span></h1>
-        <p class="hero-lead">VoidKings es un equipo competitivo de Wild Rift. Preparamos drafts, estudiamos el meta y afinamos composiciones para que cada decisión tenga un propósito dentro de la Grieta.</p>
-        <div class="cta-group hero-ctas">
-          <a href="/tournament" class="btn btn-primary btn-lg">Abrir modo Torneo <span aria-hidden="true">↗</span></a>
-          <a href="/ranked" class="btn btn-secondary btn-lg">Entrar a Clasificatoria <span aria-hidden="true">↗</span></a>
-        </div>
-        <div class="hero-capabilities" aria-label="Funciones principales">
-          <span>Draft BO1 / BO3 / BO5</span>
-          <span>Fearless Draft</span>
-          <span>Builds y runas</span>
-          <span>Scrims y práctica competitiva</span>
-        </div>
-      </div>
-      <div class="hero-visual" aria-label="Emblema de VoidKings">
-        <div class="hero-visual-ring ring-one"></div>
-        <div class="hero-visual-ring ring-two"></div>
-        <img src="vk-emblem.png" alt="Emblema VoidKings" class="hero-emblem">
-        <div class="hero-visual-caption"><span>VK</span><span>THE VOID IS OURS</span></div>
-      </div>
-      <div class="hero-index" aria-hidden="true">01 / DRAFT SYSTEM</div>
-    </section>
+  <main id="contenido">
+    <div class="vk-wrap">
 
-    <section class="home-section" aria-labelledby="suite-title">
-      <div class="section-heading">
-        <div>
-          <span class="section-kicker">HERRAMIENTAS DE COMPETICIÓN</span>
-          <h2 id="suite-title">Una suite. Cada fase del draft.</h2>
+      <section class="vk-hero" aria-labelledby="hero-title">
+        <div class="vk-hero-copy">
+          <h1 id="hero-title"><span>Draft</span><span>Lab</span></h1>
+          <p class="vk-lead">La sala de drafts de VoidKings, equipo competitivo de Wild Rift. Prepara series, registra picks y bans, y lee la composición antes de que empiece la partida.</p>
+          <div class="vk-cta">
+            <a href="/tournament" class="btn btn-primary btn-lg">Abrir modo Torneo</a>
+            <a href="/ranked" class="btn btn-secondary btn-lg">Entrar a Clasificatoria</a>
+          </div>
+          <ul class="vk-facts" aria-label="Funciones principales">
+            <li>Series BO1, BO3 y BO5</li>
+            <li>Fearless Draft</li>
+            <li>Builds y runas</li>
+          </ul>
         </div>
-        <p>Todo lo necesario para preparar la serie y tomar mejores decisiones desde la primera selección.</p>
-      </div>
-      <div class="features home-feature-grid">
-        <article class="feature-card">
-          <div class="feature-icon">⌘</div>
-          <h3>Modo Torneo</h3>
-          <p>Administra series BO1, BO3 y BO5, registra picks y bans, controla el Fearless Draft y conserva el historial de cada partida.</p>
-          <a class="feature-link" href="/tournament">Abrir consola de torneo <span aria-hidden="true">→</span></a>
-        </article>
-        <article class="feature-card">
-          <div class="feature-icon">◈</div>
-          <h3>Modo Clasificatoria</h3>
-          <p>Prueba respuestas de draft, alterna entre lado azul y rojo y registra las selecciones de ambos equipos en una sola partida.</p>
-          <a class="feature-link" href="/ranked">Abrir clasificatoria <span aria-hidden="true">→</span></a>
-        </article>
-        <article class="feature-card">
-          <div class="feature-icon">⌕</div>
-          <h3>Análisis de composición</h3>
-          <p>Revisa counters, sinergias, distribución de daño, arquetipos y fortalezas de la composición durante la selección.</p>
-          <a class="feature-link" href="/tournament">Analizar una composición <span aria-hidden="true">→</span></a>
-        </article>
-        <article class="feature-card">
-          <div class="feature-icon">▧</div>
-          <h3>Builds y runas</h3>
-          <p>Consulta objetos, encantamientos, hechizos, runas y orden de habilidades por campeón y posición, con WildRiftMeta como fuente.</p>
-          <a class="feature-link" href="/ranked">Consultar durante el draft <span aria-hidden="true">→</span></a>
-        </article>
-      </div>
-    </section>
 
-    <section class="draft-flow" aria-label="Flujo de trabajo">
-      <div class="draft-flow-title">
-        <span class="section-kicker">ENFOQUE COMPETITIVO</span>
-        <h2>Piensa el draft.<br><em>Controla la partida.</em></h2>
-      </div>
-      <div class="draft-flow-steps">
-        <div class="flow-step"><span>01</span><strong>Lee el meta</strong><small>Identifica prioridades, flex picks y amenazas.</small></div>
-        <div class="flow-connector" aria-hidden="true"></div>
-        <div class="flow-step"><span>02</span><strong>Construye la respuesta</strong><small>Equilibra frontline, daño, engage y escalado.</small></div>
-        <div class="flow-connector" aria-hidden="true"></div>
-        <div class="flow-step"><span>03</span><strong>Cierra la composición</strong><small>Guarda el draft y revisa el resultado de la serie.</small></div>
-      </div>
-    </section>
+        <figure class="vk-board" role="img" aria-label="Ilustración de un draft en curso: cinco bans y cinco picks por lado, con el emblema de VoidKings al centro">
+          <div class="vk-board-bans" aria-hidden="true">
+            <div class="vk-bans b"><i style="--i:0"></i><i style="--i:2"></i><i style="--i:4"></i><i style="--i:6"></i><i style="--i:8"></i></div>
+            <div class="vk-bans r"><i style="--i:1"></i><i style="--i:3"></i><i style="--i:5"></i><i style="--i:7"></i><i style="--i:9"></i></div>
+          </div>
+          <div class="vk-stage" aria-hidden="true">
+            <div class="vk-picks b">
+              <span class="on" style="--i:0">Barón</span>
+              <span class="on" style="--i:3">Jungla</span>
+              <span class="now">Mid</span>
+              <span>ADC</span>
+              <span>Soporte</span>
+            </div>
+            <div class="vk-emblem"><img src="vk-emblem.png" alt=""></div>
+            <div class="vk-picks r">
+              <span class="on" style="--i:1">Barón</span>
+              <span class="on" style="--i:2">Jungla</span>
+              <span>Mid</span>
+              <span>ADC</span>
+              <span>Soporte</span>
+            </div>
+          </div>
+          <div class="vk-turn" aria-hidden="true">
+            <strong>Turno de VoidKings</strong>
+            <small>Pick 5</small>
+            <b>0:24</b>
+            <i></i>
+          </div>
+        </figure>
+      </section>
 
-    <section class="community-section" aria-labelledby="community-title">
-      <div class="community-copy">
-        <span class="section-kicker">VOIDKINGS · COMUNIDAD Y COMPETICIÓN</span>
-        <h2 id="community-title">La práctica también<br><em>se gana en equipo.</em></h2>
-        <p>¿Tu equipo busca partidas de práctica? Ponte en contacto con VoidKings a través de nuestro Discord para conversar y coordinar un scrim.</p>
-        <div class="community-actions">
-          <a class="btn btn-primary btn-lg" href="https://discord.gg/eGy8CNZhm" target="_blank" rel="noopener noreferrer">Unirme al Discord <span aria-hidden="true">↗</span></a>
-          <a class="community-text-link" href="https://discord.gg/eGy8CNZhm" target="_blank" rel="noopener noreferrer">Coordinar un scrim <span aria-hidden="true">→</span></a>
+      <section class="vk-section" aria-labelledby="modos-title">
+        <div class="vk-head">
+          <h2 id="modos-title">Elige tu sala de draft</h2>
+          <p>Cada modo guarda su propio estado en el navegador, así que puedes alternar entre una serie y una partida clasificatoria sin perder nada.</p>
         </div>
-      </div>
-      <div class="community-cards">
-        <article class="community-card scrim-card">
-          <span class="community-card-icon" aria-hidden="true">⌖</span>
-          <div><small>SCRIMS · TEAM PRACTICE</small><h3>Programa un scrim</h3><p>Escríbenos por Discord para conversar sobre horarios y organizar una sesión de práctica entre equipos.</p></div>
-          <a href="https://discord.gg/eGy8CNZhm" target="_blank" rel="noopener noreferrer" aria-label="Contactar a VoidKings para programar un scrim">Contactar al equipo ↗</a>
-        </article>
-        <article class="community-card discord-card">
-          <span class="community-card-icon" aria-hidden="true">◈</span>
-          <div><small>COMMUNITY · VOIDKINGS</small><h3>Únete a la comunidad</h3><p>Forma parte de nuestro espacio, conoce al equipo y mantente cerca de la actividad competitiva.</p></div>
-          <a href="https://discord.gg/eGy8CNZhm" target="_blank" rel="noopener noreferrer">Entrar al servidor ↗</a>
-        </article>
-      </div>
-    </section>
+        <div class="vk-mode-grid">
+          <a class="vk-mode vk-mode-tournament" href="/tournament">
+            <span class="vk-mode-mark" aria-hidden="true">BO3</span>
+            <h3>Modo Torneo</h3>
+            <p>Administra series BO1, BO3 y BO5, registra picks y bans, controla el Fearless Draft y conserva el historial de cada partida.</p>
+            <span class="vk-mode-go">Abrir consola de torneo</span>
+          </a>
+          <a class="vk-mode vk-mode-ranked" href="/ranked">
+            <span class="vk-mode-mark" aria-hidden="true">20</span>
+            <h3>Modo Clasificatoria</h3>
+            <p>Prueba respuestas de draft, alterna entre lado azul y rojo y registra las selecciones de ambos equipos en una sola partida.</p>
+            <span class="vk-mode-go">Abrir clasificatoria</span>
+          </a>
+        </div>
+      </section>
+
+      <section class="vk-section" aria-labelledby="apoyo-title">
+        <h2 id="apoyo-title">Información mientras decides</h2>
+        <div class="vk-tools-list">
+          <article class="vk-tool">
+            <h3>Análisis de composición</h3>
+            <p>Revisa counters, sinergias, distribución de daño, arquetipos y fortalezas de la composición durante la selección.</p>
+            <a href="/tournament">Analizar una composición</a>
+          </article>
+          <article class="vk-tool">
+            <h3>Builds y runas</h3>
+            <p>Consulta objetos, encantamientos, hechizos, runas y orden de habilidades por campeón y posición, con WildRiftMeta como fuente.</p>
+            <a href="/ranked">Consultar durante el draft</a>
+          </article>
+        </div>
+      </section>
+
+      <section class="vk-section" aria-labelledby="metodo-title">
+        <h2 id="metodo-title">Piensa el draft. Controla la partida.</h2>
+        <ol class="vk-steps">
+          <li><strong>Lee el meta</strong><span>Identifica prioridades, flex picks y amenazas.</span></li>
+          <li><strong>Construye la respuesta</strong><span>Equilibra frontline, daño, engage y escalado.</span></li>
+          <li><strong>Cierra la composición</strong><span>Guarda el draft y revisa el resultado de la serie.</span></li>
+        </ol>
+      </section>
+
+      <section class="vk-section" aria-labelledby="comunidad-title">
+        <div class="vk-community">
+          <div>
+            <h2 id="comunidad-title">La práctica también se gana en equipo</h2>
+            <p>¿Tu equipo busca partidas de práctica? Escríbenos por Discord para conversar y coordinar un scrim con VoidKings.</p>
+            <div class="vk-cta">
+              <a class="btn btn-primary btn-lg" href="https://discord.gg/eGy8CNZhm" target="_blank" rel="noopener noreferrer">Unirme al Discord</a>
+              <a class="btn btn-secondary btn-lg" href="https://discord.gg/eGy8CNZhm" target="_blank" rel="noopener noreferrer">Coordinar un scrim</a>
+            </div>
+          </div>
+          <ul class="vk-community-points">
+            <li><strong>Programa un scrim</strong><span>Conversa sobre horarios y organiza una sesión de práctica entre equipos.</span></li>
+            <li><strong>Únete a la comunidad</strong><span>Conoce al equipo y mantente cerca de la actividad competitiva.</span></li>
+          </ul>
+        </div>
+      </section>
+
+    </div>
   </main>
 
-  <footer class="site-footer home-footer">
-    <div><strong>VOIDKINGS</strong><span>Draft Lab · Wild Rift</span></div>
-    <p>Contacto competitivo y scrims: <a href="https://discord.gg/eGy8CNZhm" target="_blank" rel="noopener noreferrer">Comunidad de VoidKings en Discord</a>. Datos de builds: <a href="https://www.wildriftmeta.com" target="_blank" rel="noopener">WildRiftMeta</a>. Imágenes: <a href="https://developer.riotgames.com/docs/portal" target="_blank" rel="noopener">Data Dragon</a>.</p>
-    <small>Proyecto independiente. No está afiliado ni patrocinado por Riot Games.</small>
+  <footer class="vk-footer">
+    <div class="vk-wrap vk-footer-inner">
+      <strong>VoidKings</strong>
+      <p>Draft Lab para Wild Rift. Contacto competitivo y scrims en la <a href="https://discord.gg/eGy8CNZhm" target="_blank" rel="noopener noreferrer">comunidad de VoidKings en Discord</a>. Datos de builds: <a href="https://www.wildriftmeta.com" target="_blank" rel="noopener">WildRiftMeta</a>. Imágenes: <a href="https://developer.riotgames.com/docs/portal" target="_blank" rel="noopener">Data Dragon</a>.</p>
+      <small>Proyecto independiente. No está afiliado ni patrocinado por Riot Games.</small>
+    </div>
   </footer>
 
   <script type="module">
