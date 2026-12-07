@@ -5,8 +5,7 @@
 <link rel="stylesheet" href="css/styles.css">
 <link rel="preload" href="fonts/big-shoulders-display-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/instrument-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/v8-reference.css">
-<link rel="stylesheet" href="css/voidkings.css">
+
 </head><body>
 <header class="site-header">
   <div class="header-inner">
@@ -170,7 +169,7 @@ function renderTeams(){
     el.className='team-panel '+(s==='b'?'blue':'red')+(act?' now':'');
     el.innerHTML=`<header class="team-header"><span class="team-tag">${s==='b'?'LADO AZUL':'LADO ROJO'}${teamOf(s)==='A'?' · NOSOTROS':''}</span><h3 class="team-name" data-name="${teamOf(s)}" title="Clic para renombrar">${esc(nm(s))}</h3>${act?'<span class="team-turn">● EN TURNO</span>':''}</header>
     <div class="team-section-label">PICKS</div>
-    <div class="picks-grid">${ROLES.map(r=>{const p=pk.find(x=>x.role===r),flash=actionFlash&&actionFlash.t==='pick'&&actionFlash.s===s&&actionFlash.ch===p?.ch;return `<div class="pick-slot ${p?'filled':''} ${flash?'pick-reveal':''}" ${p?`data-swap="${s}${r}" title="Clic para cambiar de rol" style="background-image:url(${art(p.ch)})"`:''}><span class="role-label">${RN[r]}</span>${p&&M[p.ch]?`<span class="wr-badge">${M[p.ch].w}%</span>`:''}<b>${p?esc(p.ch):(act&&st.t==='pick'?'Esperando pick…':'')}</b></div>`}).join('')}</div>`;
+    <div class="picks-grid">${ROLES.map(r=>{const p=pk.find(x=>x.role===r),flash=actionFlash&&actionFlash.t==='pick'&&actionFlash.s===s&&actionFlash.ch===p?.ch;return `<div class="pick-slot ${p?'filled':''} ${flash?'pick-reveal':''}" ${p?`data-swap="${s}${r}" title="Clic para cambiar de rol" style="background-image:url(${pic(p.ch)})"`:''}><span class="role-label">${RN[r]}</span>${p&&M[p.ch]?`<span class="wr-badge">${M[p.ch].w}%</span>`:''}<b>${p?esc(p.ch):(act&&st.t==='pick'?'Esperando pick…':'')}</b></div>`}).join('')}</div>`;
   });
 }
 

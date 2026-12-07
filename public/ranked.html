@@ -5,8 +5,7 @@
 <link rel="stylesheet" href="css/styles.css">
 <link rel="preload" href="fonts/big-shoulders-display-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/instrument-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/v8-reference.css">
-<link rel="stylesheet" href="css/voidkings.css">
+
 </head><body>
 <header class="ranked-header">
   <a href="/" class="brand">
@@ -182,7 +181,7 @@ function renderTeamPanels(){
       <div class="team-section-label">BANS</div>
       <div class="bans-row">${[0,1,2,3,4].map(i=>{const b=bans[i];const current=isTurn&&st?.t==='ban'&&i===bans.length;return `<div class="ban-slot ${b?'filled':''} ${current?'current':''}" title="${b?esc(b.ch):'Ban '+(i+1)}">${b?pic(b.ch):''}</div>`}).join('')}</div>
       <div class="team-section-label">PICKS</div>
-      <div class="picks-grid">${ROLES.map(role=>{const p=picks.find(x=>x.role===role),current=isTurn&&st?.t==='pick'&&!p;return `<div class="pick-slot ${p?'filled':''} ${current?'current':''}" ${p?`style="background-image:url(${art(p.ch)})"`:''}><span class="role-label">${RN[role]}</span>${p&&M[p.ch]?`<span class="wr-badge">${M[p.ch].w}%</span>`:''}<b>${p?esc(p.ch):(current?'Esperando selección…':'')}</b></div>`}).join('')}</div>`;
+      <div class="picks-grid">${ROLES.map(role=>{const p=picks.find(x=>x.role===role),current=isTurn&&st?.t==='pick'&&!p;return `<div class="pick-slot ${p?'filled':''} ${current?'current':''}" ${p?`style="background-image:url(${pic(p.ch)})"`:''}><span class="role-label">${RN[role]}</span>${p&&M[p.ch]?`<span class="wr-badge">${M[p.ch].w}%</span>`:''}<b>${p?esc(p.ch):(current?'Esperando selección…':'')}</b></div>`}).join('')}</div>`;
   };
   renderOne('myTeam',myTeam(),'TU EQUIPO');
   renderOne('enemyTeam',enemyTeam(),'RIVAL');
