@@ -127,6 +127,7 @@ import {$,$$,esc,slugify,A,us,opp,teamOf,nm,locked,avail,roleOptions,pickRole,cv
 
 // ===== Tournament-specific logic =====
 let compBuilder=null,compJustSaved=false;
+const PICK_ROLE_LABELS={B:'TOP',J:'JG',M:'MID',A:'ADC',S:'SUPP'};
 
 function renderTop(){
   const wa=winsOf('A'),wb=winsOf('B');
@@ -169,7 +170,7 @@ function renderTeams(){
     el.className='team-panel '+(s==='b'?'blue':'red')+(act?' now':'');
     el.innerHTML=`<header class="team-header"><span class="team-tag">${s==='b'?'LADO AZUL':'LADO ROJO'}${teamOf(s)==='A'?' · NOSOTROS':''}</span><h3 class="team-name" data-name="${teamOf(s)}" title="Clic para renombrar">${esc(nm(s))}</h3>${act?'<span class="team-turn">● EN TURNO</span>':''}</header>
     <div class="team-section-label">PICKS</div>
-    <div class="picks-grid">${ROLES.map(r=>{const p=pk.find(x=>x.role===r),flash=actionFlash&&actionFlash.t==='pick'&&actionFlash.s===s&&actionFlash.ch===p?.ch;return `<div class="pick-slot ${p?'filled':''} ${flash?'pick-reveal':''}" ${p?`data-swap="${s}${r}" title="Clic para cambiar de rol" style="background-image:url(${pic(p.ch)})"`:''}><span class="role-label">${RN[r]}</span>${p&&M[p.ch]?`<span class="wr-badge">${M[p.ch].w}%</span>`:''}<b>${p?esc(p.ch):(act&&st.t==='pick'?'Esperando pick…':'')}</b></div>`}).join('')}</div>`;
+    <div class="picks-grid">${ROLES.map(r=>{const p=pk.find(x=>x.role===r),flash=!!(actionFlash&&actionFlash.t==='pick'&&actionFlash.s===s&&p&&actionFlash.ch===p.ch),current=!!(act&&st?.t==='pick'&&!p);return `<div class="pick-slot ${p?'filled':''} ${current?'current':''} ${flash?'pick-reveal':''}" ${p?`data-swap="${s}${r}" title="Clic para cambiar de rol"`:''}><span class="pick-slot-portrait">${p?pic(p.ch):'<span class="pick-empty-mark" aria-hidden="true">—</span>'}</span><span class="pick-slot-copy"><span class="role-label">${PICK_ROLE_LABELS[r]}</span><b class="champ-name">${p?esc(p.ch):(current?'Esperando pick…':'Sin selección')}</b></span>${p&&M[p.ch]?`<span class="wr-badge">${M[p.ch].w}%</span>`:''}</div>`}).join('')}</div>`;
   });
 }
 

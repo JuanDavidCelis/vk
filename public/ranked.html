@@ -120,6 +120,7 @@ function readRankedState(){
 let R=readRankedState();
 const Rsave=()=>{try{localStorage.setItem(RKEY,JSON.stringify(R))}catch(error){toast('No se pudo guardar el draft en este navegador.')}};
 const RoleMap={B:'baron',J:'jungle',M:'mid',A:'dragon',S:'support'};
+const PICK_ROLE_LABELS={B:'TOP',J:'JG',M:'MID',A:'ADC',S:'SUPP'};
 let onlyNat=false;
 
 function myTeam(){return R.side==='blue'?'b':'r'}
@@ -181,7 +182,7 @@ function renderTeamPanels(){
       <div class="team-section-label">BANS</div>
       <div class="bans-row">${[0,1,2,3,4].map(i=>{const b=bans[i];const current=isTurn&&st?.t==='ban'&&i===bans.length;return `<div class="ban-slot ${b?'filled':''} ${current?'current':''}" title="${b?esc(b.ch):'Ban '+(i+1)}">${b?pic(b.ch):''}</div>`}).join('')}</div>
       <div class="team-section-label">PICKS</div>
-      <div class="picks-grid">${ROLES.map(role=>{const p=picks.find(x=>x.role===role),current=isTurn&&st?.t==='pick'&&!p;return `<div class="pick-slot ${p?'filled':''} ${current?'current':''}" ${p?`style="background-image:url(${pic(p.ch)})"`:''}><span class="role-label">${RN[role]}</span>${p&&M[p.ch]?`<span class="wr-badge">${M[p.ch].w}%</span>`:''}<b>${p?esc(p.ch):(current?'Esperando selección…':'')}</b></div>`}).join('')}</div>`;
+      <div class="picks-grid">${ROLES.map(role=>{const p=picks.find(x=>x.role===role),current=!!(isTurn&&st?.t==='pick'&&!p);return `<div class="pick-slot ${p?'filled':''} ${current?'current':''}"><span class="pick-slot-portrait">${p?pic(p.ch):'<span class="pick-empty-mark" aria-hidden="true">—</span>'}</span><span class="pick-slot-copy"><span class="role-label">${PICK_ROLE_LABELS[role]}</span><b class="champ-name">${p?esc(p.ch):(current?'Esperando selección…':'Sin selección')}</b></span>${p&&M[p.ch]?`<span class="wr-badge">${M[p.ch].w}%</span>`:''}</div>`}).join('')}</div>`;
   };
   renderOne('myTeam',myTeam(),'TU EQUIPO');
   renderOne('enemyTeam',enemyTeam(),'RIVAL');
@@ -306,12 +307,15 @@ function cleanRankedActs(acts){
   return cleaned;
 }
 
+let rankedAnnounceTimer=null;
 function announceRanked(a){
   const el=$('#announce');if(!el)return;
   const isMine=a.s===myTeam(),isBan=a.t==='ban';
-  el.className=`show ${a.s} ${a.t}`;
+  window.clearTimeout(rankedAnnounceTimer);
+  el.className=`announce show ${a.s} ${a.t}`;
+  el.setAttribute('aria-hidden','false');
   el.innerHTML=`<div class="an-bg"></div><div class="an-band" style="--art:url(${splash(a.ch)})"><div class="an-txt"><small>${isBan?'BANEADO':'PICK BLOQUEADO'} · ${isMine?'TU EQUIPO':'RIVAL'}</small><h2>${esc(a.ch)}</h2>${a.role?`<span>${RN[a.role]}</span>`:''}</div><div class="an-slash"></div></div>`;
-  window.setTimeout(()=>{el.className='';el.innerHTML=''},isBan?1500:2100);
+  rankedAnnounceTimer=window.setTimeout(()=>{el.className='announce';el.innerHTML='';el.setAttribute('aria-hidden','true')},isBan?1500:2100);
 }
 
 // Actions

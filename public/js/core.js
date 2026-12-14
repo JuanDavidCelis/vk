@@ -39,21 +39,30 @@ function phaseOf(ch){const t=D[ch]?.t||[];let v=[5,5,5];const add=a=>{v=v.map((x
 // Image helpers
 function itemImg(name){const key=name.trim();if(SPELL_MAP[key])return `https://ddragon.leagueoflegends.com/cdn/${VER}/img/spell/${SPELL_MAP[key]}.png`;const id=ITEM_MAP[key]||key.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');return `https://ddragon.leagueoflegends.com/cdn/${VER}/img/item/${id}.png`}
 function runeImg(name){const key=name.trim();const id=key.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');return `https://ddragon.leagueoflegends.com/cdn/${VER}/img/rune/${id}.png`}
-const FIX={"Kai'Sa":'Kaisa',Wukong:'MonkeyKing'};
+const FIX={"Aurelion Sol":'AurelionSol',"Cho'Gath":'Chogath',"Dr. Mundo":'DrMundo',"Jarvan IV":'JarvanIV',"Kai'Sa":'Kaisa',"K'Sante":'KSante',"Kha'Zix":'Khazix',"Kog'Maw":'KogMaw',"Lee Sin":'LeeSin',"Master Yi":'MasterYi',"Miss Fortune":'MissFortune',"Nunu & Willump":'Nunu',"Rek'Sai":'RekSai',"Twisted Fate":'TwistedFate',"Vel'Koz":'Velkoz',Wukong:'MonkeyKing'};
 const info=c=>CH[c.toLowerCase().replace(/[^a-z]/g,'')];
 const iid=c=>info(c)?info(c).id:(FIX[c]||c.replace(/[^A-Za-z]/g,''));
 const art=c=>`https://ddragon.leagueoflegends.com/cdn/img/champion/loading/${iid(c)}_0.jpg`;
 const splash=c=>`https://ddragon.leagueoflegends.com/cdn/img/champion/splash/${iid(c)}_0.jpg`;
-const pic=c=>`<span class="champion-icon" data-fallback="${esc(c.slice(0,2))}"><img src="https://ddragon.leagueoflegends.com/cdn/${VER}/img/champion/${info(c)?info(c).image.full:iid(c)+'.png'}" alt="${esc(c)}" loading="eager" decoding="async" onerror="this.parentElement.classList.add('broken');this.remove()"></span>`;
+const pic=c=>`<span class="champion-icon" data-fallback="${esc(c.slice(0,2))}"><img src="https://ddragon.leagueoflegends.com/cdn/${VER}/img/champion/${info(c)?info(c).image.full:iid(c)+'.png'}" alt="${esc(c)}" loading="lazy" decoding="async" onerror="this.parentElement.classList.add('broken');this.remove()"></span>`;
 
 // Load DDragon data
+async function fetchJsonWithTimeout(url,timeout=3500){
+  const response=await fetch(url,{signal:AbortSignal.timeout(timeout),cache:'force-cache'});
+  if(!response.ok)throw new Error(`Data Dragon respondió HTTP ${response.status}`);
+  return response.json();
+}
 async function loadData(){
   try{
-    const v=(await(await fetch('https://ddragon.leagueoflegends.com/api/versions.json')).json())[0];
+    const versions=await fetchJsonWithTimeout('https://ddragon.leagueoflegends.com/api/versions.json');
+    const v=Array.isArray(versions)?versions[0]:null;
+    if(!v)throw new Error('Data Dragon no informó una versión disponible.');
     VER=v;window.VER=v;
-    const j=await(await fetch(`https://ddragon.leagueoflegends.com/cdn/${v}/data/en_US/champion.json`).then(r=>r.json()));
+    const j=await fetchJsonWithTimeout(`https://ddragon.leagueoflegends.com/cdn/${v}/data/en_US/champion.json`);
+    if(!j?.data)throw new Error('El catálogo de campeones de Data Dragon llegó incompleto.');
     Object.values(j.data).forEach(c=>{CH[c.name.toLowerCase().replace(/[^a-z]/g,'')]=c;CH[c.id.toLowerCase().replace(/[^a-z]/g,'')]=c});
-  }catch(e){console.warn('DDragon load failed',e)}
+  }catch(e){console.warn('Data Dragon no disponible; se usará el roster local y las rutas de imagen de respaldo.',e)}
+  // Draft data is local, so both modes must become usable even if Data Dragon is offline.
   READY=true;
   initData();
 }
