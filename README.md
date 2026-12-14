@@ -36,6 +36,23 @@ También puedes entrar directamente a `/tournament` o `/ranked`. El servidor loc
 
 Los dos modos guardan su estado por separado en el almacenamiento local del navegador.
 
+## Motor de recomendaciones
+
+El módulo compartido `public/js/recommendations.js` calcula sugerencias para ambos modos:
+
+- **Mejor pick:** prioriza counters directos registrados, rol natural, equilibrio de daño, frontline, iniciación, protección y flexibilidad.
+- **First Pick:** recomienda aperturas flexibles y muestra hasta tres planes de composición para no revelar la línea demasiado pronto.
+- **Last Pick:** identifica el rol pendiente con mejor ventaja directa registrada y adapta el plan de composición al último espacio. Si el catálogo no acredita un counter, la interfaz lo indica y no inventa una ventaja.
+- **Bans:** combina picks repetidos del rival en la serie, amenazas contra nuestra composición proyectada y campeones flex. Las tasas de WR/ban locales del parche 7.3f tienen peso secundario porque no son estadísticas en vivo.
+
+Las puntuaciones son índices de prioridad/ajuste, no probabilidades de victoria. Las etiquetas **COUNTER DIRECTO** y **RESPUESTA DE COMP** se mantienen separadas: una relación explícita del catálogo no es lo mismo que una respuesta inferida por arquetipo. El catálogo de relaciones directas incluido en `public/js/data.js` es parcial; cuando no exista una relación registrada, el sitio debe mostrarlo como tal.
+
+Para ejecutar las pruebas del motor:
+
+```bash
+npm test
+```
+
 ## Builds y runas
 
 La consulta de builds utiliza el endpoint `/api/build` y una copia local de `data/wildriftmeta-builds.json`. Para actualizar el catálogo desde un entorno local ejecuta `npm run sync`. La extracción depende del HTML público de WildRiftMeta, por lo que puede requerir ajustes si el sitio cambia su estructura.

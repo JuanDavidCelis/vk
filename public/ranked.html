@@ -101,7 +101,8 @@
 <div id="toast" class="toast" role="status" aria-live="polite" aria-hidden="true"></div>
 
 <script type="module">
-import {$,esc,slugify,A,cvf,wr,splash,pic,loadData,toast,renderBuildImages,D,M,VER,sel,filt,selectedPickRole,ROLES,RN,ROLEAB,STEPS,setSelection,setFilter,setSelectedPickRole} from './js/core.js';
+import {$,esc,slugify,A,cvf,wr,splash,pic,loadData,toast,renderBuildImages,D,M,VER,sel,filt,selectedPickRole,ROLES,RN,ROLEAB,STEPS,COMPS,setSelection,setFilter,setSelectedPickRole} from './js/core.js';
+import {detectPickMode,rankPickCandidates,rankBanCandidates,scoreComposition,chooseLastPickRole} from './js/recommendations.js';
 
 // Ranked state is independent from the tournament series state.
 const RKEY='wr-ranked-v1';
@@ -204,14 +205,14 @@ function renderSpotRanked(){
   const st=getRankedStep(),el=$('#spotRanked');if(!st){el.className='champion-spotlight empty';el.innerHTML='<div class="champion-spotlight-content"><h2>Draft completado</h2><p class="hint">Los 20 picks/bans han finalizado</p></div>';return}
   if(!sel){el.className='champion-spotlight empty';el.style.backgroundImage='';el.innerHTML='<div class="champion-spotlight-content"><h2>Selecciona un campeón</h2><p class="hint">Verás counters, sinergias y podrás confirmar.</p></div>';return}
   const d=D[sel];if(!d){el.className='champion-spotlight empty';el.innerHTML='<div class="champion-spotlight-content"><h2>Campeón no disponible</h2></div>';return}
-  const beats=Object.keys(D).filter(x=>x!==sel&&cvf(x,sel)>=2).sort((a,b)=>cvf(b,sel)-cvf(a,sel));
+  const beats=Object.keys(D).filter(x=>x!==sel&&(D[x]?.c||[]).includes(sel)).sort((a,b)=>a.localeCompare(b));
   const validRoles=st.t==='pick'?rankedRoleOptions(sel,st.s):[];
   const chosenRole=st.t==='pick'?rankedPickRole(sel,st.s):null;
   const roleUi=st.t==='pick'&&validRoles.length>1?`<div class="rolepick">Posición: ${validRoles.map(r=>`<button class="tab-btn ${r===chosenRole?'active':''}" data-role="${r}">${RN[r]}${d.r.includes(r)?'':' · flex'}</button>`).join('')}</div>`:'';
   const roleBlocked=st.t==='pick'&&!validRoles.length;
   el.className='champion-spotlight reveal';el.style.backgroundImage=`url(${splash(sel)})`;
   const canAct=isAvailableRanked(sel)&&!roleBlocked;
-  el.innerHTML=`<div class="champion-spotlight-content"><h2>${esc(sel)}</h2><div class="hint">${d.r.map(r=>RN[r]).join(' / ')} · ${d.t.join(', ')||'Arquetipo no clasificado'}${M[sel]?` · WR ${M[sel].w}% · ban ${M[sel].b}%`:''}</div><div class="cols"><div><b>Le ganan (counters)</b><br>${chips(beats)}</div><div><b>Gana a (ventaja)</b><br>${chips(d.c.filter(x=>D[x]))}</div></div>
+  el.innerHTML=`<div class="champion-spotlight-content"><h2>${esc(sel)}</h2><div class="hint">${d.r.map(r=>RN[r]).join(' / ')} · ${d.t.join(', ')||'Arquetipo no clasificado'}${M[sel]?` · WR ${M[sel].w}% · ban ${M[sel].b}%`:''}</div><div class="vk-matchup-grid"><section class="vk-matchup threat"><b>LE GANAN · COUNTERS REGISTRADOS</b><span>${chips(beats)}</span></section><section class="vk-matchup advantage"><b>ES FUERTE CONTRA · COUNTERS REGISTRADOS</b><span>${chips(d.c.filter(x=>D[x]))}</span></section></div>
   ${roleUi}${roleBlocked?'<div class="hint">No hay posición libre para este campeón.</div>':''}
   ${canAct?`<button class="btn btn-primary" data-a="ok" style="margin-top:var(--space-md);width:100%">${st.s===myTeam()?'Confirmar tu ':'Registrar del rival '}${st.t==='ban'?'BAN':'PICK'}</button>`:'<div class="hint" style="margin-top:var(--space-md)">Selecciona un campeón disponible para registrar esta acción.</div>'}</div>`;
 }
@@ -220,45 +221,87 @@ function renderSpotRanked(){
 const chips=l=>l.map(x=>pchip(x)).join('')||'<span class="hint">Sin datos</span>';
 const pchip=(n,g,keep)=>`<span class="chip ${g?'ghost':''} ${!g&&!keep&&!isAvailableRanked(n)?'unavailable':''}" data-ch="${esc(n)}" title="${esc(n)}">${pic(n)}<em>${esc(n)}</em></span>`;
 
-// Smart suggestions for ranked
-function renderSuggestions(){
-  const st=getRankedStep();if(!st){$('#suggestionsList').innerHTML='<p class="hint">Draft completado. Revisa la composición final.</p>';return}
-  const mySide=myTeam(),enSide=enemyTeam();
-  const isMyTurn=st.s===mySide;
-  if(!isMyTurn&&st.t!=='ban'){$('#suggestionsList').innerHTML='<p class="hint">Turno del rival. Registra aquí su selección cuando la anuncie.</p>';return}
-  
-  if(st.t==='ban'){
-    if(st.s!==mySide){$('#suggestionsList').innerHTML='<p class="hint">Estás registrando bans para el rival. Puedes elegir sus campeones directamente en el catálogo.</p>';return}
-    const recs=sugBanRanked();
-    $('#suggestionsList').innerHTML=recs.map(x=>`<div class="suggestion-card"><div class="suggestion-header"><span class="suggestion-name">${esc(x.n)}</span><span class="suggestion-role">${RN[x.r]}</span></div><div class="suggestion-reason">${x.w.join(' · ')}</div></div>`).join('')||'<p class="hint">Sin bans sugeridos.</p>';
-  }else{
-    const recs=sugPickRanked().slice(0,6);
-    $('#suggestionsList').innerHTML=recs.map(x=>`<div class="suggestion-card"><div class="suggestion-header"><span class="suggestion-name">${esc(x.n)}</span><span class="suggestion-role">${RN[x.r]}</span></div><div class="suggestion-reason">${x.w.join(' · ')}</div></div>`).join('')||'<p class="hint">Sin picks sugeridos.</p>';
-  }
+// Smart draft recommendations shared with tournament mode.
+function availableRankedNames(){return Object.values(D).filter(ch=>isAvailableRanked(ch.n)).map(ch=>ch.n)}
+function rankedCompositions(mode='balanced'){
+  const availableNames=availableRankedNames(),mine=A(R,'pick',myTeam()),enemy=A(R,'pick',enemyTeam());
+  return COMPS.map(comp=>scoreComposition(comp,{champions:D,myPicks:mine,enemyPicks:enemy,availableNames,stats:M,mode})).sort((a,b)=>b.score-a.score);
 }
-
+function rankedPickMode(st=getRankedStep()){
+  const pickIndex=R.acts.filter(a=>a.t==='pick').length;
+  return st?.t==='pick'?detectPickMode({teamSide:myTeam(),turnSide:st.s,pickIndex}):'balanced';
+}
+function rankedRecCard(item,kind='pick'){
+  const reasons=(item.reasons||[]).slice(0,3).join(' · ');
+  const labels=[...(item.best?['MEJOR PICK']:[]),...(item.labels||[]),...(kind==='ban'?[item.priority||'BAN PRIORITARIO']:[])];
+  return `<article class="vk-rec-card ${item.best?'is-best':''} ${(item.labels||[]).some(label=>/COUNTER/.test(label))?'has-counter':''} ${kind==='ban'?'is-ban':''}" data-ch="${esc(item.n)}" tabindex="0" role="button" aria-label="Ver ${esc(item.n)}">
+    <div class="vk-rec-card-main"><span class="vk-rec-portrait">${pic(item.n)}</span><span class="vk-rec-copy"><b>${esc(item.n)}</b><small>${esc(RN[item.r]||'Flex')}</small></span><span class="vk-rec-score"><b>${item.s}</b><small>PRIORIDAD</small></span></div><div class="vk-rec-meter ${kind==='ban'?'ban':(item.labels||[]).some(label=>/COUNTER/.test(label))?'counter':''}" aria-hidden="true"><i style="width:${Math.max(0,Math.min(100,item.s))}%"></i></div>
+    <div class="vk-rec-labels">${labels.slice(0,3).map(label=>`<span class="vk-rec-label ${/COUNTER/.test(label)?'counter':/MEJOR/.test(label)?'best':/RIESGO/.test(label)?'risk':/WR LOCAL/.test(label)?'local':/RESPUESTA/.test(label)?'response':kind==='ban'?'ban':''}">${esc(label)}</span>`).join('')}</div>
+    <p class="vk-rec-reason">${esc(reasons||'Opción disponible para completar el draft.')}</p><span class="vk-rec-action">Ver en selección ↗</span>
+  </article>`;
+}
+function rankedCompositionCard(comp,index){
+  return `<article class="vk-comp-card ${index===0?'recommended':''}"><header><div><small>PLAN ${index+1}</small><h4>${esc(comp.name)}</h4></div><strong>${comp.score}<small> / 100</small></strong></header><p>${esc(comp.reasons.join(' · ')||'Plan de composición por roles y arquetipos.')}</p><div class="vk-comp-lineup">${ROLES.map(role=>{const current=A(R,'pick',myTeam()).find(p=>p.role===role);const isLastPick=comp.lastPickRole===role&&!current;const name=current?.ch||(isLastPick&&comp.lastPickChampion)||(comp.roles[role]||[]).find(ch=>isAvailableRanked(ch)&&D[ch]?.r.includes(role));return `<span class="vk-comp-role ${isLastPick?'last-pick-role':''}"><b>${isLastPick?(comp.lastPickIsCounter?'LAST PICK · COUNTER':'LAST PICK'):esc(PICK_ROLE_LABELS[role])}</b>${name?`<span data-ch="${esc(name)}">${pic(name)}<em>${esc(name)}</em></span>`:'<em class="hint">Pendiente</em>'}</span>`}).join('')}</div></article>`;
+}
+function rankedDraftPlan(mode){
+  if(mode==='first'){
+    const comps=rankedCompositions('first').slice(0,3),preferred=comps[0];
+    const openers=sugPickRanked('first',preferred).slice(0,4);
+    return `<div class="vk-strategy-box vk-first-pick"><div class="vk-strategy-head"><span class="vk-kicker">BLUE SIDE · FIRST PICK</span><h3>Abre con flexibilidad</h3><p>Prioriza una apertura sólida a ciegas, capaz de ocupar más de una posición y mantener opciones para el resto del draft.</p></div><div class="vk-rec-grid">${openers.map(x=>rankedRecCard(x)).join('')||'<p class="hint">No hay aperturas disponibles.</p>'}</div><div class="vk-comp-grid">${comps.map(rankedCompositionCard).join('')}</div></div>`;
+  }
+  if(mode==='last'){
+    const mine=A(R,'pick',myTeam()),enemy=A(R,'pick',enemyTeam()),openRoles=ROLES.filter(role=>!mine.some(p=>p.role===role));
+    const lane=chooseLastPickRole({champions:D,availableNames:availableRankedNames(),openRoles,enemyPicks:enemy,stats:M});
+    const preferred=rankedCompositions('last')[0];
+    const picks=sugPickRanked('last',preferred).filter(x=>!lane||x.r===lane.role).slice(0,6);
+    return `<div class="vk-strategy-box vk-last-pick"><div class="vk-strategy-head"><span class="vk-kicker">RED SIDE · LAST PICK</span><h3>Reserva el último espacio para el counter</h3><p>${lane?`El rol pendiente con mejor matchup registrado es <b>${esc(RN[lane.role])}</b>.`:'No hay un counter directo registrado suficiente para priorizar una línea; se muestran alternativas por rol y encaje de composición.'} La clasificación separa counters registrados en el catálogo local de señales de composición.</p></div><div class="vk-rec-grid">${picks.map(x=>rankedRecCard(x)).join('')||'<p class="hint">No hay matchup directo registrado para el rol pendiente. Considera el mejor ajuste de composición.</p>'}</div><div class="vk-comp-grid">${preferred?rankedCompositionCard(preferred,0):''}</div></div>`;
+  }
+  return '';
+}
+function renderSuggestions(){
+  const st=getRankedStep();
+  if(!st){$('#suggestionsList').innerHTML='<p class="hint">Draft completado. Revisa la composición final.</p>';return}
+  const mySide=myTeam(),isMyTurn=st.s===mySide;
+  if(st.t==='ban'){
+    if(!isMyTurn){$('#suggestionsList').innerHTML='<p class="hint">Estás registrando bans para el rival. Selecciona sus campeones en el catálogo.</p>';return}
+    const preferred=rankedCompositions('balanced')[0]||COMPS[0];
+    const recs=sugBanRanked(preferred);
+    $('#suggestionsList').innerHTML=`<div class="vk-strategy-head"><span class="vk-kicker">BAN PHASE</span><h3>Elimina amenazas reales al plan</h3><p>Se ponderan amenazas contra nuestro plan y picks habituales del rival. WR/ban locales del parche 7.3f son una referencia histórica secundaria, no estadísticas en vivo.</p></div><div class="vk-rec-grid">${recs.map(x=>rankedRecCard(x,'ban')).join('')||'<p class="hint">Sin bans sugeridos.</p>'}</div>`;
+    return;
+  }
+  if(!isMyTurn){$('#suggestionsList').innerHTML='<p class="hint">Turno del rival. Registra aquí su selección cuando la anuncie.</p>';return}
+  const mode=rankedPickMode(st),preferred=rankedCompositions(mode)[0]||COMPS[0],plan=rankedDraftPlan(mode),recs=sugPickRanked(mode,preferred).slice(0,6);
+  if(mode==='first'||mode==='last'){ $('#suggestionsList').innerHTML=plan; return; }
+  $('#suggestionsList').innerHTML=`<div class="vk-rec-section"><div class="vk-strategy-head"><span class="vk-kicker">RECOMENDACIÓN DE PICK</span><h3>Mejor pick para el siguiente turno</h3><p>El índice ordena prioridad por matchup registrado, rol natural, flexibilidad y necesidades de equipo. Solo marca counters directos si están en el catálogo local; no es una probabilidad de victoria.</p></div><div class="vk-rec-grid">${recs.map(x=>rankedRecCard(x)).join('')||'<p class="hint">Sin picks sugeridos.</p>'}</div></div>`;
+}
+function sugPickRanked(mode='balanced',preferredComp=null){
+  const mine=A(R,'pick',myTeam()),enemies=A(R,'pick',enemyTeam());
+  return rankPickCandidates({champions:D,availableNames:availableRankedNames(),myPicks:mine,enemyPicks:enemies,stats:M,
+    getRoles:name=>rankedRoleOptions(name,myTeam()),preferredComp:preferredComp||rankedCompositions(mode)[0],mode,limit:12});
+}
+function sugBanRanked(preferredComp=null){
+  return rankBanCandidates({champions:D,availableNames:availableRankedNames(),ownPicks:A(R,'pick',myTeam()),
+    enemyHistoryPicks:[],stats:M,preferredComp:preferredComp||rankedCompositions('balanced')[0],comps:(preferredComp||rankedCompositions('balanced')[0])?[preferredComp||rankedCompositions('balanced')[0]]:[],limit:6});
+}
 function renderCounters(){
-  const enPicks=A(R,'pick',enemyTeam());
-  if(!enPicks.length){$('#countersList').innerHTML='<p class="hint">El rival aún no tiene picks.</p>';return}
-  let html='';enPicks.forEach(e=>{const counters=Object.values(D).filter(x=>isAvailableRanked(x.n)&&cvf(x.n,e.ch)>=2).slice(0,4);
-    html+=`<div style="margin-bottom:var(--space-sm)"><b>${esc(e.ch)} (${RN[e.role]})</b><div class="counter-chips" style="margin-top:var(--space-xs)">${counters.map(c=>`<span class="chip tag-red">${esc(c.n)}</span>`).join('')||'<span class="hint">Sin counters directos</span>'}</div></div>`});
+  const enemyPicks=A(R,'pick',enemyTeam());
+  if(!enemyPicks.length){$('#countersList').innerHTML='<p class="hint">El rival aún no tiene picks.</p>';return}
+  const html=enemyPicks.map(enemy=>{
+    const direct=Object.values(D).filter(ch=>isAvailableRanked(ch.n)&&ch.c?.includes(enemy.ch)&&rankedRoleOptions(ch.n,myTeam()).includes(enemy.role))
+      .sort((a,b)=>(M[b.n]?.w||50)-(M[a.n]?.w||50)).slice(0,4);
+    const soft=Object.values(D).filter(ch=>isAvailableRanked(ch.n)&&!direct.some(d=>d.n===ch.n)&&((ch.t.includes('antiaa')&&D[enemy.ch]?.t.includes('aa'))||(ch.t.includes('antitank')&&D[enemy.ch]?.t.includes('tank')))).slice(0,3);
+    return `<div class="vk-counter-target"><header><span class="vk-counter-enemy">${pic(enemy.ch)}<b>${esc(enemy.ch)}</b></span><small>${esc(RN[enemy.role])}</small></header><div class="vk-counter-group"><b>COUNTER REGISTRADO</b><div class="vk-mini-picks">${direct.map(ch=>`<span data-ch="${esc(ch.n)}">${pic(ch.n)}<em>${esc(ch.n)}</em></span>`).join('')||'<span class="hint">Sin counter directo en catálogo</span>'}</div></div>${soft.length?`<div class="vk-counter-group soft"><b>RESPUESTA DE COMPOSICIÓN</b><div class="vk-mini-picks">${soft.map(ch=>`<span data-ch="${esc(ch.n)}">${pic(ch.n)}<em>${esc(ch.n)}</em></span>`).join('')}</div></div>`:''}</div>`;
+  }).join('');
   $('#countersList').innerHTML=html;
 }
-
 function renderSynergies(){
   const myPicks=A(R,'pick',myTeam());
   if(myPicks.length<2){$('#synergyList').innerHTML='<p class="hint">Necesitas 2+ picks para ver sinergias.</p>';return}
   const tags={};myPicks.forEach(p=>(D[p.ch]?.t||[]).forEach(t=>tags[t]=(tags[t]||0)+1));
-  const needs={engage:tags.engage||0,poke:tags.poke||0,peel:tags.peel||0,scale:tags.scale||0,tank:tags.tank||0};
-  let html='';Object.entries(needs).forEach(([tag,count])=>{if(count>=2)return;const synergists=Object.values(D).filter(x=>isAvailableRanked(x.n)&&x.t?.includes(tag)).slice(0,3);
-    if(synergists.length)html+=`<div style="margin-bottom:var(--space-sm)"><b>Falta ${tag} (${count}/2)</b><div class="counter-chips">${synergists.map(s=>`<span class="chip tag-green">${esc(s.n)}</span>`).join('')}</div></div>`});
-  $('#synergyList').innerHTML=html||'<p class="hint">Buena cobertura de arquetipos.</p>';
+  const needs=[['tank','Frontline',!tags.tank],['engage','Iniciación',!tags.engage],['peel','Protección',!(tags.peel||tags.disengage)],['ap','Daño mágico',!tags.ap],['ad','Daño físico',!tags.ad]];
+  let html='';for(const [tag,label,missing] of needs){if(!missing)continue;const options=Object.values(D).filter(ch=>isAvailableRanked(ch.n)&&ch.t?.includes(tag)&&rankedRoleOptions(ch.n,myTeam()).some(role=>ch.r.includes(role))).slice(0,4);if(options.length)html+=`<div class="vk-synergy-line"><b>Falta ${label}</b><div class="vk-mini-picks">${options.map(ch=>`<span data-ch="${esc(ch.n)}">${pic(ch.n)}<em>${esc(ch.n)}</em></span>`).join('')}</div></div>`}
+  $('#synergyList').innerHTML=html||'<p class="hint">La composición ya cubre sus necesidades principales.</p>';
 }
-
-// Ranked ban suggestions (simplified)
-function sugBanRanked(){const out=[],habit=new Set();Object.values(D).forEach(x=>{if(!isAvailableRanked(x.n))return;let s=0;const w=[];
-  if(wr(x.n)>53){s+=2;w.push('WR alto '+M[x.n]?.w+'%')}if(wr(x.n)>55){s+=1;w.push('Meta pick')}
-  if(s>0){s+=Math.max(0,wr(x.n)-50)*.3;out.push({n:x.n,s,w:[...w],r:x.r[0]})}});return out.sort((a,b)=>b.s-a.s).slice(0,6)}
 
 // Turn timer: it persists while a champion is being inspected and restarts only on the next draft step.
 let tLeft=30,tId=null,timerStep=-1;
@@ -269,23 +312,6 @@ function syncTimerRanked(){
   if(timerStep===index)return;
   clearInterval(tId);tId=null;timerStep=index;tLeft=30;draw();
   tId=setInterval(()=>{tLeft=Math.max(0,tLeft-1);draw();if(!tLeft){clearInterval(tId);tId=null;toast('Tiempo agotado. El draft no avanzará sin registrar una selección.')}},1000);
-}
-
-function sugPickRanked(){
-  const mine=A(R,'pick',myTeam()),enemies=A(R,'pick',enemyTeam());
-  const tags=new Set(mine.flatMap(p=>D[p.ch]?.t||[]));
-  return Object.values(D).filter(ch=>isAvailableRanked(ch.n)).map(ch=>{
-    const role=rankedRoleOptions(ch.n,myTeam())[0];if(!role)return null;
-    let score=(wr(ch.n)-50)*0.55;const reasons=[];
-    const counterCount=enemies.filter(enemy=>cvf(ch.n,enemy.ch)>=2).length;
-    if(counterCount){score+=counterCount*3;reasons.push(`Counter directo a ${counterCount} pick(s) rival(es)`)}
-    if(ch.t.includes('tank')&&!tags.has('tank')){score+=2;reasons.push('Aporta frontline')}
-    if(ch.t.includes('engage')&&!tags.has('engage')){score+=1.5;reasons.push('Añade iniciación')}
-    if(ch.t.includes('antitank')&&enemies.some(enemy=>D[enemy.ch]?.t.includes('tank'))){score+=2.5;reasons.push('Herramienta contra tanques')}
-    if(wr(ch.n)>53)reasons.push(`WR ${M[ch.n]?.w||wr(ch.n)}%`);
-    if(!reasons.length)reasons.push('Opción de flex para completar la composición');
-    return {n:ch.n,r:role,s:score,w:reasons};
-  }).filter(Boolean).sort((a,b)=>b.s-a.s).slice(0,6);
 }
 
 function cleanRankedActs(acts){
