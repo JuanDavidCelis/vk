@@ -9,6 +9,8 @@ const slugify=name=>({"kai'sa":"kai-sa","k'sante":"k-sante","nunu & willump":"nu
 
 // Champion data structures (populated from data.js)
 let D={}, M={}, CH={}, VER='16.23.1', READY=false;
+let COUNTER_STORE=null;
+let COUNTER_META={source:'https://www.wildriftmeta.com/es-419/counters/',websitePatch:'7.3g',websiteUpdated:'2026-12-02',indexCount:137,websiteCatalogCount:143,localRosterCount:143,complete:false,catalogCoverageComplete:false,coverage:{profilesComplete:2,profilesTarget:137,mappedToLocalRoster:2,localChampionsNotInCounterIndex:null}};
 window.VER=VER;
 
 // Utility functions
@@ -24,7 +26,7 @@ let selectedPickRole=null;
 const pickRole=(ch,side)=>{const v=roleOptions(ch,side);return v.includes(selectedPickRole)?selectedPickRole:(filt!=='ALL'&&v.includes(filt)?filt:v[0])};
 
 // Counter heuristic
-const cvf=(x,e)=>{const a=D[x],b=D[e];return Math.min(3,(a.c.includes(e)?2:0)+(a.t.includes('antiaa')&&b.t.includes('aa')?1:0)+(a.t.includes('antitank')&&b.t.includes('tank')?1:0))};
+const cvf=(x,e)=>{const a=D[x],b=D[e];if(!a||!b)return 0;const direct=(a.officialCounters||[]).includes(e);return Math.min(3,(direct?2:0)+(a.t.includes('antiaa')&&b.t.includes('aa')?1:0)+(a.t.includes('antitank')&&b.t.includes('tank')?1:0))};
 
 // Win rate lookup
 const wr=ch=>M[ch]?M[ch].w:50;
@@ -65,19 +67,78 @@ async function loadData(){
   // Draft data is local, so both modes must become usable even if Data Dragon is offline.
   READY=true;
   initData();
+  await loadCounterData();
 }
 
 // Initialize D from ROSTER/DATA/PROFILE
 function initData(){
   D={};
-  ROSTER.split('\n').forEach(l=>{const[n,r]=l.split('|');if(!n)return;D[n]={n,r:r.split(''),t:[],c:[]}});
-  DATA.split('\n').forEach(l=>{const[n,r,t,c]=l.split('|');if(!D[n])return;D[n].t=t?t.split(','):[];D[n].c=c?c.split(','):[]});
+  ROSTER.split('\n').forEach(l=>{const[n,r]=l.split('|');if(!n)return;D[n]={n,r:r.split(''),t:[],c:[],legacyCounters:[],officialCounters:[],officialCounteredBy:[],counterProfile:null}});
+  DATA.split('\n').forEach(l=>{const[n,r,t,c]=l.split('|');if(!D[n])return;D[n].t=t?t.split(','):[];D[n].legacyCounters=c?c.split(','):[]});
   Object.entries(PROFILE).forEach(([n,t])=>{if(D[n])D[n].t=[...new Set([...D[n].t,...t])]});
-  Object.defineProperty(D,"Rek'Sai",{value:{n:"Rek'Sai",r:['J'],t:['ad','engage','pick'],c:[]},enumerable:false});
-  // Parse win rates
+  Object.defineProperty(D,"Rek'Sai",{value:{n:"Rek'Sai",r:['J'],t:['ad','engage','pick'],c:[],legacyCounters:[],officialCounters:[],officialCounteredBy:[],counterProfile:null},enumerable:false,configurable:true});
+  // Parse historical local win rates. These are not treated as live Wild Rift Meta statistics.
   M={};METAT.split('\n').forEach(l=>{const[n,w,b]=l.split('|');M[n]={w:+w,b:+b}});
-  
+  if(COUNTER_STORE)applyCounterStore(COUNTER_STORE);
   if(typeof onDataReady==='function')onDataReady();
+}
+
+function localChampionName(entry){
+  const direct=entry?.name&&D[entry.name]?entry.name:null;
+  if(direct)return direct;
+  const slug=String(entry?.slug||'').toLowerCase();
+  if(!slug)return null;
+  const names=Object.getOwnPropertyNames(D);
+  return names.find(name=>slugify(name)===slug) || names.find(name=>slugify(name).replace(/-/g,'')===slug.replace(/-/g,'')) || null;
+}
+function applyCounterStore(store){
+  if(!store||typeof store!=='object')return;
+  COUNTER_STORE=store;
+  COUNTER_META={
+    source:store.indexUrl||'https://www.wildriftmeta.com/es-419/counters/',
+    websitePatch:store.websitePatch||store.patch||null,
+    websiteUpdated:store.websiteUpdated||null,
+    indexCount:store.indexCount||store.directoryCount||0,
+    websiteCatalogCount:store.websiteCatalogCount||store.siteRosterCount||store.localRosterCount||0,
+    localRosterCount:store.localRosterCount||Object.keys(D).length,
+    complete:!!store.complete,
+    catalogCoverageComplete:!!store.catalogCoverageComplete,
+    syncedAt:store.syncedAt||null,
+    coverage:store.coverage||{profilesComplete:0,profilesTarget:store.directoryCount||0,mappedToLocalRoster:0}
+  };
+  Object.getOwnPropertyNames(D).forEach(name=>{const ch=D[name];if(ch){ch.officialCounters=[];ch.officialCounteredBy=[];ch.counterProfile=null}});
+  const pending=[];
+  Object.entries(store.champions||{}).forEach(([slug,record])=>{
+    const name=localChampionName({name:record?.name,slug:record?.slug||slug});
+    if(!name||!record)return;
+    const source=D[name];
+    source.counterProfile={
+      patch:record.counteredByMeta?.patch||record.countersMeta?.patch||null,
+      counteredByMeta:record.counteredByMeta||null,
+      countersMeta:record.countersMeta||null,
+      status:record.status||'cached',
+      urls:record.urls||{}
+    };
+    for(const item of record.counters||[]){const target=localChampionName(item);if(target&&target!==name)pending.push({from:name,to:target,kind:'counter'})}
+    for(const item of record.counteredBy||[]){const sourceName=localChampionName(item);if(sourceName&&sourceName!==name)pending.push({from:sourceName,to:name,kind:'counter'})}
+  });
+  pending.forEach(edge=>{
+    if(edge.kind==='counter'){
+      const from=D[edge.from],to=D[edge.to];
+      if(from&&!from.officialCounters.includes(edge.to))from.officialCounters.push(edge.to);
+      if(to&&!to.officialCounteredBy.includes(edge.from))to.officialCounteredBy.push(edge.from);
+    }
+  });
+}
+async function loadCounterData(){
+  try{
+    const response=await fetch('/api/counters',{signal:AbortSignal.timeout(6500),cache:'no-store'});
+    if(!response.ok)throw new Error(`API counters HTTP ${response.status}`);
+    const store=await response.json();
+    applyCounterStore(store);
+  }catch(error){
+    console.warn('No se pudo cargar la caché de counters de Wild Rift Meta; se conservan respuestas de composición.',error);
+  }
 }
 
 // State management
@@ -155,7 +216,7 @@ function renderBuildImages(build){if(!build)return '';
   return sections.map(s=>s.items?.length?`<article class="meta-section"><h3>${s.title}</h3><div class="meta-images">${s.items.map(item=>`<div class="meta-image-item" title="${esc(item)}"><img src="${itemImg(item)}" alt="${esc(item)}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><span class="label">${esc(item)}</span></div>`).join('')}</div></article>`:'').join('')}
 
 // Browser ES-module API. State values remain live bindings; mutations use the setters above.
-export {$,$$,esc,slugify,A,us,opp,teamOf,nm,locked,avail,roleOptions,pickRole,cvf,wr,phaseOf,EARLYS,LATES,itemImg,runeImg,art,splash,pic,loadData,initData,KEY,freshState,readState,save,G,step,need,winsOf,toast,announce,hideAn,syncTimer,resultOverlay,setResult,CUSTOM_COMPS_KEY,loadCustomComps,saveCustomComps,analyzeCustomComp,renderBuildImages,D,M,CH,VER,READY,S,sel,filt,selectedPickRole,actionFlash,advancing,toastT,anTimer,tLeft,tId,tStep,ROLES,RN,ROLEAB,STEPS,COMPS,TIERLIST,ITEM_MAP,SPELL_MAP,setSelection,setFilter,setSelectedPickRole,setActionFlash,replaceState};
+export {$,$$,esc,slugify,A,us,opp,teamOf,nm,locked,avail,roleOptions,pickRole,cvf,wr,phaseOf,EARLYS,LATES,itemImg,runeImg,art,splash,pic,loadData,initData,KEY,freshState,readState,save,G,step,need,winsOf,toast,announce,hideAn,syncTimer,resultOverlay,setResult,CUSTOM_COMPS_KEY,loadCustomComps,saveCustomComps,analyzeCustomComp,renderBuildImages,D,M,CH,VER,READY,COUNTER_META,COUNTER_STORE,loadCounterData,applyCounterStore,S,sel,filt,selectedPickRole,actionFlash,advancing,toastT,anTimer,tLeft,tId,tStep,ROLES,RN,ROLEAB,STEPS,COMPS,TIERLIST,ITEM_MAP,SPELL_MAP,setSelection,setFilter,setSelectedPickRole,setActionFlash,replaceState};
 if(typeof module!=='undefined'){
-  module.exports={$,$$,esc,slugify,A,us,opp,teamOf,nm,locked,avail,roleOptions,pickRole,cvf,wr,phaseOf,EARLYS,LATES,itemImg,runeImg,art,splash,pic,loadData,initData,KEY,freshState,readState,save,G,step,need,winsOf,toast,announce,hideAn,syncTimer,resultOverlay,setResult,CUSTOM_COMPS_KEY,loadCustomComps,saveCustomComps,analyzeCustomComp,renderBuildImages,D,M,CH,VER,READY,S,sel,filt,selectedPickRole,actionFlash,advancing,toastT,anTimer,tLeft,tId,tStep,ROLES,RN,ROLEAB,STEPS,COMPS,TIERLIST,ITEM_MAP,SPELL_MAP,setSelection,setFilter,setSelectedPickRole,setActionFlash,replaceState};
+  module.exports={$,$$,esc,slugify,A,us,opp,teamOf,nm,locked,avail,roleOptions,pickRole,cvf,wr,phaseOf,EARLYS,LATES,itemImg,runeImg,art,splash,pic,loadData,initData,KEY,freshState,readState,save,G,step,need,winsOf,toast,announce,hideAn,syncTimer,resultOverlay,setResult,CUSTOM_COMPS_KEY,loadCustomComps,saveCustomComps,analyzeCustomComp,renderBuildImages,D,M,CH,VER,READY,COUNTER_META,COUNTER_STORE,loadCounterData,applyCounterStore,S,sel,filt,selectedPickRole,actionFlash,advancing,toastT,anTimer,tLeft,tId,tStep,ROLES,RN,ROLEAB,STEPS,COMPS,TIERLIST,ITEM_MAP,SPELL_MAP,setSelection,setFilter,setSelectedPickRole,setActionFlash,replaceState};
 }

@@ -4,6 +4,7 @@ import fs from 'node:fs/promises';
 const VERCEL_ROOT = process.cwd();
 const PUBLIC_DIR = path.join(VERCEL_ROOT, 'public');
 const DATA_FILE = path.join(VERCEL_ROOT, 'data', 'wildriftmeta-builds.json');
+const COUNTERS_FILE = path.join(VERCEL_ROOT, 'data', 'wildriftmeta-counters.json');
 const IS_VERCEL = process.env.VERCEL === '1' || Boolean(process.env.VERCEL_ENV);
 const BASE = 'https://www.wildriftmeta.com/es-419';
 const ROLE_LABELS = { baron: 'Baron', jungle: 'Jungle', mid: 'Mid', dragon: 'Dragon', support: 'Support' };
@@ -13,6 +14,11 @@ const mime = { '.html': 'text/html; charset=utf-8', '.json': 'application/json; 
 async function readStore() {
   try { return JSON.parse(await fs.readFile(DATA_FILE, 'utf8')); }
   catch { return { source: BASE, patch: null, syncedAt: null, champions: {} }; }
+}
+
+async function readCounterStore() {
+  try { return JSON.parse(await fs.readFile(COUNTERS_FILE, 'utf8')); }
+  catch { return { source: `${BASE}/counters/`, indexUrl: `${BASE}/counters/`, websitePatch: null, websiteUpdated: null, indexCount: 0, directoryCount: 0, localRosterCount: 0, complete: false, coverage: { profilesComplete: 0, profilesTarget: 0, mappedToLocalRoster: 0 }, champions: {}, errors: [] }; }
 }
 
 async function writeStore(store) {
@@ -181,8 +187,13 @@ export async function GET(req) {
   const pathname = url.pathname;
   try {
     if (pathname === '/api/status') {
-      const db = await readStore();
-      return Response.json({ syncedAt: db.syncedAt, patch: db.patch, champions: Object.keys(db.champions || {}).length, directoryCount: db.directoryCount || null, errors: db.errors?.length || 0 });
+      const [db, counters] = await Promise.all([readStore(), readCounterStore()]);
+      return Response.json({ syncedAt: db.syncedAt, patch: db.patch, champions: Object.keys(db.champions || {}).length, directoryCount: db.directoryCount || null, errors: db.errors?.length || 0, counters: { syncedAt: counters.syncedAt || null, patch: counters.websitePatch || null, updated: counters.websiteUpdated || null, profiles: counters.coverage?.profilesComplete || 0, target: counters.coverage?.profilesTarget || counters.directoryCount || 0, complete: !!counters.complete, errors: counters.errors?.length || 0 } });
+    }
+    if (pathname === '/api/counters') return Response.json(await readCounterStore());
+    if (pathname === '/api/counters/status') {
+      const counters = await readCounterStore();
+      return Response.json({ source: counters.indexUrl || counters.source, websitePatch: counters.websitePatch || null, websiteUpdated: counters.websiteUpdated || null, indexCount: counters.indexCount || 0, directoryCount: counters.directoryCount || 0, localRosterCount: counters.localRosterCount || 0, complete: !!counters.complete, syncedAt: counters.syncedAt || null, coverage: counters.coverage || null, errors: counters.errors?.length || 0 });
     }
     if (pathname === '/api/build') {
       const champion = (url.searchParams.get('champion') || '').trim().toLowerCase();

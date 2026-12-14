@@ -1,0 +1,168 @@
+{
+  "schemaVersion": 2,
+  "source": "https://www.wildriftmeta.com/es-419/counters/",
+  "indexUrl": "https://www.wildriftmeta.com/es-419/counters/",
+  "websitePatch": "7.3g",
+  "websiteUpdated": "2026-12-02",
+  "indexMeta": {
+    "patch": "7.3g",
+    "snapshotDate": "2026-12-02"
+  },
+  "syncedAt": null,
+  "indexCount": 137,
+  "directoryCount": 137,
+  "localRosterCount": 143,
+  "mappedLocalCount": 2,
+  "complete": false,
+  "coverage": {
+    "profilesComplete": 2,
+    "profilesTarget": 137,
+    "mappedToLocalRoster": 2,
+    "sourceChampionsNotInLocalRoster": [],
+    "localChampionsNotInCounterIndex": null,
+    "catalogCoverageComplete": false,
+    "note": "La página /es-419/counters/ muestra 137 fichas de matchup y el footer 143 campeones globales. Ejecuta npm run sync:counters para descargar cada ficha y calcular los seis perfiles que no aparecen en este índice."
+  },
+  "champions": {
+    "ahri": {
+      "slug": "ahri",
+      "name": "Ahri",
+      "counteredBy": [
+        {
+          "slug": "fizz",
+          "name": "Fizz",
+          "order": 1
+        },
+        {
+          "slug": "zed",
+          "name": "Zed",
+          "order": 2
+        },
+        {
+          "slug": "yasuo",
+          "name": "Yasuo",
+          "order": 3
+        },
+        {
+          "slug": "galio",
+          "name": "Galio",
+          "order": 4
+        },
+        {
+          "slug": "kassadin",
+          "name": "Kassadin",
+          "order": 5
+        }
+      ],
+      "counters": [
+        {
+          "slug": "katarina",
+          "name": "Katarina",
+          "order": 1
+        },
+        {
+          "slug": "twisted-fate",
+          "name": "Twisted Fate",
+          "order": 2
+        },
+        {
+          "slug": "veigar",
+          "name": "Veigar",
+          "order": 3
+        },
+        {
+          "slug": "ziggs",
+          "name": "Ziggs",
+          "order": 4
+        },
+        {
+          "slug": "lux",
+          "name": "Lux",
+          "order": 5
+        }
+      ],
+      "counteredByExpected": 5,
+      "countersExpected": 5,
+      "counteredByMeta": {
+        "patch": "7.3g",
+        "snapshotDate": "2026-12-02"
+      },
+      "countersMeta": {
+        "patch": "7.3g",
+        "snapshotDate": "2026-12-02"
+      },
+      "urls": {
+        "counteredBy": "https://www.wildriftmeta.com/es-419/champions/ahri/countered-by/",
+        "counters": "https://www.wildriftmeta.com/es-419/champions/ahri/counters/"
+      },
+      "status": "verified-seed"
+    },
+    "bard": {
+      "slug": "bard",
+      "name": "Bard",
+      "counteredBy": [
+        {
+          "slug": "leona",
+          "name": "Leona",
+          "order": 1
+        },
+        {
+          "slug": "nautilus",
+          "name": "Nautilus",
+          "order": 2
+        },
+        {
+          "slug": "blitzcrank",
+          "name": "Blitzcrank",
+          "order": 3
+        },
+        {
+          "slug": "morgana",
+          "name": "Morgana",
+          "order": 4
+        }
+      ],
+      "counters": [
+        {
+          "slug": "leona",
+          "name": "Leona",
+          "order": 1
+        },
+        {
+          "slug": "nautilus",
+          "name": "Nautilus",
+          "order": 2
+        },
+        {
+          "slug": "miss-fortune",
+          "name": "Miss Fortune",
+          "order": 3
+        },
+        {
+          "slug": "jhin",
+          "name": "Jhin",
+          "order": 4
+        }
+      ],
+      "counteredByExpected": 4,
+      "countersExpected": 4,
+      "counteredByMeta": {
+        "patch": "7.3g",
+        "snapshotDate": "2026-12-02"
+      },
+      "countersMeta": {
+        "patch": "7.3g",
+        "snapshotDate": "2026-12-02"
+      },
+      "urls": {
+        "counteredBy": "https://www.wildriftmeta.com/es-419/champions/bard/countered-by/",
+        "counters": "https://www.wildriftmeta.com/es-419/champions/bard/counters/"
+      },
+      "status": "verified-seed"
+    }
+  },
+  "errors": [],
+  "websiteCatalogCount": 143,
+  "catalogCoverageComplete": false,
+  "siteRosterCount": 143
+}

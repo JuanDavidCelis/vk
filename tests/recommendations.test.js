@@ -75,9 +75,13 @@ test('scoreComposition recompensa una opción de Last Pick con counter registrad
   assert.ok(result.reasons.some(reason => reason.includes('Last Pick')));
 });
 
-test('chooseLastPickRole no inventa un counter si no hay matchup explícito', () => {
+test('chooseLastPickRole no inventa una respuesta si faltan datos de matchup y arquetipo', () => {
+  const noEvidence = {
+    NeutralBaron: { n: 'NeutralBaron', r: ['B'], t: [], officialCounters: [], officialCounteredBy: [], legacyCounters: [] },
+    NeutralEnemy: { n: 'NeutralEnemy', r: ['M'], t: [], officialCounters: [], officialCounteredBy: [], legacyCounters: [] }
+  };
   const result = chooseLastPickRole({
-    champions, availableNames: ['Flex', 'Enchanter'], openRoles: ['B', 'S'], enemyPicks: [{ ch: 'EnemyMage', role: 'M' }]
+    champions: noEvidence, availableNames: ['NeutralBaron'], openRoles: ['B'], enemyPicks: [{ ch: 'NeutralEnemy', role: 'M' }]
   });
   assert.equal(result, null);
 });
@@ -88,4 +92,62 @@ test('chooseLastPickRole surfaces the lane with the strongest direct counter', (
     enemyPicks: [{ ch: 'EnemyMage', role: 'M' }]
   });
   assert.equal(result.role, 'M');
+});
+
+import { ROSTER, DATA, PROFILE } from '../public/js/data.js';
+import { rankCounterResponses } from '../public/js/recommendations.js';
+
+test('los 143 campeones del roster tienen al menos una respuesta de counter directa, local o indirecta', () => {
+  const fullRoster = {};
+  for (const line of ROSTER.split('\n')) {
+    const [name, roles] = line.split('|');
+    if (!name) continue;
+    fullRoster[name] = {
+      n: name, r: roles.split(''), t: [], c: [], legacyCounters: [],
+      officialCounters: [], officialCounteredBy: [], counterProfile: null
+    };
+  }
+  for (const line of DATA.split('\n')) {
+    const [name, roles, tags, counters] = line.split('|');
+    if (!fullRoster[name]) continue;
+    fullRoster[name].t = tags ? tags.split(',') : [];
+    fullRoster[name].legacyCounters = counters ? counters.split(',') : [];
+  }
+  for (const [name, tags] of Object.entries(PROFILE)) {
+    if (fullRoster[name]) fullRoster[name].t = [...new Set([...fullRoster[name].t, ...tags])];
+  }
+
+  const names = Object.keys(fullRoster);
+  assert.equal(names.length, 143);
+  const uncovered = [];
+  for (const enemyName of names) {
+    const role = fullRoster[enemyName].r[0];
+    const response = rankCounterResponses({
+      enemyName, targetRole: role, champions: fullRoster,
+      availableNames: names.filter(name => name !== enemyName),
+      getRoles: name => fullRoster[name].r, limit: 6
+    });
+    const evidenceCount = response.direct.length + response.local.length + response.indirect.length;
+    if (!evidenceCount) uncovered.push(enemyName);
+  }
+  assert.deepEqual(uncovered, [], `Campeones sin counter directo/local/indirecto: ${uncovered.join(', ')}`);
+});
+
+test('clasifica por separado fuente oficial, referencia interna e inferencia indirecta', () => {
+  const sample = {
+    Enemy: { n: 'Enemy', r: ['M'], t: ['poke', 'scale'], officialCounters: [], officialCounteredBy: [], legacyCounters: [] },
+    Official: { n: 'Official', r: ['M'], t: [], officialCounters: ['Enemy'], officialCounteredBy: [], legacyCounters: [] },
+    Local: { n: 'Local', r: ['M'], t: [], officialCounters: [], officialCounteredBy: [], legacyCounters: ['Enemy'] },
+    Indirect: { n: 'Indirect', r: ['M'], t: ['engage', 'dive'], officialCounters: [], officialCounteredBy: [], legacyCounters: [] },
+    RoleOnly: { n: 'RoleOnly', r: ['M'], t: [], officialCounters: [], officialCounteredBy: [], legacyCounters: [] }
+  };
+  const result = rankCounterResponses({
+    enemyName: 'Enemy', targetRole: 'M', champions: sample,
+    availableNames: ['Official', 'Local', 'Indirect', 'RoleOnly'],
+    getRoles: name => sample[name].r, limit: 5
+  });
+  assert.ok(result.direct.some(item => item.n === 'Official'));
+  assert.ok(result.local.some(item => item.n === 'Local'));
+  assert.ok(result.indirect.some(item => item.n === 'Indirect'));
+  assert.ok(result.roleFallback.some(item => item.n === 'RoleOnly'));
 });
