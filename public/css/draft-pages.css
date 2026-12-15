@@ -650,3 +650,78 @@ body:has(.draft-page-intro) {
   .main-layout .champion-tile,.main-ranked .champion-tile { min-height:96px; }
   .main-layout .champion-tile > .champion-icon,.main-ranked .champion-tile > .champion-icon { width:48px !important; height:48px !important; min-width:48px; min-height:48px; max-width:48px !important; max-height:48px !important; flex-basis:48px; }
 }
+
+
+/* Draft competitivo por cuatro fases: bans 1, picks 1, bans 2 y picks finales. */
+#phase.phase-tracker {
+  align-items:stretch;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:8px;
+  padding:12px;
+}
+.draft-phase-group {
+  min-width:0;
+  display:grid;
+  align-content:center;
+  gap:7px;
+  padding:8px 10px;
+  border:1px solid rgba(150,137,178,.2);
+  border-radius:12px;
+  background:linear-gradient(155deg,rgba(23,19,38,.9),rgba(12,10,20,.88));
+  transition:border-color .18s ease,background .18s ease,box-shadow .18s ease;
+}
+.draft-phase-group.ban { border-top:2px solid rgba(236,91,112,.55); }
+.draft-phase-group.pick { border-top:2px solid rgba(214,180,105,.58); }
+.draft-phase-group.is-current {
+  border-color:rgba(221,190,119,.72);
+  background:linear-gradient(155deg,rgba(38,30,47,.96),rgba(17,13,25,.96));
+  box-shadow:0 8px 26px -22px rgba(221,190,119,.8),inset 0 1px 0 rgba(255,255,255,.04);
+}
+.draft-phase-group.is-complete { opacity:.88; }
+.draft-phase-group-head {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  color:var(--vk-ink-2);
+  font-size:9px;
+  line-height:1;
+  letter-spacing:.13em;
+  text-transform:uppercase;
+  white-space:nowrap;
+}
+.draft-phase-group-head b { color:var(--vk-ink); font-weight:800; }
+.draft-phase-group-head span { color:var(--vk-ink-3); letter-spacing:.06em; }
+.draft-phase-group-slots { display:flex; align-items:center; justify-content:center; gap:5px; min-width:0; }
+.draft-phase-group .ph {
+  flex:0 0 27px;
+  width:27px;
+  min-width:27px;
+  height:27px;
+  min-height:27px;
+  border-radius:8px;
+  font-size:11px;
+}
+.draft-phase-group .ph.pick { width:29px; flex-basis:29px; }
+.draft-phase-group .ph.cur { transform:translateY(-2px); box-shadow:0 0 0 2px rgba(221,190,119,.4),0 0 18px rgba(221,190,119,.16); }
+.draft-phase-group .ph .champion-icon { position:absolute; inset:0; }
+.draft-phase-group .ph .champion-icon img { width:100%; height:100%; object-fit:cover; }
+@media (max-width:1100px) {
+  #phase.phase-tracker { justify-content:center; }
+  .draft-phase-group { flex:0 1 auto; }
+}
+@media (max-width:700px) {
+  #phase.phase-tracker { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:stretch; gap:7px; }
+  .draft-phase-group { padding:7px 6px; gap:6px; }
+  .draft-phase-group-head { font-size:8px; letter-spacing:.08em; gap:4px; }
+  .draft-phase-group-head span { font-size:7px; }
+  .draft-phase-group-slots { gap:3px; }
+  .draft-phase-group .ph { flex-basis:24px; width:24px; min-width:24px; height:24px; min-height:24px; font-size:10px; }
+  .draft-phase-group .ph.pick { flex-basis:25px; width:25px; }
+}
+@media (max-width:390px) {
+  #phase.phase-tracker { grid-template-columns:minmax(0,1fr); }
+  .draft-phase-group-head { font-size:9px; }
+  .draft-phase-group-head span { font-size:8px; }
+}

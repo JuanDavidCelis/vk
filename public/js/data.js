@@ -231,8 +231,21 @@ const COMPS=[
 {id:2,name:'Anti-Tank Scaling',style:'scale',roles:{B:['Gwen','Garen','Irelia'],J:['Skarner','Amumu','Nunu & Willump'],M:['Hwei','Brand','Orianna'],A:['Vayne','Smolder',"Kog'Maw"],S:['Braum','Nautilus','Thresh']},bans:['Nocturne','Rammus','Malphite','Teemo','Janna']},
 {id:3,name:'Hard Engage / Dive',style:'dive',roles:{B:["K'Sante",'Shen','Malphite'],J:['Jarvan IV','Nocturne','Wukong'],M:['Galio','Orianna','Lissandra'],A:["Kai'Sa",'Xayah','Ezreal'],S:['Nautilus','Rakan','Leona']},bans:['Poppy','Janna','Morgana','Lulu','Alistar']}];
 
-/* Orden de draft: 5 bans por equipo + picks */
-const STEPS=[...'brbrbrbrbr'].map(s=>({t:'ban',s})).concat([...'brrbbrrbbr'].map(s=>({t:'pick',s})));
+/*
+ * Orden competitivo del draft Wild Rift:
+ * 1) Primera fase de bans: 3 por equipo (B-R-B-R-B-R).
+ * 2) Primera fase de picks: 3 por equipo (B-R-R-B-B-R).
+ * 3) Segunda fase de bans: 2 por equipo (R-B-R-B).
+ * 4) Picks finales: 2 por equipo (R-B-B-R).
+ * Total: 10 bans y 10 picks; cada equipo termina con 5 de cada uno.
+ */
+const DRAFT_PHASES=[
+  {id:'ban-first',label:'BANS · FASE 1',shortLabel:'BAN 1',kind:'ban',sequence:'brbrbr',hint:'3 por equipo'},
+  {id:'pick-first',label:'PICKS · FASE 1',shortLabel:'PICK 1',kind:'pick',sequence:'brrbbr',hint:'3 por equipo'},
+  {id:'ban-second',label:'BANS · FASE 2',shortLabel:'BAN 2',kind:'ban',sequence:'rbrb',hint:'2 por equipo'},
+  {id:'pick-final',label:'PICKS · FASE FINAL',shortLabel:'PICK 2',kind:'pick',sequence:'rbbr',hint:'2 por equipo'}
+];
+const STEPS=DRAFT_PHASES.flatMap(phase=>[...phase.sequence].map(s=>({t:phase.kind,s,phase:phase.id,phaseLabel:phase.shortLabel})));
 const ROLES=['B','J','M','A','S'],RN={B:'Barón',J:'Jungla',M:'Mid',A:'ADC',S:'Soporte'};
 const ROLEAB={B:'TOP',J:'JG',M:'MID',A:'ADC',S:'SUP'};
 
@@ -468,5 +481,5 @@ const SPELL_MAP={
 };
 
 /* Export for browser ES modules and Node-based tooling. */
-export {ROSTER,DATA,PROFILE,TIERLIST,COMPS,STEPS,ROLES,RN,ROLEAB,METAT,ITEM_MAP,SPELL_MAP};
-if(typeof module!=='undefined')module.exports={ROSTER,DATA,PROFILE,TIERLIST,COMPS,STEPS,ROLES,RN,ROLEAB,METAT,ITEM_MAP,SPELL_MAP};
+export {ROSTER,DATA,PROFILE,TIERLIST,COMPS,DRAFT_PHASES,STEPS,ROLES,RN,ROLEAB,METAT,ITEM_MAP,SPELL_MAP};
+if(typeof module!=='undefined')module.exports={ROSTER,DATA,PROFILE,TIERLIST,COMPS,DRAFT_PHASES,STEPS,ROLES,RN,ROLEAB,METAT,ITEM_MAP,SPELL_MAP};

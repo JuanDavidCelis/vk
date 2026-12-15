@@ -1,4 +1,5 @@
-import {ROSTER,DATA,PROFILE,TIERLIST,COMPS,STEPS,ROLES,RN,ROLEAB,METAT,ITEM_MAP,SPELL_MAP} from './data.js';
+import {ROSTER,DATA,PROFILE,TIERLIST,COMPS,DRAFT_PHASES,STEPS,ROLES,RN,ROLEAB,METAT,ITEM_MAP,SPELL_MAP} from './data.js';
+import {DRAFT_ORDER_VERSION,migrateLegacyGame,flushPendingSecondPhaseBans} from './draft-order.js';
 // ===== VoidKings Core Logic =====
 /* Shared functions for all pages */
 
@@ -20,7 +21,7 @@ const opp=s=>s==='b'?'r':'b';
 const teamOf=s=>s==='b'?G().blue:(G().blue==='A'?'B':'A');
 const nm=s=>S.names[teamOf(s)];
 const locked=()=>{const x=new Set();if(S.fear)S.games.slice(0,S.cur).forEach(g=>g.acts.filter(a=>a.t==='pick').forEach(a=>x.add(a.ch)));return x};
-const avail=ch=>!!D[ch]&&!G().acts.some(a=>a.ch===ch)&&!locked().has(ch);
+const avail=ch=>!!D[ch]&&!G().acts.some(a=>a.ch===ch)&&!(G().pendingSecondPhaseBans||[]).some(a=>a.ch===ch)&&!locked().has(ch);
 const roleOptions=(ch,side)=>{const used=A(G(),'pick',side).map(p=>p.role),nat=D[ch]?.r||[],free=ROLES.filter(r=>!used.includes(r));return [...free.filter(r=>nat.includes(r)),...free.filter(r=>!nat.includes(r))]};
 let selectedPickRole=null;
 const pickRole=(ch,side)=>{const v=roleOptions(ch,side);return v.includes(selectedPickRole)?selectedPickRole:(filt!=='ALL'&&v.includes(filt)?filt:v[0])};
@@ -143,17 +144,41 @@ async function loadCounterData(){
 
 // State management
 const KEY='wr-draft-v1';
-const freshState=()=>({fmt:3,fear:true,names:{A:'Nosotros',B:'Rival'},cur:0,games:[{blue:'A',acts:[],win:null}]});
-function readState(){try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&[1,3,5].includes(+o.fmt)&&o.names&&Array.isArray(o.games)&&o.games.length&&Number.isInteger(o.cur)&&o.cur>=0&&o.cur<o.games.length){o.games.forEach(g=>(g.acts||[]).forEach(a=>{if(a.ch==='Nunu')a.ch='Nunu & Willump'}));return o}}catch(e){}return freshState()}
+const freshState=()=>({fmt:3,orderVersion:DRAFT_ORDER_VERSION,fear:true,names:{A:'Nosotros',B:'Rival'},cur:0,games:[{blue:'A',acts:[],win:null,pendingSecondPhaseBans:[]}]});
+function normalizeDraftOrder(state){
+  if(!state||state.orderVersion===DRAFT_ORDER_VERSION)return state;
+  let migrated=false;
+  state.games=(state.games||[]).map(game=>{
+    const next=migrateLegacyGame(game);
+    if(next.migratedFromLegacyOrder)migrated=true;
+    flushPendingSecondPhaseBans(next);
+    return next;
+  });
+  state.orderVersion=DRAFT_ORDER_VERSION;
+  if(migrated)state.__draftOrderMigrated=true;
+  return state;
+}
+function readState(){
+  try{
+    const o=JSON.parse(localStorage.getItem(KEY)||'null');
+    if(o&&[1,3,5].includes(+o.fmt)&&o.names&&Array.isArray(o.games)&&o.games.length&&Number.isInteger(o.cur)&&o.cur>=0&&o.cur<o.games.length){
+      o.games.forEach(g=>(g.acts||[]).forEach(a=>{if(a.ch==='Nunu')a.ch='Nunu & Willump'}));
+      const normalized=normalizeDraftOrder(o);
+      try{localStorage.setItem(KEY,JSON.stringify(normalized))}catch(storageError){console.warn('No se pudo persistir la migración del draft.',storageError)}
+      return normalized;
+    }
+  }catch(e){console.warn('No se pudo leer el draft guardado.',e)}
+  return freshState();
+}
 let S=readState();
 let sel=null,filt='ALL',actionFlash=null,advancing=false,toastT=null;
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){console.warn('Save failed',e)}};
+const save=()=>{try{S.orderVersion=DRAFT_ORDER_VERSION;const autoBans=flushPendingSecondPhaseBans(G());localStorage.setItem(KEY,JSON.stringify(S));return autoBans}catch(e){console.warn('Save failed',e);return []}};
 // Mutable state is kept inside this module; consumers update it through setters.
 function setSelection(value){sel=value??null}
 function setFilter(value){filt=value||'ALL'}
 function setSelectedPickRole(value){selectedPickRole=value??null}
 function setActionFlash(value){actionFlash=value??null}
-function replaceState(next){S=next;sel=null;selectedPickRole=null;actionFlash=null;save()}
+function replaceState(next){S=normalizeDraftOrder(next);sel=null;selectedPickRole=null;actionFlash=null;save()}
 const G=()=>S.games[S.cur];
 const step=()=>STEPS[G().acts.length];
 const need=()=>Math.ceil(S.fmt/2);
@@ -175,7 +200,7 @@ function announce(a){const el=$('#announce');if(!el)return;clearTimeout(anTimer)
 let tLeft=30,tId=null,tStep=-1;
 function syncTimer(){const n=G().acts.length,el=$('#clock');if(!el)return;if(tStep!==n){tStep=n;tLeft=30}clearInterval(tId);
   if(n>=20){el.innerHTML='<div class="clk done"><span>DRAFT COMPLETO</span></div>';return}
-  const draw=()=>{const st=step(),k=A(G(),st.t,st.s).length+1;el.innerHTML=`<div class="clk ${st.s} ${S.timer&&tLeft<=5?'low':''}"><span class="who">TURNO · ${esc(nm(st.s))}</span><span class="what">${st.t==='ban'?'BAN':'PICK'} ${k}</span>${S.timer?`<b>${tLeft}</b><i style="width:${tLeft/30*100}%"></i>`:''}</div>`};
+  const draw=()=>{const st=step(),k=A(G(),st.t,st.s).length+1;el.innerHTML=`<div class="clk ${st.s} ${S.timer&&tLeft<=5?'low':''}"><span class="who">TURNO · ${esc(nm(st.s))}</span><span class="what">${esc(st.phaseLabel||'DRAFT')} · ${k}/5</span>${S.timer?`<b>${tLeft}</b><i style="width:${tLeft/30*100}%"></i>`:''}</div>`};
   draw();if(S.timer)tId=setInterval(()=>{tLeft=Math.max(0,tLeft-1);draw();if(!tLeft)clearInterval(tId)},1000)}
 
 // Result handling
@@ -216,7 +241,7 @@ function renderBuildImages(build){if(!build)return '';
   return sections.map(s=>s.items?.length?`<article class="meta-section"><h3>${s.title}</h3><div class="meta-images">${s.items.map(item=>`<div class="meta-image-item" title="${esc(item)}"><img src="${itemImg(item)}" alt="${esc(item)}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><span class="label">${esc(item)}</span></div>`).join('')}</div></article>`:'').join('')}
 
 // Browser ES-module API. State values remain live bindings; mutations use the setters above.
-export {$,$$,esc,slugify,A,us,opp,teamOf,nm,locked,avail,roleOptions,pickRole,cvf,wr,phaseOf,EARLYS,LATES,itemImg,runeImg,art,splash,pic,loadData,initData,KEY,freshState,readState,save,G,step,need,winsOf,toast,announce,hideAn,syncTimer,resultOverlay,setResult,CUSTOM_COMPS_KEY,loadCustomComps,saveCustomComps,analyzeCustomComp,renderBuildImages,D,M,CH,VER,READY,COUNTER_META,COUNTER_STORE,loadCounterData,applyCounterStore,S,sel,filt,selectedPickRole,actionFlash,advancing,toastT,anTimer,tLeft,tId,tStep,ROLES,RN,ROLEAB,STEPS,COMPS,TIERLIST,ITEM_MAP,SPELL_MAP,setSelection,setFilter,setSelectedPickRole,setActionFlash,replaceState};
+export {$,$$,esc,slugify,A,us,opp,teamOf,nm,locked,avail,roleOptions,pickRole,cvf,wr,phaseOf,EARLYS,LATES,itemImg,runeImg,art,splash,pic,loadData,initData,KEY,freshState,readState,save,G,step,need,winsOf,toast,announce,hideAn,syncTimer,resultOverlay,setResult,CUSTOM_COMPS_KEY,loadCustomComps,saveCustomComps,analyzeCustomComp,renderBuildImages,D,M,CH,VER,READY,COUNTER_META,COUNTER_STORE,loadCounterData,applyCounterStore,S,sel,filt,selectedPickRole,actionFlash,advancing,toastT,anTimer,tLeft,tId,tStep,ROLES,RN,ROLEAB,DRAFT_PHASES,STEPS,COMPS,TIERLIST,ITEM_MAP,SPELL_MAP,setSelection,setFilter,setSelectedPickRole,setActionFlash,replaceState};
 if(typeof module!=='undefined'){
-  module.exports={$,$$,esc,slugify,A,us,opp,teamOf,nm,locked,avail,roleOptions,pickRole,cvf,wr,phaseOf,EARLYS,LATES,itemImg,runeImg,art,splash,pic,loadData,initData,KEY,freshState,readState,save,G,step,need,winsOf,toast,announce,hideAn,syncTimer,resultOverlay,setResult,CUSTOM_COMPS_KEY,loadCustomComps,saveCustomComps,analyzeCustomComp,renderBuildImages,D,M,CH,VER,READY,COUNTER_META,COUNTER_STORE,loadCounterData,applyCounterStore,S,sel,filt,selectedPickRole,actionFlash,advancing,toastT,anTimer,tLeft,tId,tStep,ROLES,RN,ROLEAB,STEPS,COMPS,TIERLIST,ITEM_MAP,SPELL_MAP,setSelection,setFilter,setSelectedPickRole,setActionFlash,replaceState};
+  module.exports={$,$$,esc,slugify,A,us,opp,teamOf,nm,locked,avail,roleOptions,pickRole,cvf,wr,phaseOf,EARLYS,LATES,itemImg,runeImg,art,splash,pic,loadData,initData,KEY,freshState,readState,save,G,step,need,winsOf,toast,announce,hideAn,syncTimer,resultOverlay,setResult,CUSTOM_COMPS_KEY,loadCustomComps,saveCustomComps,analyzeCustomComp,renderBuildImages,D,M,CH,VER,READY,COUNTER_META,COUNTER_STORE,loadCounterData,applyCounterStore,S,sel,filt,selectedPickRole,actionFlash,advancing,toastT,anTimer,tLeft,tId,tStep,ROLES,RN,ROLEAB,DRAFT_PHASES,STEPS,COMPS,TIERLIST,ITEM_MAP,SPELL_MAP,setSelection,setFilter,setSelectedPickRole,setActionFlash,replaceState};
 }

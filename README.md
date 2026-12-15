@@ -22,7 +22,9 @@ También puedes entrar directamente a `/tournament` o `/ranked`. El servidor loc
 ### Torneo
 
 - Series BO1, BO3 y BO5.
-- Registro de picks y bans en el orden del draft.
+- Draft de Torneo en cuatro fases: bans iniciales (3 por equipo), primera fase de picks (3 por equipo), segunda fase de bans (2 por equipo) y picks finales (2 por equipo).
+- Orden de turnos de Torneo: B-R-B-R-B-R / B-R-R-B-B-R / R-B-R-B / R-B-B-R.
+- Clasificatoria conserva su registro flexible de cinco bans por equipo y selección manual del lado al que se registra cada ban.
 - Fearless Draft entre partidas.
 - Cambio de lado, temporizador, historial, marcador, deshacer e importación/exportación de series.
 

@@ -287,7 +287,7 @@ export function rankPickCandidates({
  * capped so stale win/ban snapshots cannot dominate matchup evidence.
  */
 export function rankBanCandidates({
-  champions, availableNames, ownPicks = [], enemyHistoryPicks = [],
+  champions, availableNames, ownPicks = [], enemyPicks = [], enemyHistoryPicks = [], phase = 'ban-first',
   stats = {}, preferredComp = null, comps = [], limit = 6
 }) {
   const history = new Map();
@@ -305,6 +305,10 @@ export function rankBanCandidates({
   }
   const compThreats = comps.flatMap(comp => Object.entries(comp.roles || {}).flatMap(([role, names]) =>
     (names || []).map(ch => ({ role, ch }))));
+  const enemyFilledRoles = new Set(enemyPicks.map(pick => pick.role).filter(Boolean));
+  const enemyOpenRoles = ['B','J','M','A','S'].filter(role => !enemyFilledRoles.has(role));
+  const enemyPlanTags = new Set(enemyPicks.flatMap(pick => archetypeTags(champData(champions, pick.ch), pick.ch))
+    .filter(tag => ['engage','dive','pick','poke','peel','scale','tank','aa'].includes(tag)));
 
   const result = [];
   for (const name of availableNames || []) {
@@ -336,6 +340,20 @@ export function rankBanCandidates({
     } else if (compLocalThreatCount) {
       score += Math.min(6, compLocalThreatCount);
       reasons.push('Tiene respuestas tácticas locales contra la composición objetivo');
+    }
+
+    if (phase === 'ban-second' && enemyPicks.length) {
+      const candidateTags = archetypeTags(data, name);
+      const styleOverlap = candidateTags.filter(tag => enemyPlanTags.has(tag)).length;
+      const coversOpenRole = (data.r || []).some(role => enemyOpenRoles.includes(role));
+      if (styleOverlap) {
+        score += Math.min(5, styleOverlap * 1.25);
+        reasons.push('Encaja con el estilo que el rival ya reveló');
+      }
+      if (coversOpenRole && styleOverlap) {
+        score += 1.5;
+        reasons.push('Puede completar una posición libre de la composición rival');
+      }
     }
 
     const stat = stats[name];

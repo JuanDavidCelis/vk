@@ -33,7 +33,7 @@
 
 <section id="top" class="tournament-topbar" aria-label="Controles de la serie"></section>
 
-<div id="phase" class="phase-tracker" role="list" aria-label="Fases del draft"></div>
+<div id="phase" class="phase-tracker" role="group" aria-label="Fases del draft"></div>
 <div id="clock" class="clock-display" role="timer" aria-live="polite"></div>
 
 <div class="main-layout" role="main">
@@ -130,7 +130,7 @@
 <!-- Custom Comp Wizard Modal Container (inserted dynamically) -->
 
 <script type="module">
-import {$,$$,esc,slugify,A,us,opp,teamOf,nm,locked,avail,roleOptions,pickRole,cvf,wr,phaseOf,EARLYS,LATES,itemImg,runeImg,art,splash,pic,loadData,initData,KEY,freshState,readState,save,G,step,need,winsOf,toast,announce,hideAn,syncTimer,resultOverlay,setResult,CUSTOM_COMPS_KEY,loadCustomComps,saveCustomComps,analyzeCustomComp,renderBuildImages,D,M,CH,VER,READY,COUNTER_META,S,sel,filt,selectedPickRole,actionFlash,advancing,toastT,anTimer,tLeft,tId,tStep,ROLES,RN,ROLEAB,STEPS,COMPS,TIERLIST,ITEM_MAP,SPELL_MAP,setSelection,setFilter,setSelectedPickRole,setActionFlash,replaceState} from './js/core.js';
+import {$,$$,esc,slugify,A,us,opp,teamOf,nm,locked,avail,roleOptions,pickRole,cvf,wr,phaseOf,EARLYS,LATES,itemImg,runeImg,art,splash,pic,loadData,initData,KEY,freshState,readState,save,G,step,need,winsOf,toast,announce,hideAn,syncTimer,resultOverlay,setResult,CUSTOM_COMPS_KEY,loadCustomComps,saveCustomComps,analyzeCustomComp,renderBuildImages,D,M,CH,VER,READY,COUNTER_META,S,sel,filt,selectedPickRole,actionFlash,advancing,toastT,anTimer,tLeft,tId,tStep,ROLES,RN,ROLEAB,DRAFT_PHASES,STEPS,COMPS,TIERLIST,ITEM_MAP,SPELL_MAP,setSelection,setFilter,setSelectedPickRole,setActionFlash,replaceState} from './js/core.js';
 import {detectPickMode,rankPickCandidates,rankBanCandidates,scoreComposition,chooseLastPickRole,rankCounterResponses} from './js/recommendations.js';
 
 // ===== Tournament-specific logic =====
@@ -154,7 +154,20 @@ function renderTop(){
 
 function renderPhase(){
   const g=G();
-  $('#phase').innerHTML=STEPS.map((x,i)=>{const a=g.acts[i],flash=actionFlash&&actionFlash.index===i,flashType=flash?`${x.t}-reveal`:'';return `<div class="ph ${x.s} ${x.t} ${a?'done':''} ${i===g.acts.length?'cur':''} ${flash?'action-reveal':''} ${flashType}" title="${x.t==='ban'?'Ban':'Pick'} de ${esc(nm(x.s))}">${a?pic(a.ch):(x.t==='ban'?'✕':i-9)}</div>`}).join('');
+  let cursor=0,pickNumber=0;
+  $('#phase').innerHTML=DRAFT_PHASES.map(phase=>{
+    const start=cursor,phaseSteps=STEPS.slice(start,start+phase.sequence.length);
+    const slots=phaseSteps.map((x,localIndex)=>{
+      const i=start+localIndex,a=g.acts[i],flash=actionFlash&&actionFlash.index===i,flashType=flash?`${x.t}-reveal`:'';
+      if(x.t==='pick')pickNumber++;
+      const current=i===g.acts.length;
+      return `<div class="ph ${x.s} ${x.t} ${a?'done':''} ${current?'cur':''} ${flash?'action-reveal':''} ${flashType}" role="listitem" title="${x.t==='ban'?'Ban':'Pick'} ${x.t==='pick'?pickNumber:''} · ${esc(nm(x.s))}">${a?pic(a.ch):(x.t==='ban'?'✕':pickNumber)}</div>`;
+    }).join('');
+    const complete=g.acts.length>=start+phase.sequence.length;
+    const current=g.acts.length>=start&&g.acts.length<start+phase.sequence.length;
+    cursor+=phase.sequence.length;
+    return `<section class="draft-phase-group ${phase.kind} ${complete?'is-complete':''} ${current?'is-current':''}" aria-label="${esc(phase.label)}"><header class="draft-phase-group-head"><b>${esc(phase.label)}</b><span>${esc(phase.hint)}</span></header><div class="draft-phase-group-slots" role="list">${slots}</div></section>`;
+  }).join('');
 }
 
 function counterSourceStatus(){
@@ -364,13 +377,14 @@ function sugPick(c,all,mode='balanced'){
     getRoles:name=>roleOptions(name,me),preferredComp:c,mode,limit:all?30:6});
   return result.map(item=>({...item,w:item.reasons}));
 }
-function sugBan(c){
+function sugBan(c,phase='ban-first'){
   const enemyHistoryPicks=S.games.slice(0,S.cur).flatMap(game=>{
     // Team A is always our side; when A was blue, the opponent played red, and vice versa.
     const enemySide=game.blue==='A'?'r':'b';
     return game.acts.filter(action=>action.t==='pick'&&action.s===enemySide).map(action=>action.ch);
   });
-  const result=rankBanCandidates({champions:D,availableNames:availableChampionNames(),ownPicks:A(G(),'pick',us()),enemyHistoryPicks,
+  const result=rankBanCandidates({champions:D,availableNames:availableChampionNames(),ownPicks:A(G(),'pick',us()),
+    enemyPicks:A(G(),'pick',opp(us())),enemyHistoryPicks,phase,
     stats:M,preferredComp:c,comps:c?[c]:[],limit:6});
   return result.map(item=>({...item,w:item.reasons}));
 }
@@ -447,7 +461,13 @@ function renderSide(){
   h+=duelBox();h+=analysisBoxes();h+=winBoxes();
   h+=`<div class="content-box"><h2>Encaje con tu draft actual</h2>${COMPS.map(k=>`<div>${k.name}${k===c?' (recomendada)':''}<span class="hint"> ${Math.round(k.fit)}%</span></div><div class="progress-bar"><div class="progress-fill ${k===c?'gold':''}" style="width:${k.fit}%"></div></div>`).join('')}</div>`;
   const nx=STEPS.slice(g.acts.length).find(x=>x.s===me);
-  if(nx){const L=nx.t==='ban'?sugBan(c):sugPick(c,false);h+=`<div class="content-box"><h2>${nx.t==='ban'?'Bans sugeridos · amenazas prioritarias':'Picks sugeridos · mejor encaje'}</h2><p class="hint">${nx.t==='ban'?'Se priorizan amenazas a nuestra composición y picks habituales del rival. WR/ban locales 7.3f tienen peso secundario.':'Ordenados por matchup registrado, rol natural y necesidades de la composición. Los counters solo se marcan como directos cuando existe una relación en el catálogo local; la puntuación es prioridad, no probabilidad de victoria.'}</p><div class="vk-rec-grid">${L.map(x=>pickCard(x,nx.t)).join('')||'<span class="hint">Sin sugerencias disponibles.</span>'}</div></div>`}
+  if(nx){
+    const secondBan=nx.t==='ban'&&nx.phase==='ban-second';
+    const L=nx.t==='ban'?sugBan(c,nx.phase):sugPick(c,false);
+    const title=nx.t==='ban'?(secondBan?'Bans sugeridos · segunda fase':'Bans sugeridos · primera fase'):'Picks sugeridos · mejor encaje';
+    const note=nx.t==='ban'?(secondBan?'El rival ya reveló tres picks y nuestro equipo también. Se priorizan amenazas directas a nuestra composición y campeones que encajan con el plan que el rival está mostrando.':'Antes de conocer los picks, prioriza amenazas al plan de composición, confort histórico del rival y flexibilidad.'): 'Ordenados por matchup registrado, rol natural y necesidades de la composición. Los counters solo se marcan como directos cuando existe una relación en el catálogo local; la puntuación es prioridad, no probabilidad de victoria.';
+    h+=`<div class="content-box"><h2>${title}</h2><p class="hint">${note}</p><div class="vk-rec-grid">${L.map(x=>pickCard(x,nx.t)).join('')||'<span class="hint">Sin sugerencias disponibles.</span>'}</div></div>`;
+  }
   h+=renderTierlist();
   h+=renderCustomComps();
   $('#side').innerHTML=tabbed(h)}
@@ -478,8 +498,8 @@ document.addEventListener('click',e=>{
   if(a==='ok')doAct(sel);
   else if(a==='undo'){g.acts.pop();g.win=null;save();render()}
   else if(a==='swap'){g.blue=g.blue==='A'?'B':'A';save();render()}
-  else if(a==='next'){S.games.push({blue:g.blue==='A'?'B':'A',acts:[],win:null});S.cur=S.games.length-1;setSelection(null);setSelectedPickRole(null);save();render()}
-  else if(a==='rgame'){if(confirm('¿Reiniciar este game?')){g.acts=[];g.win=null;setSelection(null);setSelectedPickRole(null);save();render()}}
+  else if(a==='next'){S.games.push({blue:g.blue==='A'?'B':'A',acts:[],win:null,pendingSecondPhaseBans:[]});S.cur=S.games.length-1;setSelection(null);setSelectedPickRole(null);save();render()}
+  else if(a==='rgame'){if(confirm('¿Reiniciar este game?')){g.acts=[];g.pendingSecondPhaseBans=[];g.win=null;setSelection(null);setSelectedPickRole(null);save();render()}}
   else if(a==='rall'){if(confirm('¿Borrar toda la serie?')){localStorage.removeItem(KEY);location.reload()}}
   else if(a==='winA'||a==='winB')setResult(a[3]);
   else if(a==='exp'){const b=new Blob([JSON.stringify(S,null,1)],{type:'application/json'}),l=document.createElement('a');l.href=URL.createObjectURL(b);l.download='serie-draft.json';l.click()}
@@ -494,7 +514,7 @@ document.addEventListener('change',e=>{if(e.target.id==='pickRole'){setSelectedP
   if(e.target.matches('[data-nat]')){onlyNat=e.target.checked;renderGrid()}
   if(e.target.matches('[data-timer]')){S.timer=e.target.checked;save();render()}
   if(e.target.matches('[data-fear]')){S.fear=e.target.checked;save();render()}
-  if(e.target.id==='imp'){const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const o=JSON.parse(t);if(!o||!Array.isArray(o.games)||!o.games.length||!o.names||!Number.isInteger(o.cur)||o.cur<0||o.cur>=o.games.length||![1,3,5].includes(+o.fmt)||!o.games.every(g=>g&&['A','B'].includes(g.blue)&&Array.isArray(g.acts)&&g.acts.every(a=>a&&['ban','pick'].includes(a.t)&&['b','r'].includes(a.s)&&D[a.ch]&&(a.t==='ban'||ROLES.includes(a.role)))))throw 0;replaceState(o);setSelection(null);setSelectedPickRole(null);render()}catch{alert('Archivo no válido')}})}});
+  if(e.target.id==='imp'){const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const o=JSON.parse(t);if(!o||!Array.isArray(o.games)||!o.games.length||!o.names||!Number.isInteger(o.cur)||o.cur<0||o.cur>=o.games.length||![1,3,5].includes(+o.fmt)||!o.games.every(g=>g&&['A','B'].includes(g.blue)&&Array.isArray(g.acts)&&g.acts.every(a=>a&&['ban','pick'].includes(a.t)&&['b','r'].includes(a.s)&&D[a.ch]&&(a.t==='ban'||ROLES.includes(a.role)))))throw 0;replaceState(o);setSelection(null);setSelectedPickRole(null);render();if(S.__draftOrderMigrated){delete S.__draftOrderMigrated;save();toast('El archivo se adaptó al nuevo orden de cuatro fases.')}}catch{alert('Archivo no válido')}})}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.ch&&!e.target.classList.contains('disabled')){setSelection(e.target.dataset.ch);render()}});
 $('#q').addEventListener('input',renderGrid);
 
@@ -546,8 +566,9 @@ function doAct(ch){
   setActionFlash({...a,index:g.acts.length-1});
   setSelection(null);
   setSelectedPickRole(null);
-  save();
+  const autoInsertedBans=save();
   render();
+  if(autoInsertedBans?.length)toast('Se recuperaron bans guardados de una versión anterior y se colocaron en la segunda fase.');
   // Render first, then show the full-screen announcement so it is never
   // overwritten by the draft refresh.
   announce(a);
@@ -558,6 +579,6 @@ function doAct(ch){
     renderGrid();
   },1050);
 }
-loadData().then(()=>render()).catch(error=>{console.error(error);toast('No se pudieron cargar los datos del draft.')});
+loadData().then(()=>{render();if(S.__draftOrderMigrated){toast('El draft guardado se adaptó al nuevo orden de cuatro fases.');delete S.__draftOrderMigrated;save()}}).catch(error=>{console.error(error);toast('No se pudieron cargar los datos del draft.')});
 </script>
 </body></html>

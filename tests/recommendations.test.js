@@ -151,3 +151,22 @@ test('clasifica por separado fuente oficial, referencia interna e inferencia ind
   assert.ok(result.indirect.some(item => item.n === 'Indirect'));
   assert.ok(result.roleFallback.some(item => item.n === 'RoleOnly'));
 });
+
+test('rankBanCandidates ajusta la segunda fase a los picks y arquetipo ya revelados por el rival', () => {
+  const phaseTwoChampions = {
+    EnemyJungle: { n: 'EnemyJungle', r: ['J'], t: ['engage', 'dive'], officialCounters: [], officialCounteredBy: [], legacyCounters: [] },
+    EngageTop: { n: 'EngageTop', r: ['B'], t: ['engage', 'dive'], officialCounters: [], officialCounteredBy: [], legacyCounters: [] },
+    ScalingADC: { n: 'ScalingADC', r: ['A'], t: ['scale', 'aa'], officialCounters: [], officialCounteredBy: [], legacyCounters: [] }
+  };
+  const result = rankBanCandidates({
+    champions: phaseTwoChampions,
+    availableNames: ['EngageTop', 'ScalingADC'],
+    ownPicks: [],
+    enemyPicks: [{ ch: 'EnemyJungle', role: 'J' }],
+    phase: 'ban-second',
+    limit: 2
+  });
+  assert.equal(result[0].n, 'EngageTop');
+  assert.ok(result[0].reasons.some(reason => reason.includes('estilo que el rival ya reveló')));
+  assert.ok(result[0].reasons.some(reason => reason.includes('posición libre')));
+});
