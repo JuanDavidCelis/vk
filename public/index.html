@@ -4,7 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#08070f">
-  <meta name="description" content="VoidKings Draft Lab: herramienta competitiva para preparar drafts, analizar composiciones y consultar builds de Wild Rift.">
+  <meta name="description" content="VoidKings: equipo competitivo de Wild Rift. Sigue nuestros torneos, resultados, enfrentamientos y prepara drafts con Draft Lab.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="VoidKings — Competencia, resultados y Draft Lab">
+  <meta property="og:description" content="Sigue la actividad competitiva de VoidKings. Victoria 2–0 ante Silent Ascension en El Rey de la Colina 2.">
+  <meta property="og:image" content="/media/el-rey-de-la-colina-2-silent-ascension.webp">
+  <meta name="twitter:card" content="summary_large_image">
   <title>VoidKings Draft Lab — Competitive Suite</title>
   <link rel="preload" href="fonts/big-shoulders-display-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/instrument-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -24,6 +29,7 @@
       </a>
       <nav class="nav-main" aria-label="Navegación principal">
         <a href="/" class="nav-link active" aria-current="page">Inicio</a>
+        <a href="#actualidad" class="nav-link">Actualidad</a>
         <a href="/tournament" class="nav-link">Torneo</a>
         <a href="/ranked" class="nav-link">Clasificatoria</a>
         <a href="https://discord.gg/eGy8CNZhm" class="nav-link nav-link-community" target="_blank" rel="noopener noreferrer">Discord</a>
@@ -78,6 +84,55 @@
             <i></i>
           </div>
         </figure>
+      </section>
+
+      <!-- ACTUALIDAD COMPETITIVA: coloca aquí los anuncios y resultados más recientes. -->
+      <section class="vk-news-section" id="actualidad" aria-labelledby="actualidad-title">
+        <div class="vk-news-heading">
+          <div>
+            <span class="vk-news-kicker">VOIDKINGS · ACTUALIDAD COMPETITIVA</span>
+            <h2 id="actualidad-title">La competencia también se cuenta.</h2>
+          </div>
+          <p>Torneos, enfrentamientos y resultados de nuestro recorrido competitivo. Aquí encontrarás las novedades más recientes del equipo.</p>
+        </div>
+
+        <article class="vk-news-card" aria-labelledby="news-el-rey-title">
+          <div class="vk-news-artwork">
+            <img src="media/el-rey-de-la-colina-2-silent-ascension.webp"
+                 alt="Gráfica del torneo El Rey de la Colina 2: Silent Ascension frente a VoidKings."
+                 width="1600" height="900" fetchpriority="high">
+            <span class="vk-news-artwork-label">EL REY DE LA COLINA 2</span>
+          </div>
+
+          <div class="vk-news-copy">
+            <div class="vk-news-meta">
+              <span class="vk-news-status"><i aria-hidden="true"></i> RESULTADO FINAL</span>
+              <time datetime="2026-12-14">14 DIC 2026</time>
+            </div>
+            <p class="vk-news-event">TORNEO · EL REY DE LA COLINA 2</p>
+            <h3 id="news-el-rey-title">Victoria 2–0 ante Silent Ascension.</h3>
+            <p class="vk-news-summary">Silent Ascension fue el primer rival de VoidKings en el torneo. Cerramos el enfrentamiento con una victoria por dos partidas a cero.</p>
+
+            <div class="vk-news-scoreboard" role="group" aria-label="Resultado final: VoidKings 2, Silent Ascension 0">
+              <div class="vk-news-team vk-news-team-home">
+                <span class="vk-news-team-mark" aria-hidden="true">VK</span>
+                <strong>VOIDKINGS</strong>
+              </div>
+              <div class="vk-news-score" aria-hidden="true">
+                <strong>2</strong><span>:</span><strong>0</strong>
+              </div>
+              <div class="vk-news-team vk-news-team-away">
+                <span class="vk-news-team-mark" aria-hidden="true">SA</span>
+                <strong>SILENT<br>ASCENSION</strong>
+              </div>
+            </div>
+
+            <div class="vk-news-footer">
+              <span class="vk-news-victory"><b aria-hidden="true">✓</b> VICTORIA VOIDKINGS</span>
+              <a href="https://discord.gg/eGy8CNZhm" target="_blank" rel="noopener noreferrer">Sigue nuestro recorrido <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+        </article>
       </section>
 
       <section class="vk-section" aria-labelledby="modos-title">

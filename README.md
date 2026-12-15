@@ -72,3 +72,7 @@ El proyecto está preparado para desplegarse desde la raíz del repositorio medi
 - Datos e imágenes de campeones: Riot Data Dragon.
 - Builds y runas: WildRiftMeta.
 - Proyecto independiente, no afiliado ni patrocinado por Riot Games.
+
+## Actualidad competitiva de la portada
+
+La sección de anuncios y resultados está en `public/index.html` (`section#actualidad`). Las instrucciones para publicar nuevos enfrentamientos, resultados y anuncios están en [`ANNOUNCEMENTS.md`](ANNOUNCEMENTS.md). Las gráficas se guardan en `public/media/`.
