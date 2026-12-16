@@ -75,4 +75,4 @@ El proyecto está preparado para desplegarse desde la raíz del repositorio medi
 
 ## Actualidad competitiva de la portada
 
-La sección de anuncios y resultados está en `public/index.html` (`section#actualidad`). Las instrucciones para publicar nuevos enfrentamientos, resultados y anuncios están en [`ANNOUNCEMENTS.md`](ANNOUNCEMENTS.md). Las gráficas se guardan en `public/media/`.
+La sección de anuncios y resultados está en `public/index.html` (`section#actualidad`). Las instrucciones para publicar nuevos enfrentamientos, resultados y anuncios están en [`ANNOUNCEMENTS.md`](ANNOUNCEMENTS.md). Las gráficas de actualidad se guardan en `public/media/`. Las fotografías individuales del roster se guardan en `public/media/roster/`; consulta [`ROSTER.md`](ROSTER.md) para los nombres de archivo y formatos admitidos.

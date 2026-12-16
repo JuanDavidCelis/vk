@@ -1,33 +1,47 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 
 const html = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
 const css = readFileSync(new URL('../public/css/voidkings.css', import.meta.url), 'utf8');
+const loader = readFileSync(new URL('../public/js/roster.js', import.meta.url), 'utf8');
 
-test('la portada enlaza al roster y presenta seis miembros oficiales', () => {
+const expectedPlayers = [
+  ['vk-gutsi', 'VK GUTSI', 'TOP', 'TANQUES IMPARABLES'],
+  ['vk-kyro', 'VK KYRO', 'JG', 'EL RITMO DE LA JUNGLA'],
+  ['vk-mamby', 'VK MAMBY', 'MID', 'LA VOZ QUE CONECTA EL MAPA'],
+  ['vk-kitty', 'VK KITTY', 'MID', 'OTRA CARTA PARA EL CARRIL CENTRAL'],
+  ['vk-dk', 'VK DK', 'ADC', 'PRECISIÓN EN CARRIL. VISIÓN EN DRAFT.'],
+  ['vk-novato', 'VK NOVATO', 'SUPP', 'EL ENLACE DE LA COMPOSICIÓN'],
+];
+
+test('la portada enlaza al roster y presenta los seis miembros oficiales', () => {
   assert.match(html, /href="#roster"[^>]*>Roster</);
   assert.match(html, /<section class="vk-roster-section" id="roster"/);
   assert.equal((html.match(/class="vk-player-card"/g) ?? []).length, 6);
-  for (const name of ['VK GUTSI', 'VK KYRO', 'VK MAMBY', 'VK KITTY', 'VK DK', 'VK NOVATO']) {
-    assert.ok(html.includes(name), `Falta el perfil de ${name}`);
+  for (const [, name] of expectedPlayers) assert.ok(html.includes(name), `Falta ${name}`);
+});
+
+test('cada jugador muestra carril, leyenda y espacio individual de foto', () => {
+  for (const [slot, name, role, slogan] of expectedPlayers) {
+    assert.ok(html.includes(`data-photo-slot="${slot}"`), `Falta el espacio de foto ${slot}`);
+    assert.ok(html.includes(`data-photo-base="media/roster/${slot}"`), `Falta la ruta de foto ${slot}`);
+    assert.ok(html.includes(name), `Falta ${name}`);
+    assert.ok(html.includes(`>${role}<`), `Falta el rol ${role}`);
+    assert.ok(html.includes(slogan), `Falta la leyenda ${slogan}`);
   }
 });
 
-test('el roster conserva las posiciones y responsabilidades comunicadas', () => {
-  assert.match(html, /<span class="vk-player-role">TOP<\/span>[\s\S]*?VK GUTSI/);
-  assert.match(html, /<span class="vk-player-role">JG<\/span>[\s\S]*?VK KYRO[\s\S]*?Shot caller principal/);
-  assert.match(html, /<span class="vk-player-role">MID<\/span>[\s\S]*?VK MAMBY[\s\S]*?Shot caller secundario/);
-  assert.match(html, /<span class="vk-player-role">MID<\/span>[\s\S]*?VK KITTY/);
-  assert.match(html, /<span class="vk-player-role">ADC<\/span>[\s\S]*?VK DK[\s\S]*?Coach/);
-  assert.match(html, /<span class="vk-player-role">SUPP<\/span>[\s\S]*?VK NOVATO[\s\S]*?Shot caller de apoyo/);
+test('las fotos admiten WebP, JPG, JPEG y PNG sin editar el HTML', () => {
+  for (const extension of ['webp', 'jpg', 'jpeg', 'png']) assert.ok(loader.includes(`'${extension}'`));
+  assert.match(html, /src="\.\/js\/roster\.js" defer/);
+  assert.ok(existsSync(new URL('../public/media/roster/.gitkeep', import.meta.url)));
 });
 
-test('cada miembro tiene un espacio individual para su fotografía', () => {
-  for (const slot of ['vk-gutsi', 'vk-kyro', 'vk-mamby', 'vk-kitty', 'vk-dk', 'vk-novato']) {
-    assert.ok(html.includes(`data-photo-slot="${slot}"`), `Falta el espacio fotográfico ${slot}`);
-  }
-  assert.match(css, /\.vk-player-photo\{[^}]*height:clamp\(250px,28vw,340px\)/);
+test('el roster es una fila de seis perfiles en escritorio y deslizable en móvil', () => {
+  assert.match(css, /\.vk-roster-grid\{display:grid;grid-template-columns:repeat\(6,minmax\(0,1fr\)\)/);
+  assert.match(css, /\.vk-roster-grid\{display:flex;gap:13px;overflow-x:auto/);
+  assert.match(css, /scroll-snap-type:x mandatory/);
   assert.match(css, /\.vk-player-photo-img\{[^}]*object-fit:cover/);
-  assert.match(css, /\.vk-player-card\{[^}]*min-width:0/);
+  assert.match(css, /\.vk-player-photo-img\[hidden\]\{display:none!important\}/);
 });

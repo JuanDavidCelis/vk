@@ -1,32 +1,43 @@
 # Roster oficial de VoidKings
 
-La sección pública del roster se encuentra en `public/index.html`, dentro de `section#roster`.
+La sección pública del roster está en `public/index.html`, dentro de `section#roster`. Los seis perfiles se presentan en una sola fila en escritorio amplio y en una tira horizontal deslizable en móvil. Cada perfil contiene carril, responsabilidad y una leyenda breve.
 
-## Jugadores registrados
+## Jugadores
 
-| Jugador | Posición | Responsabilidad |
-|---|---|---|
-| VK Gutsi | TOP | Jugador |
-| VK Kyro | JG | Líder · Shot caller principal |
-| VK Mamby | MID | Líder comunicativo · Shot caller secundario |
-| VK Kitty | MID | Jugador |
-| VK DK | ADC | Jugador · Coach |
-| VK Novato | SUPP | Soporte · Shot caller de apoyo |
+| Jugador | Posición | Responsabilidad | Identidad del perfil |
+|---|---|---|---|
+| VK Gutsi | TOP · Barón | Jugador | Tanques imparables |
+| VK Kyro | JG · Jungla | Líder · Shot caller principal | Jungla versátil; marca el ritmo del equipo |
+| VK Mamby | MID | Líder comunicativo · Shot caller secundario | La voz que conecta el mapa |
+| VK Kitty | MID | Jugador | Otra carta para el carril central |
+| VK DK | ADC | Jugador · Coach | Precisión en carril; visión en draft |
+| VK Novato | SUPP | Soporte · Shot caller de apoyo | El enlace de la composición |
 
-## Añadir las fotografías
+## Dónde colocar las fotografías
 
-1. Crea la carpeta `public/media/roster/`.
-2. Guarda las imágenes con estos nombres: `vk-gutsi.webp`, `vk-kyro.webp`, `vk-mamby.webp`, `vk-kitty.webp`, `vk-dk.webp` y `vk-novato.webp`.
-3. En cada tarjeta de `public/index.html`, localiza el elemento `.vk-player-photo` y reemplaza sus elementos de placeholder (`vk-player-photo-orbit`, `vk-player-monogram`, `vk-player-photo-caption` y `vk-player-photo-index`) por:
+Guarda las imágenes en **`public/media/roster/`**. Esa carpeta ya está creada en el proyecto. No las coloques directamente en `public/media/` ni necesitas modificar el HTML.
 
-```html
-<img class="vk-player-photo-img" src="media/roster/vk-gutsi.webp" alt="VK Gutsi" loading="lazy">
-```
+El cargador busca automáticamente estas extensiones: `.webp`, `.jpg`, `.jpeg` y `.png`, en ese orden. Usa uno de estos nombres por jugador:
 
-4. Cambia el nombre de archivo y el texto alternativo para cada jugador.
+| Jugador | Nombre del archivo |
+|---|---|
+| VK Gutsi | `vk-gutsi.webp` |
+| VK Kyro | `vk-kyro.webp` |
+| VK Mamby | `vk-mamby.webp` |
+| VK Kitty | `vk-kitty.webp` |
+| VK DK | `vk-dk.webp` |
+| VK Novato | `vk-novato.webp` |
 
-Todas las fotografías comparten un marco 4:5, con `object-fit: cover`, de modo que mantendrán el mismo tamaño sin deformarse. En móviles, las tarjetas cambian a una disposición compacta horizontal.
+Si tu foto es JPG, por ejemplo, puedes guardarla como `vk-gutsi.jpg`; el sistema la encontrará sin cambiar el código.
 
-## Actualizar la plantilla
+## Recomendaciones de fotografía
 
-Para cambiar un nombre, posición o responsabilidad, edita el texto de la tarjeta correspondiente. Si entra o sale un jugador, duplica o elimina un bloque `<article class="vk-player-card">` y mantén actualizado el contador `06` del encabezado.
+- Formato vertical 4:5 recomendado.
+- 800 × 1000 px o más.
+- WebP/JPG optimizado, idealmente menos de 500 KB por imagen.
+- Una foto individual por jugador.
+- La tarjeta usa `object-fit: cover`, por lo que todas las fotos tendrán el mismo tamaño sin deformarse.
+
+## Cambiar las leyendas
+
+Edita las clases `.vk-player-slogan` y `.vk-player-quote` en la tarjeta del jugador dentro de `public/index.html`. Mantén la leyenda corta y la descripción en una o dos frases.
