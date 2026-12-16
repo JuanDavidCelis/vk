@@ -17,7 +17,7 @@ La sección pública del roster está en `public/index.html`, dentro de `section
 
 Guarda las imágenes en **`public/media/roster/`**. Esa carpeta ya está creada en el proyecto. No las coloques directamente en `public/media/` ni necesitas modificar el HTML.
 
-El cargador busca automáticamente estas extensiones: `.webp`, `.jpg`, `.jpeg` y `.png`, en ese orden. Usa uno de estos nombres por jugador:
+El cargador busca automáticamente estas extensiones: `.webp`, `.jpg`, `.jpeg` y `.png`, en ese orden. La búsqueda se realiza con una precarga independiente para que las imágenes funcionen aunque el elemento visual comience oculto. Las rutas se resuelven desde la raíz pública del sitio. Usa uno de estos nombres por jugador:
 
 | Jugador | Nombre del archivo |
 |---|---|
@@ -28,7 +28,7 @@ El cargador busca automáticamente estas extensiones: `.webp`, `.jpg`, `.jpeg` y
 | VK DK | `vk-dk.webp` |
 | VK Novato | `vk-novato.webp` |
 
-Si tu foto es JPG, por ejemplo, puedes guardarla como `vk-gutsi.jpg`; el sistema la encontrará sin cambiar el código.
+Si tu foto está en JPEG, por ejemplo, puedes guardarla como `vk-dk.jpeg`; el sistema la encontrará sin cambiar el código. Mantén los nombres en minúsculas exactamente como aparecen en la tabla.
 
 ## Recomendaciones de fotografía
 

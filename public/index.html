@@ -152,7 +152,7 @@
         <div class="vk-roster-grid" role="list" aria-label="Roster oficial de VoidKings">
           <article class="vk-player-card" role="listitem" data-role="top">
             <div class="vk-player-photo" data-photo-slot="vk-gutsi" role="img" aria-label="Fotografía de VK Gutsi">
-              <img class="vk-player-photo-img" data-photo-base="media/roster/vk-gutsi" alt="VK Gutsi · TOP" loading="lazy" decoding="async" hidden>
+              <img class="vk-player-photo-img" data-photo-base="/media/roster/vk-gutsi" alt="VK Gutsi · TOP" loading="lazy" decoding="async" hidden>
               <span class="vk-player-photo-orbit" aria-hidden="true"></span>
               <span class="vk-player-monogram" aria-hidden="true">VG</span>
               <span class="vk-player-photo-caption">TOP · BARÓN LANE</span>
@@ -169,7 +169,7 @@
 
           <article class="vk-player-card" role="listitem" data-role="jungle">
             <div class="vk-player-photo" data-photo-slot="vk-kyro" role="img" aria-label="Fotografía de VK Kyro">
-              <img class="vk-player-photo-img" data-photo-base="media/roster/vk-kyro" alt="VK Kyro · Jungla" loading="lazy" decoding="async" hidden>
+              <img class="vk-player-photo-img" data-photo-base="/media/roster/vk-kyro" alt="VK Kyro · Jungla" loading="lazy" decoding="async" hidden>
               <span class="vk-player-photo-orbit" aria-hidden="true"></span>
               <span class="vk-player-monogram" aria-hidden="true">KY</span>
               <span class="vk-player-photo-caption">JG · JUNGLA</span>
@@ -187,7 +187,7 @@
 
           <article class="vk-player-card" role="listitem" data-role="mid">
             <div class="vk-player-photo" data-photo-slot="vk-mamby" role="img" aria-label="Fotografía de VK Mamby">
-              <img class="vk-player-photo-img" data-photo-base="media/roster/vk-mamby" alt="VK Mamby · MID" loading="lazy" decoding="async" hidden>
+              <img class="vk-player-photo-img" data-photo-base="/media/roster/vk-mamby" alt="VK Mamby · MID" loading="lazy" decoding="async" hidden>
               <span class="vk-player-photo-orbit" aria-hidden="true"></span>
               <span class="vk-player-monogram" aria-hidden="true">VM</span>
               <span class="vk-player-photo-caption">MID · LÍNEA CENTRAL</span>
@@ -205,7 +205,7 @@
 
           <article class="vk-player-card" role="listitem" data-role="mid">
             <div class="vk-player-photo" data-photo-slot="vk-kitty" role="img" aria-label="Fotografía de VK Kitty">
-              <img class="vk-player-photo-img" data-photo-base="media/roster/vk-kitty" alt="VK Kitty · MID" loading="lazy" decoding="async" hidden>
+              <img class="vk-player-photo-img" data-photo-base="/media/roster/vk-kitty" alt="VK Kitty · MID" loading="lazy" decoding="async" hidden>
               <span class="vk-player-photo-orbit" aria-hidden="true"></span>
               <span class="vk-player-monogram" aria-hidden="true">KI</span>
               <span class="vk-player-photo-caption">MID · LÍNEA CENTRAL</span>
@@ -222,7 +222,7 @@
 
           <article class="vk-player-card" role="listitem" data-role="adc">
             <div class="vk-player-photo" data-photo-slot="vk-dk" role="img" aria-label="Fotografía de VK DK">
-              <img class="vk-player-photo-img" data-photo-base="media/roster/vk-dk" alt="VK DK · ADC y coach" loading="lazy" decoding="async" hidden>
+              <img class="vk-player-photo-img" data-photo-base="/media/roster/vk-dk" alt="VK DK · ADC y coach" loading="lazy" decoding="async" hidden>
               <span class="vk-player-photo-orbit" aria-hidden="true"></span>
               <span class="vk-player-monogram" aria-hidden="true">DK</span>
               <span class="vk-player-photo-caption">ADC · DRAGON LANE</span>
@@ -240,7 +240,7 @@
 
           <article class="vk-player-card" role="listitem" data-role="support">
             <div class="vk-player-photo" data-photo-slot="vk-novato" role="img" aria-label="Fotografía de VK Novato">
-              <img class="vk-player-photo-img" data-photo-base="media/roster/vk-novato" alt="VK Novato · Soporte" loading="lazy" decoding="async" hidden>
+              <img class="vk-player-photo-img" data-photo-base="/media/roster/vk-novato" alt="VK Novato · Soporte" loading="lazy" decoding="async" hidden>
               <span class="vk-player-photo-orbit" aria-hidden="true"></span>
               <span class="vk-player-monogram" aria-hidden="true">VN</span>
               <span class="vk-player-photo-caption">SUPP · SOPORTE</span>
@@ -256,7 +256,6 @@
             </div>
           </article>
         </div>
-        <p class="vk-roster-footnote">Las fotografías se cargan automáticamente desde <code>public/media/roster/</code>. Puedes usar WebP, JPG, JPEG o PNG conservando el nombre base de cada jugador.</p>
       </section>
 
       <section class="vk-section" aria-labelledby="modos-title">
@@ -333,7 +332,7 @@
     </div>
   </footer>
 
-  <script src="./js/roster.js" defer></script>
+  <script src="./js/roster.js?v=2" defer></script>
   <script type="module">
     import {loadData} from './js/core.js';
     loadData().catch(error => console.warn('No se pudo actualizar la información de campeones:', error));

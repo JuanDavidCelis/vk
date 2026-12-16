@@ -25,16 +25,19 @@ test('la portada enlaza al roster y presenta los seis miembros oficiales', () =>
 test('cada jugador muestra carril, leyenda y espacio individual de foto', () => {
   for (const [slot, name, role, slogan] of expectedPlayers) {
     assert.ok(html.includes(`data-photo-slot="${slot}"`), `Falta el espacio de foto ${slot}`);
-    assert.ok(html.includes(`data-photo-base="media/roster/${slot}"`), `Falta la ruta de foto ${slot}`);
+    assert.ok(html.includes(`data-photo-base="/media/roster/${slot}"`), `Falta la ruta de foto ${slot}`);
     assert.ok(html.includes(name), `Falta ${name}`);
     assert.ok(html.includes(`>${role}<`), `Falta el rol ${role}`);
     assert.ok(html.includes(slogan), `Falta la leyenda ${slogan}`);
   }
 });
 
-test('las fotos admiten WebP, JPG, JPEG y PNG sin editar el HTML', () => {
+test('las fotos admiten WebP, JPG, JPEG y PNG mediante precarga independiente', () => {
   for (const extension of ['webp', 'jpg', 'jpeg', 'png']) assert.ok(loader.includes(`'${extension}'`));
-  assert.match(html, /src="\.\/js\/roster\.js" defer/);
+  assert.match(loader, /new Image\(\)/);
+  assert.match(loader, /image\.loading = 'eager'/);
+  assert.match(loader, /new URL\(`\$\{base\}\.\$\{extension\}`/);
+  assert.match(html, /src="\.\/js\/roster\.js\?v=2" defer/);
   assert.ok(existsSync(new URL('../public/media/roster/.gitkeep', import.meta.url)));
 });
 
@@ -44,4 +47,13 @@ test('el roster es una fila de seis perfiles en escritorio y deslizable en móvi
   assert.match(css, /scroll-snap-type:x mandatory/);
   assert.match(css, /\.vk-player-photo-img\{[^}]*object-fit:cover/);
   assert.match(css, /\.vk-player-photo-img\[hidden\]\{display:none!important\}/);
+});
+
+test('la portada no expone instrucciones internas para cargar las fotografías', () => {
+  assert.doesNotMatch(html, /Las fotografías se cargan automáticamente desde/);
+  assert.doesNotMatch(html, /Puedes usar WebP, JPG, JPEG o PNG/);
+});
+
+test('las rutas de fotografías son absolutas desde la raíz pública', () => {
+  for (const [slot] of expectedPlayers) assert.ok(html.includes(`data-photo-base="/media/roster/${slot}"`));
 });
