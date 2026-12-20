@@ -725,3 +725,140 @@ body:has(.draft-page-intro) {
   .draft-phase-group-head { font-size:9px; }
   .draft-phase-group-head span { font-size:8px; }
 }
+
+
+/* BAN ICON CONTAINMENT GUARD — prevent phase/bans portraits from escaping their slot. */
+/* The four-phase tracker nests .ph inside .draft-phase-group.  Older rules only
+   positioned #phase > .ph, so nested icons used the section as their containing
+   block and could render at panel/page size. */
+.draft-phase-group .ph {
+  position: relative !important;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  flex: 0 0 27px;
+  width: 27px;
+  min-width: 27px;
+  max-width: 27px;
+  height: 27px;
+  min-height: 27px;
+  max-height: 27px;
+  padding: 0;
+  overflow: hidden !important;
+  box-sizing: border-box;
+  contain: layout paint size;
+}
+.draft-phase-group .ph.pick {
+  flex-basis: 29px !important;
+  width: 29px !important;
+  min-width: 29px !important;
+  max-width: 29px !important;
+}
+.draft-phase-group .ph > .champion-icon {
+  position: absolute !important;
+  inset: 0 !important;
+  display: block !important;
+  flex: none !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  max-height: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: inherit !important;
+  overflow: hidden !important;
+  transform: none !important;
+}
+.draft-phase-group .ph > .champion-icon > img {
+  position: absolute !important;
+  inset: 0 !important;
+  display: block !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  object-fit: cover !important;
+  object-position: center !important;
+  transform: none !important;
+}
+
+/* Ranked mode renders bans in .ban-slot rather than the phase tracker. */
+.bans-row .ban-slot {
+  position: relative !important;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  flex: 0 0 42px;
+  width: 42px;
+  min-width: 42px;
+  max-width: 42px;
+  height: 42px;
+  min-height: 42px;
+  max-height: 42px;
+  padding: 0;
+  overflow: hidden !important;
+  box-sizing: border-box;
+}
+.bans-row .ban-slot > .champion-icon {
+  position: absolute !important;
+  inset: 0 !important;
+  display: block !important;
+  flex: none !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  max-height: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: inherit !important;
+  overflow: hidden !important;
+  transform: none !important;
+}
+.bans-row .ban-slot > .champion-icon > img {
+  position: absolute !important;
+  inset: 0 !important;
+  display: block !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  object-fit: cover !important;
+  object-position: center !important;
+  transform: none !important;
+}
+@media (max-width: 650px) {
+  .bans-row .ban-slot {
+    flex-basis: 26px;
+    width: 26px;
+    min-width: 26px;
+    max-width: 26px;
+    height: 26px;
+    min-height: 26px;
+    max-height: 26px;
+  }
+  .draft-phase-group .ph {
+    flex-basis: 24px;
+    width: 24px;
+    min-width: 24px;
+    max-width: 24px;
+    height: 24px;
+    min-height: 24px;
+    max-height: 24px;
+  }
+  .draft-phase-group .ph.pick {
+    flex-basis: 25px !important;
+    width: 25px !important;
+    min-width: 25px !important;
+    max-width: 25px !important;
+  }
+}
