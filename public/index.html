@@ -4,13 +4,25 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#08070f">
-  <meta name="description" content="VoidKings: equipo competitivo de Wild Rift. Sigue nuestros torneos, resultados, enfrentamientos y prepara drafts con Draft Lab.">
+  <meta name="description" content="VoidKings es un equipo competitivo de Wild Rift. Conoce nuestro roster, resultados, herramientas Draft Lab y postúlate a nuestros tryouts.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="VoidKings — Competencia, resultados y Draft Lab">
-  <meta property="og:description" content="Sigue la actividad competitiva de VoidKings. Victoria 2–0 ante Silent Ascension en El Rey de la Colina 2.">
+  <meta property="og:title" content="VoidKings | Equipo competitivo de Wild Rift">
+  <meta property="og:description" content="Conoce el equipo, explora Draft Lab y aplica a los tryouts de VoidKings.">
   <meta property="og:image" content="/media/el-rey-de-la-colina-2-silent-ascension.webp">
   <meta name="twitter:card" content="summary_large_image">
-  <title>VoidKings Draft Lab — Competitive Suite</title>
+  <title>VoidKings | Equipo competitivo de Wild Rift y Draft Lab</title>
+  <meta property="og:locale" content="es_CO">
+  <meta name="color-scheme" content="dark">
+  <script type="application/ld+json">
+  {
+    "@context":"https://schema.org",
+    "@type":"SportsOrganization",
+    "name":"VoidKings",
+    "sport":"League of Legends: Wild Rift",
+    "description":"Equipo competitivo independiente de Wild Rift.",
+    "sameAs":["https://discord.gg/eGy8CNZhm"]
+  }
+  </script>
   <link rel="preload" href="fonts/big-shoulders-display-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/instrument-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/voidkings.css">
@@ -31,6 +43,7 @@
         <a href="/" class="nav-link active" aria-current="page">Inicio</a>
         <a href="#actualidad" class="nav-link">Actualidad</a>
         <a href="#roster" class="nav-link">Roster</a>
+        <a href="#tryouts" class="nav-link">Tryouts</a>
         <a href="/tournament" class="nav-link">Torneo</a>
         <a href="/ranked" class="nav-link">Clasificatoria</a>
         <a href="https://discord.gg/eGy8CNZhm" class="nav-link nav-link-community" target="_blank" rel="noopener noreferrer">Discord</a>
@@ -48,6 +61,7 @@
           <div class="vk-cta">
             <a href="/tournament" class="btn btn-primary btn-lg">Abrir modo Torneo</a>
             <a href="/ranked" class="btn btn-secondary btn-lg">Entrar a Clasificatoria</a>
+            <a href="#tryouts" class="btn btn-ghost btn-lg">Quiero competir en VoidKings</a>
           </div>
           <ul class="vk-facts" aria-label="Funciones principales">
             <li>Series BO1, BO3 y BO5</li>
@@ -304,6 +318,93 @@
         </ol>
       </section>
 
+      <section class="vk-tryouts-section" id="tryouts" aria-labelledby="tryouts-title">
+        <div class="vk-tryouts-intro">
+          <span class="vk-tryouts-kicker">VOIDKINGS · RECLUTAMIENTO COMPETITIVO</span>
+          <h2 id="tryouts-title">Tu siguiente nivel empieza aquí.</h2>
+          <p>Buscamos jugadores con mentalidad competitiva, comunicación y compromiso para crecer como equipo. Cuéntanos quién eres, cuál es tu posición y cómo juegas.</p>
+          <div class="vk-tryout-values" aria-label="Lo que valoramos">
+            <span>Disciplina</span><span>Comunicación</span><span>Adaptabilidad</span><span>Trabajo en equipo</span>
+          </div>
+          <div class="vk-tryouts-note">
+            <strong>¿Qué pasa después?</strong>
+            <p>Revisaremos tu información y coordinaremos el contacto por Discord para conversar y, si encaja, programar una prueba dentro del juego.</p>
+          </div>
+        </div>
+
+        <form class="vk-tryouts-form" id="tryout-form">
+          <div class="vk-form-heading">
+            <span>FORMULARIO DE POSTULACIÓN</span>
+            <small>Todos los campos marcados con * son obligatorios.</small>
+          </div>
+          <div class="vk-form-grid">
+            <label class="vk-field">
+              <span>Nombre o alias *</span>
+              <input name="playerName" autocomplete="nickname" maxlength="40" placeholder="Cómo te llamamos" required>
+            </label>
+            <label class="vk-field">
+              <span>Riot ID *</span>
+              <input name="riotId" maxlength="50" placeholder="Nombre#TAG" required>
+            </label>
+            <label class="vk-field">
+              <span>Usuario de Discord *</span>
+              <input name="discord" autocomplete="username" maxlength="50" placeholder="tu_usuario" required>
+            </label>
+            <label class="vk-field">
+              <span>Posición principal *</span>
+              <select name="role" required>
+                <option value="">Selecciona tu posición</option>
+                <option value="Barón / TOP">Barón / TOP</option>
+                <option value="Jungla / JG">Jungla / JG</option>
+                <option value="Mid">Mid</option>
+                <option value="Dragón / ADC">Dragón / ADC</option>
+                <option value="Soporte / SUPP">Soporte / SUPP</option>
+                <option value="Flex">Flex / Varias posiciones</option>
+              </select>
+            </label>
+            <label class="vk-field">
+              <span>Rango actual *</span>
+              <select name="rank" required>
+                <option value="">Selecciona tu rango</option>
+                <option>Hierro</option><option>Bronce</option><option>Plata</option>
+                <option>Oro</option><option>Platino</option><option>Esmeralda</option>
+                <option>Diamante</option><option>Maestro</option><option>Gran Maestro</option><option>Soberano</option>
+              </select>
+            </label>
+            <label class="vk-field">
+              <span>Mejor rango alcanzado</span>
+              <input name="peakRank" maxlength="40" placeholder="Ej. Soberano">
+            </label>
+            <label class="vk-field vk-field-wide">
+              <span>Campeones principales *</span>
+              <input name="champions" maxlength="160" placeholder="Escribe 3–5 campeones de tu posición" required>
+            </label>
+            <label class="vk-field vk-field-wide">
+              <span>Disponibilidad semanal *</span>
+              <input name="availability" maxlength="120" placeholder="Días y horarios (incluye zona horaria)" required>
+            </label>
+            <label class="vk-field vk-field-wide">
+              <span>Experiencia competitiva y motivación *</span>
+              <textarea name="experience" rows="4" maxlength="700" placeholder="Cuéntanos si has jugado torneos, scrims o equipos y por qué quieres unirte a VoidKings." required></textarea>
+            </label>
+          </div>
+          <label class="vk-consent">
+            <input type="checkbox" name="consent" required>
+            <span>Autorizo a VoidKings a utilizar estos datos únicamente para revisar mi postulación y contactarme sobre el proceso de tryouts.</span>
+          </label>
+          <button class="btn btn-primary btn-lg vk-submit" type="submit">Preparar mi postulación <span aria-hidden="true">↗</span></button>
+          <p class="vk-form-help" id="tryout-status" role="status" aria-live="polite">Al enviar, se preparará un mensaje con tus respuestas para compartirlo con el equipo por Discord. No almacenamos tus datos en esta página.</p>
+          <div class="vk-application-output" id="tryout-output" hidden>
+            <label for="tryout-message">Tu postulación está lista. Si no se copió automáticamente, copia este mensaje:</label>
+            <textarea id="tryout-message" rows="10" readonly></textarea>
+            <div class="vk-application-actions">
+              <button class="btn btn-secondary" type="button" id="copy-tryout">Copiar postulación</button>
+              <a class="btn btn-primary" href="https://discord.gg/eGy8CNZhm" target="_blank" rel="noopener noreferrer">Abrir Discord</a>
+            </div>
+          </div>
+        </form>
+      </section>
+
       <section class="vk-section" aria-labelledby="comunidad-title">
         <div class="vk-community">
           <div>
@@ -333,6 +434,7 @@
   </footer>
 
   <script src="./js/roster.js?v=2" defer></script>
+  <script src="./js/tryouts.js?v=1" defer></script>
   <script type="module">
     import {loadData} from './js/core.js';
     loadData().catch(error => console.warn('No se pudo actualizar la información de campeones:', error));
