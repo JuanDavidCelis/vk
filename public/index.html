@@ -41,11 +41,13 @@
       </a>
       <nav class="nav-main" aria-label="Navegación principal">
         <a href="/" class="nav-link active" aria-current="page">Inicio</a>
-        <a href="#actualidad" class="nav-link">Actualidad</a>
         <a href="#roster" class="nav-link">Roster</a>
         <a href="#tryouts" class="nav-link">Tryouts</a>
-        <a href="/tournament" class="nav-link">Torneo</a>
-        <a href="/ranked" class="nav-link">Clasificatoria</a>
+        <a href="#competitividad" class="nav-link">Competitividad</a>
+        <a href="#actualidad" class="nav-link">Noticias</a>
+        <a href="#comunidad" class="nav-link">Comunidad</a>
+        <a href="#contacto" class="nav-link">Contacto</a>
+        <a href="/tournament" class="nav-link">Draft Lab</a>
         <a href="https://discord.gg/eGy8CNZhm" class="nav-link nav-link-community" target="_blank" rel="noopener noreferrer">Discord</a>
       </nav>
     </div>
@@ -54,104 +56,14 @@
   <main id="contenido">
     <div class="vk-wrap">
 
-      <section class="vk-hero" aria-labelledby="hero-title">
-        <div class="vk-hero-copy">
-          <h1 id="hero-title"><span>Draft</span><span>Lab</span></h1>
-          <p class="vk-lead">La sala de drafts de VoidKings, equipo competitivo de Wild Rift. Prepara series, registra picks y bans, y lee la composición antes de que empiece la partida.</p>
-          <div class="vk-cta">
-            <a href="/tournament" class="btn btn-primary btn-lg">Abrir modo Torneo</a>
-            <a href="/ranked" class="btn btn-secondary btn-lg">Entrar a Clasificatoria</a>
-            <a href="#tryouts" class="btn btn-ghost btn-lg">Quiero competir en VoidKings</a>
-          </div>
-          <ul class="vk-facts" aria-label="Funciones principales">
-            <li>Series BO1, BO3 y BO5</li>
-            <li>Fearless Draft</li>
-            <li>Builds y runas</li>
-          </ul>
+            <section class="vk-section" id="identidad" aria-labelledby="identidad-title">
+        <div class="vk-head">
+          <h2 id="identidad-title">Quiénes somos</h2>
+          <p>VoidKings es un equipo competitivo de Wild Rift con identidad propia, mentalidad de crecimiento y objetivos claros en torneo.</p>
         </div>
-
-        <figure class="vk-board" role="img" aria-label="Ilustración de un draft en curso: cinco bans y cinco picks por lado, con el emblema de VoidKings al centro">
-          <div class="vk-board-bans" aria-hidden="true">
-            <div class="vk-bans b"><i style="--i:0"></i><i style="--i:2"></i><i style="--i:4"></i><i style="--i:6"></i><i style="--i:8"></i></div>
-            <div class="vk-bans r"><i style="--i:1"></i><i style="--i:3"></i><i style="--i:5"></i><i style="--i:7"></i><i style="--i:9"></i></div>
-          </div>
-          <div class="vk-stage" aria-hidden="true">
-            <div class="vk-picks b">
-              <span class="on" style="--i:0">Barón</span>
-              <span class="on" style="--i:3">Jungla</span>
-              <span class="now">Mid</span>
-              <span>ADC</span>
-              <span>Soporte</span>
-            </div>
-            <div class="vk-emblem"><img src="vk-emblem.png" alt=""></div>
-            <div class="vk-picks r">
-              <span class="on" style="--i:1">Barón</span>
-              <span class="on" style="--i:2">Jungla</span>
-              <span>Mid</span>
-              <span>ADC</span>
-              <span>Soporte</span>
-            </div>
-          </div>
-          <div class="vk-turn" aria-hidden="true">
-            <strong>Turno de VoidKings</strong>
-            <small>Pick 5</small>
-            <b>0:24</b>
-            <i></i>
-          </div>
-        </figure>
+        <p>Somos seis jugadores, cinco carriles y una sola corona. Competimos con disciplina, comunicación y adaptabilidad.</p>
       </section>
-
-      <!-- ACTUALIDAD COMPETITIVA: coloca aquí los anuncios y resultados más recientes. -->
-      <section class="vk-news-section" id="actualidad" aria-labelledby="actualidad-title">
-        <div class="vk-news-heading">
-          <div>
-            <span class="vk-news-kicker">VOIDKINGS · ACTUALIDAD COMPETITIVA</span>
-            <h2 id="actualidad-title">La competencia también se cuenta.</h2>
-          </div>
-          <p>Torneos, enfrentamientos y resultados de nuestro recorrido competitivo. Aquí encontrarás las novedades más recientes del equipo.</p>
-        </div>
-
-        <article class="vk-news-card" aria-labelledby="news-el-rey-title">
-          <div class="vk-news-artwork">
-            <img src="media/el-rey-de-la-colina-2-silent-ascension.webp"
-                 alt="Gráfica del torneo El Rey de la Colina 2: Silent Ascension frente a VoidKings."
-                 width="1600" height="900" fetchpriority="high">
-            <span class="vk-news-artwork-label">EL REY DE LA COLINA 2</span>
-          </div>
-
-          <div class="vk-news-copy">
-            <div class="vk-news-meta">
-              <span class="vk-news-status"><i aria-hidden="true"></i> RESULTADO FINAL</span>
-              <time datetime="2026-12-14">14 DIC 2026</time>
-            </div>
-            <p class="vk-news-event">TORNEO · EL REY DE LA COLINA 2</p>
-            <h3 id="news-el-rey-title">Victoria 2–0 ante Silent Ascension.</h3>
-            <p class="vk-news-summary">Silent Ascension fue el primer rival de VoidKings en el torneo. Cerramos el enfrentamiento con una victoria por dos partidas a cero.</p>
-
-            <div class="vk-news-scoreboard" role="group" aria-label="Resultado final: VoidKings 2, Silent Ascension 0">
-              <div class="vk-news-team vk-news-team-home">
-                <span class="vk-news-team-mark" aria-hidden="true">VK</span>
-                <strong>VOIDKINGS</strong>
-              </div>
-              <div class="vk-news-score" aria-hidden="true">
-                <strong>2</strong><span>:</span><strong>0</strong>
-              </div>
-              <div class="vk-news-team vk-news-team-away">
-                <span class="vk-news-team-mark" aria-hidden="true">SA</span>
-                <strong>SILENT<br>ASCENSION</strong>
-              </div>
-            </div>
-
-            <div class="vk-news-footer">
-              <span class="vk-news-victory"><b aria-hidden="true">✓</b> VICTORIA VOIDKINGS</span>
-              <a href="https://discord.gg/eGy8CNZhm" target="_blank" rel="noopener noreferrer">Sigue nuestro recorrido <span aria-hidden="true">↗</span></a>
-            </div>
-          </div>
-        </article>
-      </section>
-
-      <!-- ROSTER OFICIAL: las fotos se cargan desde public/media/roster/ sin editar esta página. -->
-      <section class="vk-roster-section" id="roster" aria-labelledby="roster-title">
+<section class="vk-roster-section" id="roster" aria-labelledby="roster-title">
         <div class="vk-roster-heading">
           <div>
             <span class="vk-roster-kicker">VOIDKINGS · PLANTILLA OFICIAL</span>
@@ -272,52 +184,6 @@
         </div>
       </section>
 
-      <section class="vk-section" aria-labelledby="modos-title">
-        <div class="vk-head">
-          <h2 id="modos-title">Elige tu sala de draft</h2>
-          <p>Cada modo guarda su propio estado en el navegador, así que puedes alternar entre una serie y una partida clasificatoria sin perder nada.</p>
-        </div>
-        <div class="vk-mode-grid">
-          <a class="vk-mode vk-mode-tournament" href="/tournament">
-            <span class="vk-mode-mark" aria-hidden="true">BO3</span>
-            <h3>Modo Torneo</h3>
-            <p>Administra series BO1, BO3 y BO5, registra picks y bans, controla el Fearless Draft y conserva el historial de cada partida.</p>
-            <span class="vk-mode-go">Abrir consola de torneo</span>
-          </a>
-          <a class="vk-mode vk-mode-ranked" href="/ranked">
-            <span class="vk-mode-mark" aria-hidden="true">20</span>
-            <h3>Modo Clasificatoria</h3>
-            <p>Prueba respuestas de draft, alterna entre lado azul y rojo y registra las selecciones de ambos equipos en una sola partida.</p>
-            <span class="vk-mode-go">Abrir clasificatoria</span>
-          </a>
-        </div>
-      </section>
-
-      <section class="vk-section" aria-labelledby="apoyo-title">
-        <h2 id="apoyo-title">Información mientras decides</h2>
-        <div class="vk-tools-list">
-          <article class="vk-tool">
-            <h3>Análisis de composición</h3>
-            <p>Revisa counters, sinergias, distribución de daño, arquetipos y fortalezas de la composición durante la selección.</p>
-            <a href="/tournament">Analizar una composición</a>
-          </article>
-          <article class="vk-tool">
-            <h3>Builds y runas</h3>
-            <p>Consulta objetos, encantamientos, hechizos, runas y orden de habilidades por campeón y posición, con WildRiftMeta como fuente.</p>
-            <a href="/ranked">Consultar durante el draft</a>
-          </article>
-        </div>
-      </section>
-
-      <section class="vk-section" aria-labelledby="metodo-title">
-        <h2 id="metodo-title">Piensa el draft. Controla la partida.</h2>
-        <ol class="vk-steps">
-          <li><strong>Lee el meta</strong><span>Identifica prioridades, flex picks y amenazas.</span></li>
-          <li><strong>Construye la respuesta</strong><span>Equilibra frontline, daño, engage y escalado.</span></li>
-          <li><strong>Cierra la composición</strong><span>Guarda el draft y revisa el resultado de la serie.</span></li>
-        </ol>
-      </section>
-
       <section class="vk-tryouts-section" id="tryouts" aria-labelledby="tryouts-title">
         <div class="vk-tryouts-intro">
           <span class="vk-tryouts-kicker">VOIDKINGS · RECLUTAMIENTO COMPETITIVO</span>
@@ -405,7 +271,62 @@
         </form>
       </section>
 
-      <section class="vk-section" aria-labelledby="comunidad-title">
+      <section class="vk-news-section" id="competitividad" aria-labelledby="competitividad-title">
+        <div class="vk-news-heading">
+          <div>
+            <span class="vk-news-kicker">VOIDKINGS · ACTUALIDAD COMPETITIVA</span>
+            <h2 id="competitividad-title">Trayectoria, resultados y torneos.</h2>
+          </div>
+          <p>Torneos, enfrentamientos y resultados de nuestro recorrido competitivo. Aquí encontrarás las novedades más recientes del equipo.</p>
+        </div>
+
+        <article class="vk-news-card" aria-labelledby="news-el-rey-title">
+          <div class="vk-news-artwork">
+            <img src="media/el-rey-de-la-colina-2-silent-ascension.webp"
+                 alt="Gráfica del torneo El Rey de la Colina 2: Silent Ascension frente a VoidKings."
+                 width="1600" height="900" fetchpriority="high">
+            <span class="vk-news-artwork-label">EL REY DE LA COLINA 2</span>
+          </div>
+
+          <div class="vk-news-copy">
+            <div class="vk-news-meta">
+              <span class="vk-news-status"><i aria-hidden="true"></i> RESULTADO FINAL</span>
+              <time datetime="2026-12-14">14 DIC 2026</time>
+            </div>
+            <p class="vk-news-event">TORNEO · EL REY DE LA COLINA 2</p>
+            <h3 id="news-el-rey-title">Victoria 2–0 ante Silent Ascension.</h3>
+            <p class="vk-news-summary">Silent Ascension fue el primer rival de VoidKings en el torneo. Cerramos el enfrentamiento con una victoria por dos partidas a cero.</p>
+
+            <div class="vk-news-scoreboard" role="group" aria-label="Resultado final: VoidKings 2, Silent Ascension 0">
+              <div class="vk-news-team vk-news-team-home">
+                <span class="vk-news-team-mark" aria-hidden="true">VK</span>
+                <strong>VOIDKINGS</strong>
+              </div>
+              <div class="vk-news-score" aria-hidden="true">
+                <strong>2</strong><span>:</span><strong>0</strong>
+              </div>
+              <div class="vk-news-team vk-news-team-away">
+                <span class="vk-news-team-mark" aria-hidden="true">SA</span>
+                <strong>SILENT<br>ASCENSION</strong>
+              </div>
+            </div>
+
+            <div class="vk-news-footer">
+              <span class="vk-news-victory"><b aria-hidden="true">✓</b> VICTORIA VOIDKINGS</span>
+              <a href="https://discord.gg/eGy8CNZhm" target="_blank" rel="noopener noreferrer">Sigue nuestro recorrido <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- ROSTER OFICIAL: las fotos se cargan desde public/media/roster/ sin editar esta página. -->
+            <section class="vk-section" id="actualidad" aria-labelledby="noticias-title">
+        <div class="vk-head">
+          <h2 id="noticias-title">Noticias</h2>
+          <p>Anuncios, incorporaciones, resultados y novedades del equipo.</p>
+        </div>
+      </section>
+<section class="vk-section" id="comunidad" aria-labelledby="comunidad-title">
         <div class="vk-community">
           <div>
             <h2 id="comunidad-title">La práctica también se gana en equipo</h2>
@@ -422,7 +343,63 @@
         </div>
       </section>
 
-    </div>
+          <section class="vk-section" id="contacto" aria-labelledby="contacto-title">
+        <div class="vk-head">
+          <h2 id="contacto-title">Contacto</h2>
+          <p>Oportunidades de colaboración y patrocinio. Escríbenos por Discord.</p>
+        </div>
+        <div class="vk-cta">
+          <a class="btn btn-primary btn-lg" href="https://discord.gg/eGy8CNZhm" target="_blank" rel="noopener noreferrer">Contactar por Discord</a>
+        </div>
+      </section>
+<section class="vk-section" aria-labelledby="modos-title">
+        <div class="vk-head">
+          <h2 id="modos-title">Elige tu sala de draft</h2>
+          <p>Cada modo guarda su propio estado en el navegador, así que puedes alternar entre una serie y una partida clasificatoria sin perder nada.</p>
+        </div>
+        <div class="vk-mode-grid">
+          <a class="vk-mode vk-mode-tournament" href="/tournament">
+            <span class="vk-mode-mark" aria-hidden="true">BO3</span>
+            <h3>Modo Torneo</h3>
+            <p>Administra series BO1, BO3 y BO5, registra picks y bans, controla el Fearless Draft y conserva el historial de cada partida.</p>
+            <span class="vk-mode-go">Abrir consola de torneo</span>
+          </a>
+          <a class="vk-mode vk-mode-ranked" href="/ranked">
+            <span class="vk-mode-mark" aria-hidden="true">20</span>
+            <h3>Modo Clasificatoria</h3>
+            <p>Prueba respuestas de draft, alterna entre lado azul y rojo y registra las selecciones de ambos equipos en una sola partida.</p>
+            <span class="vk-mode-go">Abrir clasificatoria</span>
+          </a>
+        </div>
+      </section>
+
+      <section class="vk-section" aria-labelledby="apoyo-title">
+        <h2 id="apoyo-title">Información mientras decides</h2>
+        <div class="vk-tools-list">
+          <article class="vk-tool">
+            <h3>Análisis de composición</h3>
+            <p>Revisa counters, sinergias, distribución de daño, arquetipos y fortalezas de la composición durante la selección.</p>
+            <a href="/tournament">Analizar una composición</a>
+          </article>
+          <article class="vk-tool">
+            <h3>Builds y runas</h3>
+            <p>Consulta objetos, encantamientos, hechizos, runas y orden de habilidades por campeón y posición, con WildRiftMeta como fuente.</p>
+            <a href="/ranked">Consultar durante el draft</a>
+          </article>
+        </div>
+      </section>
+
+      <section class="vk-section" aria-labelledby="metodo-title">
+        <h2 id="metodo-title">Piensa el draft. Controla la partida.</h2>
+        <ol class="vk-steps">
+          <li><strong>Lee el meta</strong><span>Identifica prioridades, flex picks y amenazas.</span></li>
+          <li><strong>Construye la respuesta</strong><span>Equilibra frontline, daño, engage y escalado.</span></li>
+          <li><strong>Cierra la composición</strong><span>Guarda el draft y revisa el resultado de la serie.</span></li>
+        </ol>
+      </section>
+
+      
+</div>
   </main>
 
   <footer class="vk-footer">
