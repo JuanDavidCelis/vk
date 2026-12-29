@@ -674,3 +674,15 @@ body .champion-grid{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}
 @media(prefers-reduced-motion:reduce){
   .vk-field input,.vk-field select,.vk-field textarea{transition:none}
 }
+
+/* ---------- Portada centrada en el equipo ---------- */
+.vk-team-hero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);align-items:center;gap:40px;padding:clamp(40px,7vw,96px) 0}
+.vk-team-hero h1{margin:0;font:900 clamp(64px,12vw,168px)/.85 var(--font-display);text-transform:uppercase;color:var(--vk-ink)}
+.vk-team-motto{margin:18px 0 8px;font:700 clamp(24px,3vw,38px)/1.1 var(--font-display);color:var(--vk-violet-hi)}
+.vk-team-hero>img{width:100%;height:auto;max-width:460px;justify-self:center}
+.vk-team-last{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:32px;padding:14px 0;border-block:1px solid var(--vk-line);color:var(--vk-ink);text-decoration:none}
+.vk-team-last strong{color:var(--vk-gilt)}
+.vk-team-last:hover strong{text-decoration:underline}
+.home-page section[id]{scroll-margin-top:120px}
+.vk-footer-tools{font-size:13px}
+@media(max-width:760px){.vk-team-hero{grid-template-columns:1fr;gap:16px}.vk-team-hero>img{order:-1;max-width:220px}}

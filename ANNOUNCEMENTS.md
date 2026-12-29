@@ -6,7 +6,7 @@ La sección **Actualidad competitiva** de la portada se encuentra en `public/ind
 
 1. Copia la nueva gráfica a `public/media/` en formato WebP, JPG o PNG.
 2. En `public/index.html`, localiza `section#actualidad` y actualiza el artículo `article.vk-news-card`.
-3. Cambia la imagen, su texto alternativo, la fecha (`time[datetime]`), el torneo, el rival, el resultado y el resumen.
+3. Actualiza también el enlace `a.vk-team-last` de la cabecera (último resultado). Cambia la imagen, su texto alternativo, la fecha (`time[datetime]`), el torneo, el rival, el resultado y el resumen.
 4. Conserva el atributo `aria-label` del marcador actualizado para que el resultado también sea accesible para lectores de pantalla.
 
 ## Añadir un anuncio anterior al historial

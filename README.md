@@ -1,6 +1,6 @@
-# VoidKings Draft Lab
+# VoidKings
 
-Suite web competitiva para preparar drafts de Wild Rift. Incluye modo Torneo, modo Clasificatoria, análisis de composiciones y consulta de builds/runas.
+Sitio del equipo competitivo de Wild Rift (roster, resultados, scrims y tryouts). Como herramienta interna incluye Draft Lab, con modo Torneo, modo Clasificatoria, análisis de composiciones y consulta de builds/runas.
 
 ## Requisitos
 
