@@ -42,7 +42,7 @@
       </a>
       <nav class="nav-main" aria-label="Navegación principal">
         <a href="/" class="nav-link active" aria-current="page">Equipo</a>
-        <a href="#roster" class="nav-link">Roster</a>
+        <a href="/roster" class="nav-link">Roster</a>
         <a href="#actualidad" class="nav-link">Resultados</a>
         <a href="#scrims" class="nav-link">Scrims</a>
         <a href="#tryouts" class="nav-link">Tryouts</a>
@@ -54,9 +54,11 @@
   <main id="contenido">
     <div class="vk-wrap">
       <section class="vk-team-hero" aria-labelledby="equipo-title">
-        <h1 id="equipo-title" class="vk-sr">VoidKings, equipo de esports de Wild Rift</h1>
-        <img class="vk-banner" src="media/vk-banner.webp" alt="Estandarte de VoidKings Esports Team" width="1672" height="941" fetchpriority="high">
+        
+        <img class="vk-banner-bg" src="media/vk-banner.webp" alt="" width="1672" height="941" fetchpriority="high">
         <div class="vk-hero-bar">
+          <span class="vk-hero-kicker">Esports team · Wild Rift</span>
+          <h1 id="equipo-title">VoidKings</h1>
           <p class="vk-team-motto">Seis jugadores. Una sola corona.</p>
           <div class="vk-cta"><a class="btn btn-primary btn-lg" href="#tryouts">Postularme al equipo</a><a class="btn btn-secondary btn-lg" href="#scrims">Retarnos a un scrim</a></div>
         </div>
@@ -65,89 +67,12 @@
 
       
 
-      <section class="vk-roster-section" id="roster" aria-labelledby="roster-title">
-        <h2 id="roster-title" class="vk-sr">Roster oficial</h2>
-        <img class="vk-roster-banner" src="media/vk-roster-banner.webp" alt="VoidKings Roster: un equipo, una corona, un objetivo" width="1672" height="941" loading="lazy">
-        <div class="vk-roster-grid" role="list" aria-label="Roster oficial de VoidKings">
-          <article class="vk-player-card" role="listitem" data-role="top">
-            <div class="vk-player-photo" data-photo-slot="vk-gutsi">
-              <img class="vk-player-photo-img" data-photo-base="/media/roster/vk-gutsi" alt="VK GUTSI · TOP" loading="lazy" decoding="async" hidden>
-              <span class="vk-player-monogram" aria-hidden="true">GU</span>
-            </div>
-            <div class="vk-player-info">
-              <div class="vk-player-tags"><span class="vk-player-role">TOP</span><span class="vk-player-lane">Barón</span></div>
-              <h3>VK GUTSI</h3>
-              <span class="vk-player-slogan">TANQUES IMPARABLES</span>
-              <div class="vk-player-stats"><div class="vk-main"><small>MAIN</small><strong>Fiora</strong></div></div>
-              
-            </div>
-          </article>
-          <article class="vk-player-card" role="listitem" data-role="jungle">
-            <div class="vk-player-photo" data-photo-slot="vk-kyro">
-              <img class="vk-player-photo-img" data-photo-base="/media/roster/vk-kyro" alt="VK KYRO · JG" loading="lazy" decoding="async" hidden>
-              <span class="vk-player-monogram" aria-hidden="true">KY</span>
-            </div>
-            <div class="vk-player-info">
-              <div class="vk-player-tags"><span class="vk-player-role">JG</span><span class="vk-player-lane">Jungla</span></div>
-              <h3>VK KYRO</h3>
-              <span class="vk-player-slogan">EL RITMO DE LA JUNGLA</span>
-              <div class="vk-player-stats"><div class="vk-main"><small>MAIN</small><strong>Pantheon</strong></div></div>
-              <span class="vk-player-leadership"><i aria-hidden="true"></i> CAPITÁN · SHOT CALLER</span>
-            </div>
-          </article>
-          <article class="vk-player-card" role="listitem" data-role="mid">
-            <div class="vk-player-photo" data-photo-slot="vk-mamby">
-              <img class="vk-player-photo-img" data-photo-base="/media/roster/vk-mamby" alt="VK MAMBY · MID" loading="lazy" decoding="async" hidden>
-              <span class="vk-player-monogram" aria-hidden="true">MA</span>
-            </div>
-            <div class="vk-player-info">
-              <div class="vk-player-tags"><span class="vk-player-role">MID</span><span class="vk-player-lane">Central</span></div>
-              <h3>VK MAMBY</h3>
-              <span class="vk-player-slogan">LA VOZ QUE CONECTA EL MAPA</span>
-              <div class="vk-player-stats"><div class="vk-rank"><img src="media/ranks/retador.svg" alt="" width="44" height="44"><span><small>ELO</small><strong>Retador</strong></span></div><div class="vk-main"><small>MAIN</small><strong>Syndra</strong></div></div>
-              
-            </div>
-          </article>
-          <article class="vk-player-card" role="listitem" data-role="mid">
-            <div class="vk-player-photo" data-photo-slot="vk-kitty">
-              <img class="vk-player-photo-img" data-photo-base="/media/roster/vk-kitty" alt="VK KITTY · MID" loading="lazy" decoding="async" hidden>
-              <span class="vk-player-monogram" aria-hidden="true">KI</span>
-            </div>
-            <div class="vk-player-info">
-              <div class="vk-player-tags"><span class="vk-player-role">MID</span><span class="vk-player-lane">Central</span></div>
-              <h3>VK KITTY</h3>
-              <span class="vk-player-slogan">OTRA CARTA PARA EL CARRIL CENTRAL</span>
-              <div class="vk-player-stats"><div class="vk-rank"><img src="media/ranks/soberano.svg" alt="" width="44" height="44"><span><small>ELO</small><strong>Soberano</strong></span></div><div class="vk-main"><small>MAIN</small><strong>Katarina</strong></div></div>
-              
-            </div>
-          </article>
-          <article class="vk-player-card" role="listitem" data-role="adc">
-            <div class="vk-player-photo" data-photo-slot="vk-dk">
-              <img class="vk-player-photo-img" data-photo-base="/media/roster/vk-dk" alt="VK DK · ADC" loading="lazy" decoding="async" hidden>
-              <span class="vk-player-monogram" aria-hidden="true">DK</span>
-            </div>
-            <div class="vk-player-info">
-              <div class="vk-player-tags"><span class="vk-player-role">ADC</span><span class="vk-player-lane">Dragón</span></div>
-              <h3>VK DK</h3>
-              <span class="vk-player-slogan">PRECISIÓN EN CARRIL. VISIÓN EN DRAFT.</span>
-              <div class="vk-player-stats"><div class="vk-rank"><img src="media/ranks/retador.svg" alt="" width="44" height="44"><span><small>ELO</small><strong>Retador</strong></span></div><div class="vk-main"><small>MAIN</small><strong>Varus</strong></div></div>
-              
-            </div>
-          </article>
-          <article class="vk-player-card" role="listitem" data-role="support">
-            <div class="vk-player-photo" data-photo-slot="vk-novato">
-              <img class="vk-player-photo-img" data-photo-base="/media/roster/vk-novato" alt="VK NOVA · SUPP" loading="lazy" decoding="async" hidden>
-              <span class="vk-player-monogram" aria-hidden="true">NO</span>
-            </div>
-            <div class="vk-player-info">
-              <div class="vk-player-tags"><span class="vk-player-role">SUPP</span><span class="vk-player-lane">Soporte</span></div>
-              <h3>VK NOVA</h3>
-              <span class="vk-player-slogan">EL ENLACE DE LA COMPOSICIÓN</span>
-              <div class="vk-player-stats"><div class="vk-main"><small>MAIN</small><strong>Nautilus</strong></div></div>
-              
-            </div>
-          </article>
-        </div>
+      <section class="vk-meet" id="equipo" aria-labelledby="meet-title">
+        <h2 id="meet-title">Conoce a nuestro equipo</h2>
+        <a class="vk-meet-card" href="/roster">
+          <img src="media/vk-roster-banner.webp" alt="Roster de VoidKings" width="1672" height="941" loading="lazy">
+          <span class="btn btn-primary btn-lg">Ver el roster</span>
+        </a>
       </section>
 
       <section class="vk-news-section" id="actualidad" aria-labelledby="actualidad-title">
@@ -313,8 +238,6 @@
       </div>
     </div>
   </footer>
-
-  <script src="./js/roster.js?v=2" defer></script>
   <script src="./js/tryouts.js?v=1" defer></script>
 </body>
 </html>

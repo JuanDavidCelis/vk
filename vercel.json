@@ -21,6 +21,10 @@
       "dest": "/public/tournament.html"
     },
     {
+      "src": "/roster",
+      "dest": "/public/roster.html"
+    },
+    {
       "src": "/ranked",
       "dest": "/public/ranked.html"
     },

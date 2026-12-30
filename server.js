@@ -203,7 +203,7 @@ const server = http.createServer(async (req, res) => {
       finally { globalThis.syncing = false; }
     }
     if (url.pathname === '/api/sync' && req.method === 'GET') return send(res, 405, { error: 'Usa POST para iniciar la sincronización.' });
-    const pageRoutes = { '/': 'index.html', '/tournament': 'tournament.html', '/ranked': 'ranked.html' };
+    const pageRoutes = { '/': 'index.html', '/tournament': 'tournament.html', '/ranked': 'ranked.html', '/roster': 'roster.html' };
     const file = pageRoutes[url.pathname] || url.pathname.slice(1);
     const full = path.resolve(PUBLIC_DIR, file);
     if (!full.startsWith(PUBLIC_DIR + path.sep)) return send(res, 403, { error: 'Ruta no permitida.' });

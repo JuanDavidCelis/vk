@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 
-const html = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
+const html = readFileSync(new URL('../public/roster.html', import.meta.url), 'utf8');
 const css = readFileSync(new URL('../public/css/voidkings.css', import.meta.url), 'utf8');
 const loader = readFileSync(new URL('../public/js/roster.js', import.meta.url), 'utf8');
 
@@ -12,11 +12,11 @@ const expectedPlayers = [
   ['vk-mamby', 'VK MAMBY', 'MID', 'LA VOZ QUE CONECTA EL MAPA'],
   ['vk-kitty', 'VK KITTY', 'MID', 'OTRA CARTA PARA EL CARRIL CENTRAL'],
   ['vk-dk', 'VK DK', 'ADC', 'PRECISIÓN EN CARRIL. VISIÓN EN DRAFT.'],
-  ['vk-novato', 'VK NOVA', 'SUPP', 'EL ENLACE DE LA COMPOSICIÓN'],
+  ['vk-novato', 'VK NOVATO', 'SUPP', 'EL ENLACE DE LA COMPOSICIÓN'],
 ];
 
 test('la portada enlaza al roster y presenta los seis miembros oficiales', () => {
-  assert.match(html, /href="#roster"[^>]*>Roster</);
+  assert.match(html, /href="\/roster"[^>]*>Roster</);
   assert.match(html, /<section class="vk-roster-section" id="roster"/);
   assert.equal((html.match(/class="vk-player-card"/g) ?? []).length, 6);
   for (const [, name] of expectedPlayers) assert.ok(html.includes(name), `Falta ${name}`);
