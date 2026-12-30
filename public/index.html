@@ -8,7 +8,7 @@
   <meta property="og:type" content="website">
   <meta property="og:title" content="VoidKings | Equipo competitivo de Wild Rift">
   <meta property="og:description" content="Roster, resultados, scrims y tryouts de VoidKings.">
-  <meta property="og:image" content="/media/el-rey-de-la-colina-2-silent-ascension.webp">
+  <meta property="og:image" content="media/vk-banner.webp">
   <meta name="twitter:card" content="summary_large_image">
   <title>VoidKings | Equipo competitivo de Wild Rift</title>
   <meta property="og:locale" content="es_CO">
@@ -54,17 +54,100 @@
   <main id="contenido">
     <div class="vk-wrap">
       <section class="vk-team-hero" aria-labelledby="equipo-title">
-        <div>
-          <h1 id="equipo-title">VoidKings</h1>
-          <p class="vk-team-motto">Seis jugadores. Cinco carriles. Una sola corona.</p>
-          <p>Equipo competitivo de Wild Rift. Competimos con disciplina, comunicación y adaptabilidad.</p>
-          <div class="vk-cta">
-            <a class="btn btn-primary btn-lg" href="#tryouts">Postularme al equipo</a>
-            <a class="btn btn-secondary btn-lg" href="#scrims">Retarnos a un scrim</a>
-          </div>
-          <a class="vk-team-last" href="#actualidad"><span>Último resultado</span><strong>VoidKings 2–0 Silent Ascension</strong><span>El Rey de la Colina 2</span></a>
+        <h1 id="equipo-title" class="vk-sr">VoidKings, equipo de esports de Wild Rift</h1>
+        <img class="vk-banner" src="media/vk-banner.webp" alt="Estandarte de VoidKings Esports Team" width="1672" height="941" fetchpriority="high">
+        <div class="vk-hero-bar">
+          <p class="vk-team-motto">Seis jugadores. Una sola corona.</p>
+          <div class="vk-cta"><a class="btn btn-primary btn-lg" href="#tryouts">Postularme al equipo</a><a class="btn btn-secondary btn-lg" href="#scrims">Retarnos a un scrim</a></div>
         </div>
-        <img src="media/vk-hero.webp" alt="Emblema de VoidKings" width="720" height="720" fetchpriority="high">
+        <a class="vk-team-last" href="#actualidad"><span>Último resultado</span><strong>VoidKings 2–0 Silent Ascension</strong><span>El Rey de la Colina 2</span></a>
+      </section>
+
+      
+
+      <section class="vk-roster-section" id="roster" aria-labelledby="roster-title">
+        <h2 id="roster-title" class="vk-sr">Roster oficial</h2>
+        <img class="vk-roster-banner" src="media/vk-roster-banner.webp" alt="VoidKings Roster: un equipo, una corona, un objetivo" width="1672" height="941" loading="lazy">
+        <div class="vk-roster-grid" role="list" aria-label="Roster oficial de VoidKings">
+          <article class="vk-player-card" role="listitem" data-role="top">
+            <div class="vk-player-photo" data-photo-slot="vk-gutsi">
+              <img class="vk-player-photo-img" data-photo-base="/media/roster/vk-gutsi" alt="VK GUTSI · TOP" loading="lazy" decoding="async" hidden>
+              <span class="vk-player-monogram" aria-hidden="true">GU</span>
+            </div>
+            <div class="vk-player-info">
+              <div class="vk-player-tags"><span class="vk-player-role">TOP</span><span class="vk-player-lane">Barón</span></div>
+              <h3>VK GUTSI</h3>
+              <span class="vk-player-slogan">TANQUES IMPARABLES</span>
+              <div class="vk-player-stats"><div class="vk-main"><small>MAIN</small><strong>Fiora</strong></div></div>
+              
+            </div>
+          </article>
+          <article class="vk-player-card" role="listitem" data-role="jungle">
+            <div class="vk-player-photo" data-photo-slot="vk-kyro">
+              <img class="vk-player-photo-img" data-photo-base="/media/roster/vk-kyro" alt="VK KYRO · JG" loading="lazy" decoding="async" hidden>
+              <span class="vk-player-monogram" aria-hidden="true">KY</span>
+            </div>
+            <div class="vk-player-info">
+              <div class="vk-player-tags"><span class="vk-player-role">JG</span><span class="vk-player-lane">Jungla</span></div>
+              <h3>VK KYRO</h3>
+              <span class="vk-player-slogan">EL RITMO DE LA JUNGLA</span>
+              <div class="vk-player-stats"><div class="vk-main"><small>MAIN</small><strong>Pantheon</strong></div></div>
+              <span class="vk-player-leadership"><i aria-hidden="true"></i> CAPITÁN · SHOT CALLER</span>
+            </div>
+          </article>
+          <article class="vk-player-card" role="listitem" data-role="mid">
+            <div class="vk-player-photo" data-photo-slot="vk-mamby">
+              <img class="vk-player-photo-img" data-photo-base="/media/roster/vk-mamby" alt="VK MAMBY · MID" loading="lazy" decoding="async" hidden>
+              <span class="vk-player-monogram" aria-hidden="true">MA</span>
+            </div>
+            <div class="vk-player-info">
+              <div class="vk-player-tags"><span class="vk-player-role">MID</span><span class="vk-player-lane">Central</span></div>
+              <h3>VK MAMBY</h3>
+              <span class="vk-player-slogan">LA VOZ QUE CONECTA EL MAPA</span>
+              <div class="vk-player-stats"><div class="vk-rank"><img src="media/ranks/retador.svg" alt="" width="44" height="44"><span><small>ELO</small><strong>Retador</strong></span></div><div class="vk-main"><small>MAIN</small><strong>Syndra</strong></div></div>
+              
+            </div>
+          </article>
+          <article class="vk-player-card" role="listitem" data-role="mid">
+            <div class="vk-player-photo" data-photo-slot="vk-kitty">
+              <img class="vk-player-photo-img" data-photo-base="/media/roster/vk-kitty" alt="VK KITTY · MID" loading="lazy" decoding="async" hidden>
+              <span class="vk-player-monogram" aria-hidden="true">KI</span>
+            </div>
+            <div class="vk-player-info">
+              <div class="vk-player-tags"><span class="vk-player-role">MID</span><span class="vk-player-lane">Central</span></div>
+              <h3>VK KITTY</h3>
+              <span class="vk-player-slogan">OTRA CARTA PARA EL CARRIL CENTRAL</span>
+              <div class="vk-player-stats"><div class="vk-rank"><img src="media/ranks/soberano.svg" alt="" width="44" height="44"><span><small>ELO</small><strong>Soberano</strong></span></div><div class="vk-main"><small>MAIN</small><strong>Katarina</strong></div></div>
+              
+            </div>
+          </article>
+          <article class="vk-player-card" role="listitem" data-role="adc">
+            <div class="vk-player-photo" data-photo-slot="vk-dk">
+              <img class="vk-player-photo-img" data-photo-base="/media/roster/vk-dk" alt="VK DK · ADC" loading="lazy" decoding="async" hidden>
+              <span class="vk-player-monogram" aria-hidden="true">DK</span>
+            </div>
+            <div class="vk-player-info">
+              <div class="vk-player-tags"><span class="vk-player-role">ADC</span><span class="vk-player-lane">Dragón</span></div>
+              <h3>VK DK</h3>
+              <span class="vk-player-slogan">PRECISIÓN EN CARRIL. VISIÓN EN DRAFT.</span>
+              <div class="vk-player-stats"><div class="vk-rank"><img src="media/ranks/retador.svg" alt="" width="44" height="44"><span><small>ELO</small><strong>Retador</strong></span></div><div class="vk-main"><small>MAIN</small><strong>Varus</strong></div></div>
+              
+            </div>
+          </article>
+          <article class="vk-player-card" role="listitem" data-role="support">
+            <div class="vk-player-photo" data-photo-slot="vk-novato">
+              <img class="vk-player-photo-img" data-photo-base="/media/roster/vk-novato" alt="VK NOVA · SUPP" loading="lazy" decoding="async" hidden>
+              <span class="vk-player-monogram" aria-hidden="true">NO</span>
+            </div>
+            <div class="vk-player-info">
+              <div class="vk-player-tags"><span class="vk-player-role">SUPP</span><span class="vk-player-lane">Soporte</span></div>
+              <h3>VK NOVA</h3>
+              <span class="vk-player-slogan">EL ENLACE DE LA COMPOSICIÓN</span>
+              <div class="vk-player-stats"><div class="vk-main"><small>MAIN</small><strong>Nautilus</strong></div></div>
+              
+            </div>
+          </article>
+        </div>
       </section>
 
       <section class="vk-news-section" id="actualidad" aria-labelledby="actualidad-title">
@@ -113,127 +196,6 @@
             </div>
           </div>
         </article>
-      </section>
-
-      <section class="vk-roster-section" id="roster" aria-labelledby="roster-title">
-        <div class="vk-roster-heading">
-          <div>
-            <span class="vk-roster-kicker">VOIDKINGS · PLANTILLA OFICIAL</span>
-            <h2 id="roster-title">Roster oficial</h2>
-          </div>
-          <div class="vk-roster-intro">
-            <strong class="vk-roster-count">06 <span>MIEMBROS</span></strong>
-            <p>Una alineación, cinco carriles y una sola identidad. Conoce el rol y la personalidad competitiva de quienes representan a VoidKings.</p>
-          </div>
-        </div>
-
-        <div class="vk-roster-grid" role="list" aria-label="Roster oficial de VoidKings">
-          <article class="vk-player-card" role="listitem" data-role="top">
-            <div class="vk-player-photo" data-photo-slot="vk-gutsi" role="img" aria-label="Fotografía de VK Gutsi">
-              <img class="vk-player-photo-img" data-photo-base="/media/roster/vk-gutsi" alt="VK Gutsi · TOP" loading="lazy" decoding="async" hidden>
-              <span class="vk-player-photo-orbit" aria-hidden="true"></span>
-              <span class="vk-player-monogram" aria-hidden="true">VG</span>
-              <span class="vk-player-photo-caption">TOP · BARÓN LANE</span>
-              <span class="vk-player-photo-index" aria-hidden="true">VK / 01</span>
-            </div>
-            <div class="vk-player-info">
-              <div class="vk-player-tags"><span class="vk-player-role">TOP</span><span class="vk-player-lane">BARÓN</span></div>
-              <h3>VK GUTSI</h3>
-              <p class="vk-player-duty">Especialista del carril superior</p>
-              <span class="vk-player-slogan">TANQUES IMPARABLES</span>
-              <p class="vk-player-quote">Con los tanques, Gutsi convierte el carril de Barón en una muralla difícil de atravesar.</p>
-            </div>
-          </article>
-
-          <article class="vk-player-card" role="listitem" data-role="jungle">
-            <div class="vk-player-photo" data-photo-slot="vk-kyro" role="img" aria-label="Fotografía de VK Kyro">
-              <img class="vk-player-photo-img" data-photo-base="/media/roster/vk-kyro" alt="VK Kyro · Jungla" loading="lazy" decoding="async" hidden>
-              <span class="vk-player-photo-orbit" aria-hidden="true"></span>
-              <span class="vk-player-monogram" aria-hidden="true">KY</span>
-              <span class="vk-player-photo-caption">JG · JUNGLA</span>
-              <span class="vk-player-photo-index" aria-hidden="true">VK / 02</span>
-            </div>
-            <div class="vk-player-info">
-              <div class="vk-player-tags"><span class="vk-player-role">JG</span><span class="vk-player-lane">JUNGLA</span></div>
-              <h3>VK KYRO</h3>
-              <p class="vk-player-duty">Líder · Shot caller principal</p>
-              <span class="vk-player-slogan">EL RITMO DE LA JUNGLA</span>
-              <p class="vk-player-quote">Jungla versátil: adapta la ruta, marca el tempo del mapa y guía las decisiones del equipo.</p>
-              <span class="vk-player-leadership"><i aria-hidden="true"></i> LIDERAZGO PRINCIPAL</span>
-            </div>
-          </article>
-
-          <article class="vk-player-card" role="listitem" data-role="mid">
-            <div class="vk-player-photo" data-photo-slot="vk-mamby" role="img" aria-label="Fotografía de VK Mamby">
-              <img class="vk-player-photo-img" data-photo-base="/media/roster/vk-mamby" alt="VK Mamby · MID" loading="lazy" decoding="async" hidden>
-              <span class="vk-player-photo-orbit" aria-hidden="true"></span>
-              <span class="vk-player-monogram" aria-hidden="true">VM</span>
-              <span class="vk-player-photo-caption">MID · LÍNEA CENTRAL</span>
-              <span class="vk-player-photo-index" aria-hidden="true">VK / 03</span>
-            </div>
-            <div class="vk-player-info">
-              <div class="vk-player-tags"><span class="vk-player-role">MID</span><span class="vk-player-lane">LÍNEA CENTRAL</span></div>
-              <h3>VK MAMBY</h3>
-              <p class="vk-player-duty">Líder comunicativo · Shot caller secundario</p>
-              <span class="vk-player-slogan">LA VOZ QUE CONECTA EL MAPA</span>
-              <p class="vk-player-quote">Desde Mid, conecta la comunicación y ayuda a coordinar las jugadas que mueven al equipo.</p>
-              <span class="vk-player-leadership"><i aria-hidden="true"></i> LIDERAZGO COMUNICATIVO</span>
-            </div>
-          </article>
-
-          <article class="vk-player-card" role="listitem" data-role="mid">
-            <div class="vk-player-photo" data-photo-slot="vk-kitty" role="img" aria-label="Fotografía de VK Kitty">
-              <img class="vk-player-photo-img" data-photo-base="/media/roster/vk-kitty" alt="VK Kitty · MID" loading="lazy" decoding="async" hidden>
-              <span class="vk-player-photo-orbit" aria-hidden="true"></span>
-              <span class="vk-player-monogram" aria-hidden="true">KI</span>
-              <span class="vk-player-photo-caption">MID · LÍNEA CENTRAL</span>
-              <span class="vk-player-photo-index" aria-hidden="true">VK / 04</span>
-            </div>
-            <div class="vk-player-info">
-              <div class="vk-player-tags"><span class="vk-player-role">MID</span><span class="vk-player-lane">LÍNEA CENTRAL</span></div>
-              <h3>VK KITTY</h3>
-              <p class="vk-player-duty">Jugador · Mid</p>
-              <span class="vk-player-slogan">OTRA CARTA PARA EL CARRIL CENTRAL</span>
-              <p class="vk-player-quote">Amplía las opciones de VoidKings en Mid y aporta otra vía para construir el draft.</p>
-            </div>
-          </article>
-
-          <article class="vk-player-card" role="listitem" data-role="adc">
-            <div class="vk-player-photo" data-photo-slot="vk-dk" role="img" aria-label="Fotografía de VK DK">
-              <img class="vk-player-photo-img" data-photo-base="/media/roster/vk-dk" alt="VK DK · ADC y coach" loading="lazy" decoding="async" hidden>
-              <span class="vk-player-photo-orbit" aria-hidden="true"></span>
-              <span class="vk-player-monogram" aria-hidden="true">DK</span>
-              <span class="vk-player-photo-caption">ADC · DRAGON LANE</span>
-              <span class="vk-player-photo-index" aria-hidden="true">VK / 05</span>
-            </div>
-            <div class="vk-player-info">
-              <div class="vk-player-tags"><span class="vk-player-role">ADC</span><span class="vk-player-lane">DRAGON LANE</span></div>
-              <h3>VK DK</h3>
-              <p class="vk-player-duty">ADC · Coach del equipo</p>
-              <span class="vk-player-slogan">PRECISIÓN EN CARRIL. VISIÓN EN DRAFT.</span>
-              <p class="vk-player-quote">Combina su posición como ADC con la mirada estratégica que aporta desde el coaching.</p>
-              <span class="vk-player-leadership vk-player-coach"><i aria-hidden="true"></i> COACH</span>
-            </div>
-          </article>
-
-          <article class="vk-player-card" role="listitem" data-role="support">
-            <div class="vk-player-photo" data-photo-slot="vk-novato" role="img" aria-label="Fotografía de VK Novato">
-              <img class="vk-player-photo-img" data-photo-base="/media/roster/vk-novato" alt="VK Novato · Soporte" loading="lazy" decoding="async" hidden>
-              <span class="vk-player-photo-orbit" aria-hidden="true"></span>
-              <span class="vk-player-monogram" aria-hidden="true">VN</span>
-              <span class="vk-player-photo-caption">SUPP · SOPORTE</span>
-              <span class="vk-player-photo-index" aria-hidden="true">VK / 06</span>
-            </div>
-            <div class="vk-player-info">
-              <div class="vk-player-tags"><span class="vk-player-role">SUPP</span><span class="vk-player-lane">SOPORTE</span></div>
-              <h3>VK NOVATO</h3>
-              <p class="vk-player-duty">Soporte · Shot caller de apoyo</p>
-              <span class="vk-player-slogan">EL ENLACE DE LA COMPOSICIÓN</span>
-              <p class="vk-player-quote">Acompaña las jugadas desde Soporte y suma una segunda voz para mantener al equipo conectado.</p>
-              <span class="vk-player-leadership"><i aria-hidden="true"></i> SHOT CALLER DE APOYO</span>
-            </div>
-          </article>
-        </div>
       </section>
 
       <section class="vk-section" id="scrims" aria-labelledby="scrims-title">
@@ -341,11 +303,14 @@
 
   <footer class="vk-footer">
     <div class="vk-wrap vk-footer-inner">
+      <div class="vk-footer-dev"><p>Sitio web desarrollado por <a href="https://corefixhosting.com/" target="_blank" rel="noopener">Corefix Hosting</a></p></div>
+      <div class="vk-footer-main">
       <strong>VoidKings</strong>
       <p><a href="https://discord.gg/eGy8CNZhm" target="_blank" rel="noopener noreferrer">Discord del equipo</a></p>
       <p class="vk-footer-tools">Herramienta interna: <a href="/tournament">Draft Lab torneo</a> y <a href="/ranked">clasificatoria</a>. Datos: <a href="https://www.wildriftmeta.com" target="_blank" rel="noopener">WildRiftMeta</a>.</p>
-      <p>Sitio web desarrollado por <a href="https://corefixhosting.com/" target="_blank" rel="noopener">Corefix Hosting</a></p>
+      
       <small>Proyecto independiente. No está afiliado ni patrocinado por Riot Games.</small>
+      </div>
     </div>
   </footer>
 

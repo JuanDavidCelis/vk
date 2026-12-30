@@ -12,7 +12,7 @@ const expectedPlayers = [
   ['vk-mamby', 'VK MAMBY', 'MID', 'LA VOZ QUE CONECTA EL MAPA'],
   ['vk-kitty', 'VK KITTY', 'MID', 'OTRA CARTA PARA EL CARRIL CENTRAL'],
   ['vk-dk', 'VK DK', 'ADC', 'PRECISIÓN EN CARRIL. VISIÓN EN DRAFT.'],
-  ['vk-novato', 'VK NOVATO', 'SUPP', 'EL ENLACE DE LA COMPOSICIÓN'],
+  ['vk-novato', 'VK NOVA', 'SUPP', 'EL ENLACE DE LA COMPOSICIÓN'],
 ];
 
 test('la portada enlaza al roster y presenta los seis miembros oficiales', () => {
@@ -41,8 +41,8 @@ test('las fotos admiten WebP, JPG, JPEG y PNG mediante precarga independiente', 
   assert.ok(existsSync(new URL('../public/media/roster/.gitkeep', import.meta.url)));
 });
 
-test('el roster es una fila de seis perfiles en escritorio y deslizable en móvil', () => {
-  assert.match(css, /\.vk-roster-grid\{display:grid;grid-template-columns:repeat\(6,minmax\(0,1fr\)\)/);
+test('el roster es una cuadrícula de tres columnas en escritorio y deslizable en móvil', () => {
+  assert.match(css, /\.vk-roster-grid\{display:grid;grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
   assert.match(css, /\.vk-roster-grid\{display:flex;gap:13px;overflow-x:auto/);
   assert.match(css, /scroll-snap-type:x mandatory/);
   assert.match(css, /\.vk-player-photo-img\{[^}]*object-fit:cover/);

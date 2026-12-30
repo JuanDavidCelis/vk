@@ -543,7 +543,7 @@ body .champion-grid{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}
 .vk-roster-count{display:flex;align-items:baseline;gap:6px;color:var(--vk-gilt);font:900 34px/.9 var(--font-display);white-space:nowrap}
 .vk-roster-count span{color:var(--vk-ink-3);font:700 9px/1 var(--font-body);letter-spacing:.13em}
 .vk-roster-intro p{margin:0;color:var(--vk-ink-2);font-size:13px;line-height:1.65}
-.vk-roster-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(9px,1.25vw,16px);align-items:stretch}
+.vk-roster-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(9px,1.25vw,16px);align-items:stretch}
 .vk-player-card{position:relative;display:flex;flex-direction:column;min-width:0;overflow:hidden;border:1px solid rgba(196,168,255,.2);border-radius:15px;background:linear-gradient(160deg,rgba(25,21,44,.97),rgba(11,10,20,.99) 76%);box-shadow:0 18px 55px -42px rgba(0,0,0,.95);transition:transform .2s,border-color .2s,box-shadow .2s}
 .vk-player-card::before{content:"";position:absolute;z-index:2;top:0;left:14%;right:14%;height:2px;background:linear-gradient(90deg,transparent,var(--player-accent-color,var(--vk-violet-hi)),transparent);opacity:.8}
 .vk-player-card:hover{transform:translateY(-4px);border-color:rgba(196,168,255,.55);box-shadow:0 26px 60px -40px rgba(124,78,226,.48)}
@@ -686,3 +686,28 @@ body .champion-grid{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}
 .home-page section[id]{scroll-margin-top:120px}
 .vk-footer-tools{font-size:13px}
 @media(max-width:760px){.vk-team-hero{grid-template-columns:1fr;gap:16px}.vk-team-hero>img{order:-1;max-width:220px}}
+
+/* ---------- Identidad esports ---------- */
+.vk-sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.home-page main{overflow-x:clip}
+.vk-team-hero{display:block;padding:0}
+.vk-banner{display:block;width:100vw;margin-left:calc(50% - 50vw);height:auto;max-height:82vh;object-fit:cover;object-position:center 35%}
+.vk-hero-bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;padding:22px 0}
+.vk-hero-bar .vk-team-motto{margin:0;text-transform:uppercase}
+.vk-team-last{margin-top:0}
+.home-page .btn{border-radius:0;text-transform:uppercase;letter-spacing:.08em;clip-path:polygon(12px 0,100% 0,calc(100% - 12px) 100%,0 100%)}
+.home-page .nav-link{text-transform:uppercase;letter-spacing:.08em}
+.vk-roster-banner{display:block;width:100%;height:auto;margin-bottom:24px;border-bottom:3px solid var(--vk-violet)}
+.vk-roster-grid .vk-player-card{border-radius:4px}
+.vk-player-card .vk-player-photo{height:auto;max-height:none;aspect-ratio:4/5}
+.vk-player-photo.has-image::before,.vk-player-photo.has-image::after{display:none}
+.vk-player-photo.has-image .vk-player-monogram{display:none}
+.vk-player-stats{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:14px;padding-top:14px;border-top:1px solid var(--vk-line)}
+.vk-rank{display:flex;align-items:center;gap:10px}
+.vk-player-stats small{display:block;font-size:10px;letter-spacing:.18em;color:var(--vk-ink-3)}
+.vk-player-stats strong{font:800 22px/1 var(--font-display);text-transform:uppercase;color:var(--vk-ink)}
+.vk-main{margin-left:auto;text-align:right}
+.vk-footer-inner{display:flex;justify-content:space-between;align-items:flex-end;gap:32px}
+.vk-footer-main{display:flex;flex-direction:column;align-items:flex-end;gap:10px;text-align:right}
+@media(min-width:761px) and (max-width:1000px){.vk-roster-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.vk-banner{aspect-ratio:4/3;object-position:center}.vk-roster-grid .vk-player-card{flex:0 0 min(82vw,340px);scroll-snap-align:start}.vk-footer-inner{gap:16px}.vk-footer-dev{max-width:40%}}
