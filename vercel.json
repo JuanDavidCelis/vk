@@ -8,7 +8,9 @@
     {
       "src": "api/index.js",
       "use": "@vercel/node",
-      "config": { "includeFiles": "data/**" }
+      "config": {
+        "includeFiles": "data/**"
+      }
     }
   ],
   "routes": [
@@ -27,6 +29,10 @@
     {
       "src": "/ranked",
       "dest": "/public/ranked.html"
+    },
+    {
+      "src": "/tryouts",
+      "dest": "/public/tryouts.html"
     },
     {
       "src": "/(.*)",

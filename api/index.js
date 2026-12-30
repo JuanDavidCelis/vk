@@ -220,6 +220,34 @@ export async function POST(req) {
   const url = new URL(req.url, `https://${req.headers.get('host') || 'localhost'}`);
   const pathname = url.pathname;
   try {
+    if (pathname === '/api/tryouts') {
+      const webhook = process.env.DISCORD_TRYOUT_WEBHOOK_URL;
+      if (!webhook || !/^https:\/\/(?:canary\.|ptb\.)?discord(?:app)?\.com\/api\/webhooks\//i.test(webhook)) {
+        return Response.json({ error: 'El canal de postulaciones aún no está configurado. Inténtalo más tarde.' }, { status: 503 });
+      }
+      const data = await req.json();
+      if (data.website) return Response.json({ ok: true });
+      const fields = [
+        ['Nombre / alias', data.playerName, 40], ['Riot ID', data.riotId, 50],
+        ['Discord', data.discord, 50], ['Posición', data.role, 50],
+        ['Rango actual', data.rank, 30], ['Mejor rango', data.peakRank, 40],
+        ['Campeones principales', data.champions, 160], ['Disponibilidad', data.availability, 120],
+        ['Experiencia y motivación', data.experience, 700]
+      ];
+      const clean = value => typeof value === 'string' ? value.trim().replace(/[\u0000-\u001f\u007f]/g, '').slice(0, 700) : '';
+      const required = ['playerName','riotId','discord','role','rank','champions','availability','experience'];
+      if (required.some(key => !clean(data[key])) || data.consent !== true) {
+        return Response.json({ error: 'Revisa los campos obligatorios y acepta el uso de datos para continuar.' }, { status: 400 });
+      }
+      const embedFields = fields.map(([name, value, max]) => ({ name, value: clean(value).slice(0, max) || 'No indicado', inline: name !== 'Experiencia y motivación' && name !== 'Campeones principales' && name !== 'Disponibilidad' }));
+      const response = await fetch(webhook, {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ allowed_mentions: { parse: [] }, username: 'VoidKings · Tryouts', embeds: [{ title: 'Nueva postulación competitiva', description: `**${clean(data.playerName)}** quiere unirse a VoidKings.`, color: 0x9665e8, fields: embedFields, footer: { text: 'Formulario oficial de VoidKings' }, timestamp: new Date().toISOString() }] }),
+        signal: AbortSignal.timeout(10000)
+      });
+      if (!response.ok) return Response.json({ error: 'Discord no pudo recibir la postulación. Inténtalo nuevamente en unos minutos.' }, { status: 502 });
+      return Response.json({ ok: true });
+    }
     if (pathname === '/api/sync') {
       if (IS_VERCEL) return Response.json({ error: 'La sincronización no está disponible en el almacenamiento efímero de Vercel. Ejecuta npm run sync localmente y vuelve a desplegar el archivo de datos.' }, { status: 501 });
       if (globalThis.syncing) return Response.json({ error: 'Ya hay una sincronización en curso.' }, { status: 409 });

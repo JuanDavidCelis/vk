@@ -177,6 +177,20 @@ const mime = { '.html': 'text/html; charset=utf-8', '.json': 'application/json; 
 const server = http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
+    if (url.pathname === '/api/tryouts' && req.method === 'POST') {
+      const webhook = process.env.DISCORD_TRYOUT_WEBHOOK_URL;
+      if (!webhook || !/^https:\/\/(?:canary\.|ptb\.)?discord(?:app)?\.com\/api\/webhooks\//i.test(webhook)) return send(res, 503, { error: 'El canal de postulaciones aún no está configurado. Inténtalo más tarde.' });
+      let raw = '';
+      for await (const chunk of req) { raw += chunk; if (raw.length > 12000) return send(res, 413, { error: 'La postulación es demasiado extensa.' }); }
+      const data = JSON.parse(raw || '{}');
+      if (data.website) return send(res, 200, { ok: true });
+      const fields = [['Nombre / alias',data.playerName,40],['Riot ID',data.riotId,50],['Discord',data.discord,50],['Posición',data.role,50],['Rango actual',data.rank,30],['Mejor rango',data.peakRank,40],['Campeones principales',data.champions,160],['Disponibilidad',data.availability,120],['Experiencia y motivación',data.experience,700]];
+      const clean = value => typeof value === 'string' ? value.trim().replace(/[\u0000-\u001f\u007f]/g,'').slice(0,700) : '';
+      if (['playerName','riotId','discord','role','rank','champions','availability','experience'].some(key => !clean(data[key])) || data.consent !== true) return send(res, 400, { error: 'Revisa los campos obligatorios y acepta el uso de datos para continuar.' });
+      const response = await fetch(webhook, { method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify({allowed_mentions:{parse:[]},username:'VoidKings · Tryouts',embeds:[{title:'Nueva postulación competitiva',description:`**${clean(data.playerName)}** quiere unirse a VoidKings.`,color:0x9665e8,fields:fields.map(([name,value,max])=>({name,value:clean(value).slice(0,max)||'No indicado',inline:!['Experiencia y motivación','Campeones principales','Disponibilidad'].includes(name)})),footer:{text:'Formulario oficial de VoidKings'},timestamp:new Date().toISOString()}]}), signal:AbortSignal.timeout(10000) });
+      if (!response.ok) return send(res, 502, { error: 'Discord no pudo recibir la postulación. Inténtalo nuevamente en unos minutos.' });
+      return send(res, 200, { ok:true });
+    }
     if (url.pathname === '/api/status') {
       const [db, counters] = await Promise.all([readStore(), readCounterStore()]);
       return send(res, 200, { syncedAt: db.syncedAt, patch: db.patch, champions: Object.keys(db.champions || {}).length, directoryCount: db.directoryCount || null, errors: db.errors?.length || 0, counters: { syncedAt: counters.syncedAt || null, patch: counters.websitePatch || null, updated: counters.websiteUpdated || null, profiles: counters.coverage?.profilesComplete || 0, target: counters.coverage?.profilesTarget || counters.directoryCount || 0, complete: !!counters.complete, errors: counters.errors?.length || 0 } });
@@ -203,7 +217,7 @@ const server = http.createServer(async (req, res) => {
       finally { globalThis.syncing = false; }
     }
     if (url.pathname === '/api/sync' && req.method === 'GET') return send(res, 405, { error: 'Usa POST para iniciar la sincronización.' });
-    const pageRoutes = { '/': 'index.html', '/tournament': 'tournament.html', '/ranked': 'ranked.html', '/roster': 'roster.html' };
+    const pageRoutes = { '/': 'index.html', '/tournament': 'tournament.html', '/ranked': 'ranked.html', '/roster': 'roster.html', '/tryouts': 'tryouts.html' };
     const file = pageRoutes[url.pathname] || url.pathname.slice(1);
     const full = path.resolve(PUBLIC_DIR, file);
     if (!full.startsWith(PUBLIC_DIR + path.sep)) return send(res, 403, { error: 'Ruta no permitida.' });

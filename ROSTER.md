@@ -1,25 +1,25 @@
 # Roster oficial de VoidKings
 
-La sección pública del roster está en `public/index.html`, dentro de `section#roster`. Los seis perfiles se presentan en una sola fila en escritorio amplio y en una tira horizontal deslizable en móvil. Cada perfil contiene carril, responsabilidad y una leyenda breve.
+La página pública del roster está en `public/roster.html` y se sirve mediante `/roster`. La portada (`public/index.html`) muestra una selección visual de los seis perfiles y enlaza al roster completo.
 
 ## Jugadores
 
-| Jugador | Posición | Responsabilidad | Identidad del perfil |
+| Jugador | Posición | Responsabilidad | Especialidad visible |
 |---|---|---|---|
-| VK Gutsi | TOP · Barón | Jugador | Tanques imparables |
-| VK Kyro | JG · Jungla | Líder · Shot caller principal | Jungla versátil; marca el ritmo del equipo |
-| VK Mamby | MID | Líder comunicativo · Shot caller secundario | La voz que conecta el mapa |
-| VK Kitty | MID | Jugador | Otra carta para el carril central |
-| VK DK | ADC | Jugador · Coach | Precisión en carril; visión en draft |
-| VK Novato | SUPP | Soporte · Shot caller de apoyo | El enlace de la composición |
+| VK Gutsi | TOP · Barón | Jugador | Fiora |
+| VK Kyro | JG · Jungla | Capitán · Shot caller principal | Pantheon |
+| VK Mamby | MID · Central | Líder comunicativo · Shot caller secundario | Syndra |
+| VK Kitty | MID · Central | Jugador | Katarina |
+| VK DK | ADC · Dragón | Jugador · Coach | Varus |
+| VK Novato | SUPP · Soporte | Soporte · Shot caller de apoyo | Nautilus |
 
-## Dónde colocar las fotografías
+Los perfiles también incluyen una descripción de su aporte al equipo. La sección “Cómo jugamos” explica las responsabilidades generales de las líneas y cómo se conectan entre sí.
 
-Guarda las imágenes en **`public/media/roster/`**. Esa carpeta ya está creada en el proyecto. No las coloques directamente en `public/media/` ni necesitas modificar el HTML.
+## Fotografías
 
-El cargador busca automáticamente estas extensiones: `.webp`, `.jpg`, `.jpeg` y `.png`, en ese orden. La búsqueda se realiza con una precarga independiente para que las imágenes funcionen aunque el elemento visual comience oculto. Las rutas se resuelven desde la raíz pública del sitio. Usa uno de estos nombres por jugador:
+Guarda las fotografías en `public/media/roster/` con estos nombres exactos:
 
-| Jugador | Nombre del archivo |
+| Jugador | Archivo |
 |---|---|
 | VK Gutsi | `vk-gutsi.webp` |
 | VK Kyro | `vk-kyro.webp` |
@@ -28,16 +28,8 @@ El cargador busca automáticamente estas extensiones: `.webp`, `.jpg`, `.jpeg` y
 | VK DK | `vk-dk.webp` |
 | VK Novato | `vk-novato.webp` |
 
-Si tu foto está en JPEG, por ejemplo, puedes guardarla como `vk-dk.jpeg`; el sistema la encontrará sin cambiar el código. Mantén los nombres en minúsculas exactamente como aparecen en la tabla.
+Se recomienda formato vertical 4:5, resolución de 800 × 1000 px o superior y compresión WebP. La página usa `object-fit: cover` para mantener una presentación uniforme.
 
-## Recomendaciones de fotografía
+## Actualizar perfiles
 
-- Formato vertical 4:5 recomendado.
-- 800 × 1000 px o más.
-- WebP/JPG optimizado, idealmente menos de 500 KB por imagen.
-- Una foto individual por jugador.
-- La tarjeta usa `object-fit: cover`, por lo que todas las fotos tendrán el mismo tamaño sin deformarse.
-
-## Cambiar las leyendas
-
-Edita las clases `.vk-player-slogan` y `.vk-player-quote` en la tarjeta del jugador dentro de `public/index.html`. Mantén la leyenda corta y la descripción en una o dos frases.
+Edita la tarjeta correspondiente en `public/roster.html`. La portada contiene tarjetas resumidas en `public/index.html`; si cambia un nombre, posición o leyenda, actualiza ambas páginas para mantener la información sincronizada.

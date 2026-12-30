@@ -1,6 +1,6 @@
 # VoidKings
 
-Sitio del equipo competitivo de Wild Rift (roster, resultados, scrims y tryouts). Como herramienta interna incluye Draft Lab, con modo Torneo, modo Clasificatoria, análisis de composiciones y consulta de builds/runas.
+Sitio oficial de VoidKings, equipo competitivo de Wild Rift. La experiencia pública prioriza la identidad del equipo, el roster, el recorrido competitivo y las postulaciones a tryouts. Draft Lab (Torneo y Clasificatoria) permanece disponible como herramienta interna en rutas separadas.
 
 ## Requisitos
 
@@ -65,7 +65,7 @@ En Vercel, el sistema de archivos desplegado es de solo lectura. Por eso `/api/s
 
 ## Despliegue en Vercel
 
-El proyecto está preparado para desplegarse desde la raíz del repositorio mediante `vercel.json`. Conserva las carpetas `public/`, `api/` y `data/` al subir los cambios. Las rutas amigables `/tournament` y `/ranked` sirven sus respectivas páginas.
+El proyecto está preparado para desplegarse desde la raíz del repositorio mediante `vercel.json`. Conserva las carpetas `public/`, `api/` y `data/` al subir los cambios. Las rutas públicas principales son `/`, `/roster` y `/tryouts`. Las herramientas internas siguen disponibles en `/tournament` y `/ranked`.
 
 ## Créditos y alcance
 
@@ -75,9 +75,9 @@ El proyecto está preparado para desplegarse desde la raíz del repositorio medi
 
 ## Actualidad competitiva de la portada
 
-La sección de anuncios y resultados está en `public/index.html` (`section#actualidad`). Las instrucciones para publicar nuevos enfrentamientos, resultados y anuncios están en [`ANNOUNCEMENTS.md`](ANNOUNCEMENTS.md). Las gráficas de actualidad se guardan en `public/media/`. Las fotografías individuales del roster se guardan en `public/media/roster/`; consulta [`ROSTER.md`](ROSTER.md) para los nombres de archivo y formatos admitidos.
+La sección de resultados está en `public/index.html` (`section#competitivo`). Las instrucciones para actualizar el resultado destacado están en [`ANNOUNCEMENTS.md`](ANNOUNCEMENTS.md). Las gráficas de actualidad se guardan en `public/media/`. Las fotografías individuales del roster se guardan en `public/media/roster/`; consulta [`ROSTER.md`](ROSTER.md) para los nombres de archivo y formatos admitidos.
 
 
 ## Postulaciones a tryouts
 
-La portada incluye el apartado `#tryouts` con un formulario de reclutamiento. La información se valida en el navegador y se convierte en un mensaje listo para copiar y compartir con el equipo en Discord. Esta versión no almacena postulaciones ni las envía a un servidor: el usuario debe compartir el mensaje manualmente desde Discord. Para recibir solicitudes automáticamente en una base de datos o panel privado, será necesario conectar un backend y definir quién tendrá acceso a los datos.
+El formulario está en `/tryouts` y envía las postulaciones directamente a un webhook privado del canal `📝・tryouts`. Para habilitarlo, configura la variable de entorno `DISCORD_TRYOUT_WEBHOOK_URL` en Vercel. Sigue los pasos de [`TRYOUTS-DISCORD.md`](TRYOUTS-DISCORD.md). La URL del webhook es un secreto: nunca debe incluirse en archivos públicos ni en el frontend.
